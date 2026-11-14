@@ -365,8 +365,9 @@ class HydDown:
             # Wall<->dry-ice contact HTC [W/m2/K] used ONLY by the 2-D conjugate wall on the
             # descent: dry ice sublimes at the contact and forms an insulating gas film, so this
             # is small; conduction from the warm gas-contact wall and the bottom plate then
-            # re-warms the ice-contact wall (instead of pinning it to the sublimation line). The
-            # heat is NOT fed to the tracked solid zone, so the retained dry-ice mass is unchanged.
+            # re-warms the ice-contact wall (instead of pinning it to the sublimation line). With
+            # conserve_wall_energy true (default) the heat the wall gives the bed is returned to the
+            # tracked solid zone in the next step; otherwise the solid is adiabatic to the 2-D wall.
             self.solid_h_wall_solid = rel.get("solid_h_wall_solid", 20.0)
             # Heel dry-out height [m] for the 2-D conjugate wall, OFF by default (0). When set,
             # once the liquid pool thins below this depth (e.g. the residual heel below a riser
@@ -1524,7 +1525,8 @@ class HydDown:
         # axisymmetric field. The shallow dry-ice bed contacts only the lower wall through a low
         # sublimation-film HTC (solid_h_wall_solid); the rest is gas-warmed, and axial conduction
         # from the warm upper wall and the thick bottom plate re-warms the ice-contact wall
-        # instead of pinning it to T_sub(P). Retained dry ice is unaffected (solid stays adiabatic).
+        # instead of pinning it to T_sub(P). The exchanged heats are returned to the vapour and the
+        # dry-ice bed in the next step when conserve_wall_energy is true (default).
         if getattr(self, "wall_2d", False):
             V_cond_new = self.tz_m_solid * rm.v_s
             self._step_2d_wall_subtriple(
@@ -1730,8 +1732,9 @@ class HydDown:
         subliming dry ice on the descent). Axial conduction from the warm gas-contact wall and
         the thick bottom plate then re-warms the condensate-contact wall, rather than pinning it
         to the sublimation line as the lumped model does. Overwrites the wall report arrays and
-        keeps ``tz_T_wall_wet`` in sync for the next step's boiling heat. The condensate-side
-        heat is NOT fed back to the fluid zones here, so the retained mass is unchanged.
+        keeps ``tz_T_wall_wet`` in sync for the next step's boiling heat. The heats exchanged
+        with the gas and the condensate are stored in ``_q2d``; with conserve_wall_energy true
+        (default) the next step returns them to the fluid zones, otherwise they are not fed back.
         """
         from hyddown.wall2d import WallConduction2D, build_geometry, k_ss316
         if self._wall2d is None:

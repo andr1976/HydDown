@@ -25,6 +25,7 @@
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thesection}{S\arabic{section}}
 \setlength{\emergencystretch}{2em}
+\setlength{\belowcaptionskip}{6pt}  % captions sit above the tables
 
 \journal{International Journal of Greenhouse Gas Control}
 
@@ -34,11 +35,11 @@
 \title{Supporting Information for: Modelling the depressurisation of CO$_2$ storage vessels at
 conditions relevant for intermediate storage and transport}
 \author[ors]{Anders Andreasen}
-\address[ors]{ORS Consulting Aps, Borgergade 66 st th., DK-6700 Esbjerg, Denmark}
+\address[ors]{ORS Consulting ApS, Borgergade 66 st th., DK-6700 Esbjerg, Denmark}
 \end{frontmatter}
 
 This Supporting Information complements the main paper. Section~\ref{sec:si-model} gives the origin
-of the model components and the formulation of the optional two-dimensional conjugate wall, and
+of the model components and the formulation of the optional two-dimensional conduction wall, and
 Section~\ref{sec:si-thermo} compares the thermodynamic properties used below the triple point with
 independent data. Sections~\ref{sec:si-cardice} and \ref{sec:si-sintef} give the model-versus-measurement
 comparison for all fifteen experiments, six CARDICE tests (numbers 5 to 10) and nine ECCSEL\slash
@@ -46,8 +47,9 @@ SINTEF dense-phase tests. Each figure shows, for a single test, four panels: the
 inventory with the modelled vapour, liquid and solid breakdown, the fluid temperature (the measured
 bands together with the modelled vapour and condensate temperatures), and the inside-wall temperature
 (the measured bands together with the modelled gas-contact and condensate-contact wall nodes). In
-every panel the model (lumped two-node wall) is shown dashed and the measured data solid; time is
-counted from the onset of the discharge. Section~\ref{sec:si-comparison} compares HydDown with the
+every panel the model (lumped two-node wall) is shown with broken lines and the measured pressure and
+inventory with solid lines; the measured temperatures are shown as bands of the reference
+thermocouples with their median. Time is counted from the onset of the discharge. Section~\ref{sec:si-comparison} compares HydDown with the
 other models that have been applied to the same experiments, and Section~\ref{sec:si-inputs} lists the
 inputs of each test and gives the reference thermocouples, the sensitivity studies and the residual of
 the energy balance.
@@ -92,7 +94,8 @@ Solid CO$_2$ & & thermopack (offline): GERG-2008 \citep{Kunz2012} with the solid
   \citet{Hammer2013} & Solid table along the sublimation line, re-referenced into the CoolProp
   basis$^\dagger$ \\
 Triple point and below & Liquid and vapour states at the triple point & SciPy: root finding &
-  Triple-point lever, two-zone plateau, implicit sublimation descent$^\dagger$ \\
+  Triple-point and sublimation levers \citep[homogeneous formulation of][]{Hammer2013}; two-zone
+  plateau and implicit sublimation descent$^\dagger$ \\
 Vessel and balances & & fluids: volume, liquid level and wetted area & Mass and energy balances and
   time integration; regime logic (Fig.~\ref{M-fig:phasemap} of the main paper)$^\dagger$; global
   energy balance$^\dagger$ \\
@@ -104,13 +107,13 @@ Downstream dry ice & Vapour enthalpy at atmospheric pressure (gas phase imposed)
 Heat transfer & Transport properties & ht: Rohsenow and Cooper boiling correlations & Natural convection
   (Churchill--Chu), interphase coefficient; wall--dry-ice coupling$^\dagger$ \\
 Vessel wall & & thermesh (adapted): one-dimensional transient conduction; SciPy: sparse linear solver
-  & Lumped two-node wall; one-dimensional wall on thermesh; two-dimensional conjugate
+  & Lumped two-node wall; one-dimensional wall on thermesh; two-dimensional conduction
   wall$^\dagger$ (Section~\ref{sec:si-wall2d}) \\
 \bottomrule
 \end{tabularx}
 \end{sidewaystable}
 
-\subsection{Two-dimensional conjugate wall}
+\subsection{Two-dimensional conduction wall}
 \label{sec:si-wall2d}
 
 The lumped wall of the main paper represents the gas-contact and the condensate-contact region each
@@ -119,7 +122,7 @@ a thick bottom plate or lid, which in the ECCSEL\slash SINTEF vessel are two to 
 as the shell. The optional two-dimensional axisymmetric wall resolves both. Its formulation follows
 \citet{Hoydalsvik2026}; the differences are noted below.
 
-\paragraph{Governing equation and discretisation} The wall temperature $T_w(r,z,t)$ follows the
+\paragraph{Governing equation and discretisation} The wall temperature \texorpdfstring{$T_w(r,z,t)$}{Tw(r,z,t)} follows the
 transient axisymmetric conduction equation with a temperature-dependent conductivity,
 \begin{equation}
 \rho_w c_{p,w}\,\frac{\partial T_w}{\partial t}
@@ -141,7 +144,8 @@ conductivity; for this geometry the two discretisations are equivalent.
 insulation. The inner surface carries a Robin condition split at the condensate level: above it the
 free-convection correlation of \citet{ChurchillChu1975}, with the height of the vapour column as the
 characteristic length, and below it, while liquid is present, the nucleate-boiling correlation of
-\citet{Cooper1984} at all pressures, as in \citet{Hoydalsvik2026}. These differ from the lumped wall,
+\citet{Cooper1984} at all pressures; \citet{Hoydalsvik2026} use the same correlations, but free
+convection also below the level when the fluid is supercritical. These differ from the lumped wall,
 which uses the Rohsenow correlation above the triple point and the vessel height as the
 characteristic length (Section~\ref{M-sec:heat} of the main paper). The wall and the fluid are
 advanced in sequence within each time step: the area-averaged inner-surface temperatures of the
@@ -154,7 +158,9 @@ the equilibrium model of \citet{Hoydalsvik2026} it exchanges with a single bulk 
 bed-contact region exchanges with the subliming bed through a sublimation-film coefficient of
 20\,W\,m$^{-2}$\,K$^{-1}$, representing the vapour film that forms where dry ice sublimes against a
 warmer surface, so that axial conduction from the upper wall and from the bottom plate re-warms the
-bed-contact wall, as measured in the ECCSEL\slash SINTEF tests. The lumped wall instead exchanges
+bed-contact wall, as measured in the ECCSEL\slash SINTEF tests; a low value of this order is needed to
+reproduce that re-warming, so the wall temperatures of the descent with the two-dimensional wall are
+not independent of these data (Section~\ref{sec:si-inputs}). The lumped wall instead exchanges
 with the bed through the boiling coefficient of the plateau (up to 3000\,W\,m$^{-2}$\,K$^{-1}$), which
 holds the wall close to the sublimation temperature, as measured in the slower CARDICE tests. With
 the two-dimensional wall the bed therefore receives less wall heat and retains more dry ice: 9.9 and
@@ -162,9 +168,9 @@ the two-dimensional wall the bed therefore receives less wall heat and retains m
 and 11.7\,kg. In the default formulation the fluid zones receive exactly the heat that the wall gives
 up, including that given to the bed, so that the global energy balance closes (residual below
 0.05\,\%). A variant in which the zones receive a separately evaluated flux and the heat given to the
-bed is not passed to the solid changes the retained dry ice by less than 0.1\,\% and the residual to
-$-0.14$\,\%, and the condensate temperature of Exp53 by
-3\,K RMS (Table~\ref{tab:si-energy}).
+bed is not passed to the solid changes the retained dry ice of Exp71 and Exp72 by less than
+0.1\,\% and the residual to $-0.14$\,\%, and the condensate temperature of Exp53 by 3\,K RMS
+(Section~\ref{sec:si-inputs}).
 
 \paragraph{Use and cost} The two-dimensional wall is selected per case with the input
 \texttt{wall\_model: 2d}, with the thicknesses of the bottom plate, flange and lid and the lid
@@ -177,7 +183,7 @@ are not included in the reported wall temperatures.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.86\textwidth]{figures/wall2d_geometry}
-\caption{Two-dimensional conjugate wall. (a)~The axisymmetric steel domain (bottom plate,
+\caption{Two-dimensional conduction wall. (a)~The axisymmetric steel domain (bottom plate,
 cylindrical shell, seat flange and lid) and the finite-volume $r$--$z$ grid, with the adiabatic outer
 boundary and the inner Robin boundary split at the condensate level. (b)~Detail of the shell, with
 the control volumes and cell-centre nodes between the inner and outer faces. A coarse grid is drawn
@@ -199,10 +205,10 @@ of \citet{Hammer2013} that generates the table uses this correlation, this compa
 consistency rather than an independent one. All deviations are within about 0.4\,\% down to
 atmospheric pressure. The effect of the inputs on the results has been propagated by perturbation:
 varying the latent heat of sublimation by $\pm 2$\,\% changes the retained dry ice of CARDICE tests 7
-and 9 and of Exp72 by up to $\mp 1.8$\,\% ($-1.2$\,\% for test~7 at $+2$\,\%), the discharge rate on the
-plateau by less than 0.4\,\%, the arrival at the triple point by less than 0.8\,\% and the mean
-sublimation rate in the descent by 1.4 to 2.0\,\%, and by 7\,\% for test~7 at $+2$\,\%; varying the
-solid heat capacity by $\pm 5$\,\% changes the retained dry ice by $\mp 0.2$\,\%.
+and 9 and of Exp72 by $\mp 1.8$ to 1.9\,\%, the discharge rate on the plateau by less than 0.4\,\%,
+the arrival at the triple point by less than 0.8\,\% and the mean sublimation rate in the descent by
+1.3 to 1.9\,\%; varying the solid heat capacity by $\pm 5$\,\% changes the retained dry ice by
+$\mp 0.2$\,\%.
 
 \begin{table}[htbp]
 \centering
@@ -219,48 +225,48 @@ pressure (a consistency check, see text); \citet{Hellmann2014} for the second vi
 \end{table}
 
 % =====================================================================
-\section{CARDICE (Ineris 2\,m$^3$ sphere)}
+\section{CARDICE (Ineris \texorpdfstring{2\,m$^3$}{2 m3} sphere)}
 \label{sec:si-cardice}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/cardice_t5}
-\caption{CARDICE test~5: gas release, 20\,bar, $-20\,^\circ$C, 3\,mm orifice.}
+\caption{CARDICE test~5 (lumped two-node wall): gas release, 20\,bar, $-20\,^\circ$C, 3\,mm orifice.}
 \label{fig:si-t5}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/cardice_t6}
-\caption{CARDICE test~6: liquid release, 20\,bar, $-20\,^\circ$C, 3\,mm orifice.}
+\caption{CARDICE test~6 (lumped two-node wall): liquid release, 20\,bar, $-20\,^\circ$C, 3\,mm orifice.}
 \label{fig:si-t6}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/cardice_t7}
-\caption{CARDICE test~7: gas release, 15\,bar, $-29\,^\circ$C, 4\,mm orifice.}
+\caption{CARDICE test~7 (lumped two-node wall): gas release, 15\,bar, $-29\,^\circ$C, 4\,mm orifice.}
 \label{fig:si-t7}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/cardice_t8}
-\caption{CARDICE test~8: liquid release, 15\,bar, $-29\,^\circ$C, 5\,mm effective orifice.}
+\caption{CARDICE test~8 (lumped two-node wall): liquid release, 15\,bar, $-29\,^\circ$C, 4\,mm orifice.}
 \label{fig:si-t8}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/cardice_t9}
-\caption{CARDICE test~9: gas release, 10\,bar, $-40\,^\circ$C, 4\,mm orifice.}
+\caption{CARDICE test~9 (lumped two-node wall): gas release, 10\,bar, $-40\,^\circ$C, 4\,mm orifice.}
 \label{fig:si-t9}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/cardice_t10}
-\caption{CARDICE test~10: liquid release, 10\,bar, $-40\,^\circ$C, 4\,mm orifice.}
+\caption{CARDICE test~10 (lumped two-node wall): liquid release, 10\,bar, $-40\,^\circ$C, 4\,mm orifice.}
 \label{fig:si-t10}
 \end{figure}
 
@@ -273,21 +279,21 @@ pressure (a consistency check, see text); \citet{Hellmann2014} for the second vi
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/munke_exp71}
-\caption{ECCSEL\slash SINTEF Exp71: no-riser (gas), 122.6\,bar, 25.2\,$^\circ$C, 8.0\,mm nozzle.}
+\caption{ECCSEL\slash SINTEF Exp71 (lumped two-node wall): no-riser (gas), 122.6\,bar, 25.2\,$^\circ$C, 8.0\,mm nozzle.}
 \label{fig:si-exp71}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/munke_exp72}
-\caption{ECCSEL\slash SINTEF Exp72: no-riser (gas), 119.0\,bar, 24.9\,$^\circ$C, 6.5\,mm nozzle.}
+\caption{ECCSEL\slash SINTEF Exp72 (lumped two-node wall): no-riser (gas), 119.0\,bar, 24.9\,$^\circ$C, 6.5\,mm nozzle.}
 \label{fig:si-exp72}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/munke_exp75}
-\caption{ECCSEL\slash SINTEF Exp75: no-riser (gas), 119.0\,bar, 25.0\,$^\circ$C, 4.5\,mm nozzle.}
+\caption{ECCSEL\slash SINTEF Exp75 (lumped two-node wall): no-riser (gas), 119.0\,bar, 25.0\,$^\circ$C, 4.5\,mm nozzle.}
 \label{fig:si-exp75}
 \end{figure}
 
@@ -296,7 +302,7 @@ pressure (a consistency check, see text); \citet{Hellmann2014} for the second vi
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/munke_exp52}
-\caption{ECCSEL\slash SINTEF Exp52: riser (liquid), 119.9\,bar, 15.4\,$^\circ$C, 8.0\,mm nozzle.
+\caption{ECCSEL\slash SINTEF Exp52 (lumped two-node wall): riser (liquid), 119.9\,bar, 15.4\,$^\circ$C, 8.0\,mm nozzle.
 The vessel pressure is taken from the top transducer, the bottom transducer being inactive for
 this test.}
 \label{fig:si-exp52}
@@ -305,21 +311,21 @@ this test.}
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/munke_exp53}
-\caption{ECCSEL\slash SINTEF Exp53: riser (liquid), 119.5\,bar, 24.4\,$^\circ$C, 8.0\,mm nozzle (first 100\,s).}
+\caption{ECCSEL\slash SINTEF Exp53 (lumped two-node wall): riser (liquid), 119.5\,bar, 24.4\,$^\circ$C, 8.0\,mm nozzle (first 100\,s).}
 \label{fig:si-exp53}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/munke_exp56}
-\caption{ECCSEL\slash SINTEF Exp56: riser (liquid), 119.1\,bar, 15.2\,$^\circ$C, 6.5\,mm nozzle.}
+\caption{ECCSEL\slash SINTEF Exp56 (lumped two-node wall): riser (liquid), 119.1\,bar, 15.2\,$^\circ$C, 6.5\,mm nozzle.}
 \label{fig:si-exp56}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/munke_exp57}
-\caption{ECCSEL\slash SINTEF Exp57: riser (liquid), 116.8\,bar, 24.5\,$^\circ$C, 6.5\,mm nozzle (first 150\,s).
+\caption{ECCSEL\slash SINTEF Exp57 (lumped two-node wall): riser (liquid), 116.8\,bar, 24.5\,$^\circ$C, 6.5\,mm nozzle (first 150\,s).
 The vessel pressure is taken from the top transducer, the bottom transducer being inactive for
 this test.}
 \label{fig:si-exp57}
@@ -328,14 +334,14 @@ this test.}
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/munke_exp45}
-\caption{ECCSEL\slash SINTEF Exp45: riser (liquid), 119.9\,bar, 14.5\,$^\circ$C, 4.5\,mm nozzle.}
+\caption{ECCSEL\slash SINTEF Exp45 (lumped two-node wall): riser (liquid), 119.9\,bar, 14.5\,$^\circ$C, 4.5\,mm nozzle.}
 \label{fig:si-exp45}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/munke_exp46}
-\caption{ECCSEL\slash SINTEF Exp46: riser (liquid), 116.7\,bar, 24.4\,$^\circ$C, 4.5\,mm nozzle (first 300\,s).}
+\caption{ECCSEL\slash SINTEF Exp46 (lumped two-node wall): riser (liquid), 116.7\,bar, 24.4\,$^\circ$C, 4.5\,mm nozzle (first 300\,s).}
 \label{fig:si-exp46}
 \end{figure}
 
@@ -347,7 +353,7 @@ Four other tools have been applied to the experiments used in the main paper: th
 tools VessFire \citep{Vaillant2021}, UniSim Design \citep{Drescher2022} and LedaFlow
 \citep{Teberikler2022} to the CARDICE tests, and the SINTEF/NTNU model \citep{Hoydalsvik2026} to
 the ECCSEL/SINTEF tests. Their capabilities are summarised in Table~\ref{tab:si-tools}. The three commercial tools require a licence, and the method of
-the SINTEF/NTNU model is published but its implementation has not been released. Their results
+the SINTEF/NTNU model is published but its implementation has, to our knowledge, not been released. Their results
 can therefore only be taken from the publications, and the basis of each comparison below is set
 by what the publication reports: the SINTEF/NTNU model curves are recovered from the vector
 graphics of the published figure, the VessFire results are read from a raster figure, and the
@@ -381,7 +387,7 @@ windows (Table~\ref{tab:si-massflux}). The two HEM implementations agree to with
 as one possible explanation. When the nozzle-inlet state is
 taken from the full HydDown simulation instead of the measurement, the deviation for the riser
 tests is 6.1, 12.0 and 20.2\,\% for the 8.0, 6.5 and 4.5\,mm nozzles. For the tests without a riser
-it is 24.3\,\% (14.2\,\% when weighted by the flux), which arises from the early outflow discussed
+it is 24.2\,\% (14.2\,\% when weighted by the flux), which arises from the early outflow discussed
 below.
 
 \begin{table}[htbp]
@@ -435,8 +441,8 @@ SINTEF/NTNU model by 16.8\,kg and that of HydDown by 10.9\,kg. Afterwards the ou
 20\,s late (105\,s against 85\,s). The carry-over of liquid in the early phase of a top release is
 not modelled in HydDown (Section~\ref{M-sec:limitations} of the main paper). With the plateau taken
 from the first arrival at 5.4\,bar to the last time at or above 5.0\,bar, its length is 79\,s
-measured, 80\,s with the SINTEF/NTNU model and 81\,s with HydDown; \citet{Hoydalsvik2026} judge
-from their figure that their model under-predicts it. The retained dry ice is 8.5\,kg with HydDown and 8.6\,kg with the SINTEF/NTNU model,
+measured, 80\,s with the SINTEF/NTNU model and 81\,s with HydDown; \citet{Hoydalsvik2026} state that
+their model under-predicts the length of the plateau, which with this definition is not apparent. The retained dry ice is 8.5\,kg with HydDown and 8.6\,kg with the SINTEF/NTNU model,
 against the 8.4\,kg reported by \citet{Hoydalsvik2026} (8.2\,kg at the end of the record used in
 the main paper).
 
@@ -492,14 +498,14 @@ vapour space, which reads $-35.9\,^\circ$C on the plateau and $-39.3\,^\circ$C a
 VessFire carries a temperature for each phase, vapour, liquid and solid, and HydDown one for the
 vapour and one for the condensate. It places the plateau vapour at $-47$
 to $-49\,^\circ$C, 11--13\,K below this thermocouple, and the vapour after the plateau at $-68$ to
-$-72\,^\circ$C, about 30\,K below it; HydDown gives $-34.7$ and $-41.1\,^\circ$C, 1.2\,K above and
-1.8\,K below it (Table~\ref{tab:si-cardice-tools}). The plateau is about 8\,\% longer than measured with VessFire
+$-72\,^\circ$C, about 30\,K below it; HydDown gives $-34.5$ and $-33.4\,^\circ$C, 1.4 and 5.8\,K above
+it (Table~\ref{tab:si-cardice-tools}). The plateau is about 8\,\% longer than measured with VessFire
 and 4\,\% shorter with HydDown. The onset of the plateau is captured more closely by VessFire, HydDown
 reaching it 8\,\% late with the gas discharge coefficient of 0.84
 (Section~\ref{M-sec:results-cardice} of the main paper). After the
 plateau, \citet{Vaillant2021} report a gap of 10\,K between the computed and measured minimum wall
 temperature, without stating its direction;
-the HydDown condensate-contact wall is 3.7\,K colder than the lowest wall thermocouple. It is noted
+the HydDown condensate-contact wall is 3.9\,K colder than the lowest wall thermocouple. It is noted
 that the VessFire gas--wall heat-transfer correlation was adjusted to the CARDICE data
 \citep{Vaillant2021}, whereas the HydDown gas--wall correlation is taken unchanged from the
 literature.
@@ -515,14 +521,14 @@ periods, HydDown computing the discharge itself.
 
 Up to the triple point in test~5, LedaFlow over-predicts the pressure by about 1\,bar and the
 temperatures by 3--7\,K. The HydDown pressure is 0.5\,bar high on average and the condensate-zone
-temperatures are within 1.5\,K. The vapour-space thermocouples are 2.8 to 12.3\,K warmer than the
+temperatures are within 1.5\,K. The vapour-space thermocouples are 2.8 to 12.2\,K warmer than the
 single HydDown vapour node, from the lowest to the highest; this vertical gradient in the vapour
 space is resolved by LedaFlow but is outside the scope of a two-zone model
 (Section~\ref{M-sec:limitations} of the main paper). In test~6, LedaFlow under-predicts the pressure by up to 1.5\,bar and
 the temperatures by 3--7\,K, the largest deviations occurring once only gas is left in the vessel.
-HydDown gives mean temperature deviations of $-4.4$ to $+0.4$\,K at the six fluid thermocouples and
-a mean pressure deviation of $-0.9$\,bar; once the liquid has drained, at about 1.7\,h, the modelled
-gas depressurises faster than measured, with a largest deviation of $-3.2$\,bar.
+HydDown gives mean temperature deviations of $-4.5$ to 0.0\,K at the six fluid thermocouples and
+a mean pressure deviation of $-1.1$\,bar; once the liquid has drained, at about 1.7\,h, the modelled
+gas depressurises faster than measured, with a largest deviation of $-3.4$\,bar.
 
 \begin{table}[htbp]
 \centering
@@ -546,8 +552,8 @@ against the condensate zone and the three highest against the vapour zone.}
 \citet{Drescher2022} simulated the CARDICE tests with the EO-Blowdown utility of UniSim Design,
 which treats the vapour and the liquid as separate zones, each in internal equilibrium, and
 computes the discharge by direct integration under the HEM. They report the pressure of the
-vapour-space releases to be reproduced closely up to the triple point, and note that the utility
-has no solid phase and no method for the liquid flow through an orifice under delayed equilibrium.
+vapour-space releases to be reproduced very accurately and, in a test in which dry ice forms,
+reasonably well until the solid phase starts to form, and note that the utility has no solid phase and no method for the liquid flow through an orifice under delayed equilibrium.
 Their results are not reported in numbers, so no quantitative comparison has been made. In our
 experience, solid CO$_2$ can be represented in a full dynamic UniSim Design simulation with a
 standard vessel through a non-default option, at full phase equilibrium; not all of its
@@ -583,14 +589,18 @@ dense-solid volume, the three uppermost sensors represent the vapour and the low
 The RMS deviations of the main paper are taken against the median of the reference sensors.
 
 \paragraph{Sensitivity and energy balance} Table~\ref{tab:si-discharge} gives the sensitivity of the
-timing, the retained inventory and the vapour temperature to the discharge and interphase parameters,
-including the predictive check of the liquid non-equilibrium factor, and Table~\ref{tab:si-dt} the
-convergence with the time step. The plateau interphase coefficient is examined for Exp72 in
-Fig.~\ref{fig:si-htc-exp72}, where the modelled plateau vapour is insensitive to it, and
-the effect of the wall thickness in Fig.~\ref{fig:si-sens-wall}. Figure~\ref{fig:si-wall2d-sensors}
-compares the two wall formulations over time at the instrumented heights. Table~\ref{tab:si-energy}
-gives the energy-balance residual of all tests and the effect of a variant that does not conserve
-energy.
+CARDICE tests to the discharge parameters, including the predictive check of the liquid
+non-equilibrium factor, and Table~\ref{tab:si-interphase} that to the vapour--solid coefficient
+$h_{gs}$ of the descent and to the discharge parameters of the ECCSEL\slash SINTEF tests.
+Table~\ref{tab:si-wall-contact} separates the wall resolution from the wall--dry-ice contact law in
+the fast vapour-space releases, and Table~\ref{tab:si-limitations} gives the numbers behind the
+limitations discussed in Section~\ref{M-sec:limitations} of the main paper and the effect of a
+residual liquid heel. Table~\ref{tab:si-dt} gives the convergence with the time step. The plateau
+interphase coefficient is examined for Exp72 in Fig.~\ref{fig:si-htc-exp72}, where the modelled
+plateau vapour is insensitive to it, and the effect of the wall thickness in
+Fig.~\ref{fig:si-sens-wall}. Figure~\ref{fig:si-wall2d-sensors} compares the two wall formulations over
+time at the instrumented heights. Table~\ref{tab:si-energy} gives the energy-balance residual of all
+tests and the effect of a variant that does not conserve energy.
 
 \begin{table}[htbp]
 \centering
@@ -620,8 +630,8 @@ values); leave-one-out $N$: the mean of the values fitted to the other two.}
 \begin{table}[htbp]
 \centering
 \caption{Sensitivity to the vapour--solid coefficient $h_{gs}$ of the descent (CARDICE vapour-space
-releases, times in hours) and to the discharge parameters of the ECCSEL\slash SINTEF tests (times in
-seconds); quantities as in Table~\ref{tab:si-discharge}.}
+releases, times in hours; the paper uses $h_{gs} = 0$) and to the discharge parameters of the
+ECCSEL\slash SINTEF tests (times in seconds); quantities as in Table~\ref{tab:si-discharge}.}
 \label{tab:si-interphase}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -630,8 +640,44 @@ seconds); quantities as in Table~\ref{tab:si-discharge}.}
 
 \begin{table}[htbp]
 \centering
+\caption{Wall resolution against wall--dry-ice contact law, ECCSEL\slash SINTEF Exp72 and Exp71
+(vapour-space releases). Lumped two-node wall with the Cooper coefficient of the paper or with the
+20\,W\,m$^{-2}$\,K$^{-1}$ contact of the two-dimensional wall; two-dimensional wall with that contact
+(paper) or with 3000\,W\,m$^{-2}$\,K$^{-1}$, the cap of the boiling coefficient. Profile RMS: deviation
+from the twelve wall thermocouples (inner and outer, six heights) at 80, 200 and 350\,s (Exp72) and
+50, 120 and 220\,s (Exp71), as in Fig.~\ref{M-fig:wall2d-profiles} of the main paper; condensate-contact
+wall RMS over the record against the median of its reference thermocouples; dry ice at the end of
+the record. The plateau lasts 112, 102, 139 and 139\,s in Exp72 (124\,s measured) and 81, 72, 99 and
+99\,s in Exp71 (79\,s measured) in the order of the rows.}
+\label{tab:si-wall-contact}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{revision/metrics/table_wall_contact.tex}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Numbers behind the limitations of the main paper (Section~\ref{M-sec:limitations}).
+Vapour-space releases: level-swell indicator; measured undershoot of the triple-point pressure at the
+onset of the plateau; upper bound of the rise of the plateau pressure for CO$_2$ to the Northern Lights
+specification and with 1\,mol\,\% of non-condensable components, and the vapour vented before the
+triple point, in vessel vapour inventories; change of the retained dry ice, of the arrival at the
+triple point and of the RMS pressure deviation when the vapour-side wall coefficient is halved or
+doubled (CARDICE tests 5 and 7 only),
+and the share of the wall heat received by the vapour. Riser releases: largest depression of the
+modelled vapour below the frost point and its duration, the largest depression of the coldest
+measured fluid thermocouple, and the solid that deposition from the modelled vapour would form. Residual heel:
+retained dry ice of CARDICE test~8 with the draw point raised above the floor.}
+\label{tab:si-limitations}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{revision/metrics/table_limitations.tex}
+\end{table}
+
+\begin{table}[htbp]
+\centering
 \caption{Time-step convergence for CARDICE test~7 (base step 20\,s), model results: retained dry ice
-and minima of the condensate-contact wall and vapour temperature. For Exp72 the retained dry ice is 7.96, 8.03, 8.07
+and minima of the condensate-contact wall and vapour temperature. For Exp72 the retained dry ice is 7.96, 8.03, 8.08
 and 8.10\,kg at 0.2, 0.1, 0.05 and 0.02\,s.}
 \label{tab:si-dt}
 \small
@@ -641,7 +687,7 @@ and 8.10\,kg at 0.2, 0.1, 0.05 and 0.02\,s.}
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.6\textwidth]{figures/sens_htc_munke}
-\caption{ECCSEL\slash SINTEF Exp72: modelled vapour temperature at 200\,s (on the plateau) against the
+\caption{ECCSEL\slash SINTEF Exp72 (lumped two-node wall): modelled vapour temperature at 200\,s (on the plateau) against the
 plateau interphase coefficient $h_{gl}$, with the measured vapour band and average; the shaded band is
 the range of the two-sided natural-convection coefficient. Lumped two-node wall.}
 \label{fig:si-htc-exp72}
@@ -675,7 +721,7 @@ conserves energy, and for a variant that does not (residual also in MJ), with th
 conserving energy on the RMS deviation of the vapour $T_g$, the gas-contact wall $T_w$ and the
 condensate $T_{l/s}$ and on the retained dry ice (model minus variant). Lumped two-node wall: in the
 variant the wall mass that changes node takes the temperature of the receiving node; the pressure,
-inventory and condensate temperature differ by at most 0.04\,bar, 1\,kg and 0.1\,K RMS. Two-dimensional
+inventory and condensate temperature differ by at most 0.04\,bar, 0.4\,kg and 0.1\,K RMS. Two-dimensional
 wall: in the variant the fluid zones receive a separately evaluated flux and the heat that the wall
 gives the dry-ice bed is not passed to the solid.}
 \label{tab:si-energy}

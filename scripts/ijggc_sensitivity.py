@@ -55,7 +55,8 @@ for cd in CDG:
     VARIANTS[f"T7_cdg{cd:g}"] = ("T7", {"release.discharge_coef": cd}, True)
 for c in ("T5", "T9"):
     VARIANTS[f"{c}_cdg0.89"] = (c, {"release.discharge_coef": 0.89}, True)
-N_FIT = {"T6": 0.174, "T8": 0.53, "T10": 0.020}
+# liquid non-equilibrium factor N fitted with the full model (ijggc_fit_n.py), as in the paper inputs
+N_FIT = {c: yaml.safe_load(open(res.CASES[c][0]))["release"]["liquid_nonequilibrium"] for c in ("T6", "T8", "T10")}
 N_GLOBAL = float(np.mean(list(N_FIT.values())))
 for f_ in (0.0, 0.5, 2.0):  # doubling is capped at the frozen limit N = 1
     VARIANTS[f"T8_Nx{f_:g}"] = ("T8", {"release.liquid_nonequilibrium": min(N_FIT["T8"] * f_, 1.0)}, True)
@@ -67,7 +68,7 @@ for c in N_FIT:
     loo = float(np.mean([v for k, v in N_FIT.items() if k != c]))
     VARIANTS[f"{c}_Nloo"] = (c, {"release.liquid_nonequilibrium": loo}, True)
 for c in ("T5", "T7", "T9"):
-    for h in (0.0, 1.0, 10.0):
+    for h in (1.0, 3.0, 10.0):  # the paper inputs use h_gs = 0
         VARIANTS[f"{c}_hgs{h:g}"] = (c, {"release.solid_h_gas_solid": h}, True)
 for c in ("Exp72", "Exp53"):
     VARIANTS[f"{c}_cd0.9"] = (c, {"release.discharge_coef": 0.9}, True)
@@ -305,9 +306,9 @@ def discharge_summary():
                                "loo": score(c, f"{c}_Nloo")} for c in N_FIT}
     out["N_values"] = {"fitted": N_FIT, "global": N_GLOBAL,
                        "loo": {c: float(np.mean([v for k, v in N_FIT.items() if k != c])) for c in N_FIT}}
-    out["hgs"] = {c: {f"{h:g}": score(c, f"{c}_hgs{h:g}") for h in (0.0, 1.0, 10.0)} for c in ("T5", "T7", "T9")}
+    out["hgs"] = {c: {f"{h:g}": score(c, f"{c}_hgs{h:g}") for h in (1.0, 3.0, 10.0)} for c in ("T5", "T7", "T9")}
     for c in ("T5", "T7", "T9"):
-        out["hgs"][c]["3"] = score(c, None)
+        out["hgs"][c]["0"] = score(c, None)
     out["sintef_cd"] = {c: {"1.0": score(c, None), "0.9": score(c, f"{c}_cd0.9")} for c in ("Exp72", "Exp53")}
     out["Exp45_N"] = {"0": score("Exp45", None), "0.1": score("Exp45", "Exp45_N0.1"),
                       "0.2": score("Exp45", "Exp45_N0.2")}
@@ -351,7 +352,7 @@ def discharge_summary():
     for c in ("T5", "T7", "T9"):
         for h in ("0", "1", "3", "10"):
             L.append(row(f"CARDICE {c[1:]} (gas)", f"$h_{{gs}} = {h}$\\,W\\,m$^{{-2}}$K$^{{-1}}$", out["hgs"][c][h]))
-        L.append(row(f"CARDICE {c[1:]} (gas)", "measured", out["hgs"][c]["3"], meas=True))
+        L.append(row(f"CARDICE {c[1:]} (gas)", "measured", out["hgs"][c]["0"], meas=True))
     L.append(r"\midrule")
     for c in ("Exp72", "Exp53"):
         rel = "gas" if c == "Exp72" else "liquid"

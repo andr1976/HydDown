@@ -34,9 +34,9 @@ release:
   solid_h_inner: cooper
   solid_h_gas_wall: churchill
   solid_h_gas_liquid: 0.0
-  solid_h_gas_solid: 3.0
+  solid_h_gas_solid: 0.0
 heat_transfer:
   type: specified_h
   temp_ambient: 283.15
-  h_outer: 0.4
+  h_outer: 0.465
   h_inner: churchill

@@ -95,7 +95,7 @@ def plot_test(t, pfx):
     a.plot(tm, hd.m_liquid, color=NAVY, lw=1, ls="-.", label="liquid")
     a.plot(tm, hd.m_gas, color=AMBER, lw=1, label="vapour")
     a.set_ylabel(r"CO$_2$ mass [kg]"); a.set_xlabel("Time [h]"); a.set_title("Inventory"); a.legend(); a.grid(alpha=.3)
-    # Internal temperature
+    # Fluid temperature
     a = ax[1, 0]
     tIT, Tc = vcr.merge_across_gaps(IT.iloc[:, 0].values, IT.iloc[:, 1:7].values.T, destep=True)
     Tlo = Tc[0:3]; Tup = Tc[3:6]
@@ -103,7 +103,7 @@ def plot_test(t, pfx):
     a.fill_between(sh(tIT), np.nanmin(Tlo, 0), np.nanmax(Tlo, 0), color=SLATE, alpha=.40, label="meas. condensate band")
     a.plot(tm, np.where(alive, np.asarray(hd.T_gas) - 273.15, np.nan), color=RED, lw=1.5, ls="--", label="model vapour")
     a.plot(tm, np.where(alive & (cond > 0.1), np.asarray(hd.T_liquid) - 273.15, np.nan), color=NAVY, lw=1.5, ls="-.", label="model condensate")
-    a.set_ylabel(r"Internal T [$^\circ$C]"); a.set_xlabel("Time [h]"); a.set_title("Internal temperature"); a.legend(); a.grid(alpha=.3)
+    a.set_ylabel(r"Fluid T [$^\circ$C]"); a.set_xlabel("Time [h]"); a.set_title("Fluid temperature"); a.legend(); a.grid(alpha=.3)
     # Inside-wall temperature
     a = ax[1, 1]
     tWT, Wc = vcr.merge_across_gaps(WT.iloc[:, 0].values, WT.iloc[:, 1:8].values.T, destep=True)

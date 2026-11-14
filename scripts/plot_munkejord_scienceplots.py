@@ -85,14 +85,14 @@ def plot_test(z, name, base):
     # Fluid temperature
     a = ax[1, 0]
     a.fill_between(g, fluid.min(0), fluid.max(0), color=SLATE, alpha=.30, label="measured band")
-    a.plot(g, np.median(fluid, 0), color=SLATE, lw=1.4, label="measured midline")
+    a.plot(g, np.median(fluid, 0), color=SLATE, lw=1.4, label="measured median")
     a.plot(t, np.where(alive, np.asarray(hd.T_gas) - 273.15, np.nan), color=RED, lw=1.6, ls="--", label="model vapour")
     a.plot(t, np.where(alive & (cond > 0.1), np.asarray(hd.T_liquid) - 273.15, np.nan), color=NAVY, lw=1.6, ls="-.", label="model condensate")
     a.set_ylabel(r"Fluid T [$^\circ$C]"); a.set_xlabel("Time [s]"); a.set_title("Fluid temperature"); a.legend(); a.grid(alpha=.3)
     # Wall temperature
     a = ax[1, 1]
     a.fill_between(g, iwall.min(0), iwall.max(0), color=GREEN, alpha=.25, label="measured band")
-    a.plot(g, np.median(iwall, 0), color=GREEN, lw=1.4, label="measured midline")
+    a.plot(g, np.median(iwall, 0), color=GREEN, lw=1.4, label="measured median")
     a.plot(t, hd.T_vessel - 273.15, color=RED, lw=1.6, ls="--", label="model gas-contact wall")
     a.plot(t, np.where(cond > 0.1, np.asarray(hd.T_vessel_wetted) - 273.15, np.nan), color=NAVY, lw=1.6, ls="-.", label="model condensate-contact wall")
     a.set_ylabel(r"Inside-wall T [$^\circ$C]"); a.set_xlabel("Time [s]"); a.set_title("Wall temperature")

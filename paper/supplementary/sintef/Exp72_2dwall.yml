@@ -1,6 +1,6 @@
 # ECCSEL/SINTEF dense-phase CO2 blowdown -- Exp72 (no-riser / gas release)
 # Working HydDown input reproducing the manuscript results.
-# P0 = 119.0 bar, T0 = 24.9 C, nozzle = 6.5 mm. Two-dimensional conjugate wall (wall_model: 2d); see Section 5.5 and Appendix A.
+# P0 = 119.0 bar, T0 = 24.9 C, nozzle = 6.5 mm. Two-dimensional conjugate wall (wall_model: 2d); see Sections 2.6 and 5.2 of the paper and Section S1.2 of the Supporting Information.
 # If a near-triple flash step fails at time_step 0.1 s, reduce it to 0.02 s.
 
 vessel:
@@ -43,7 +43,7 @@ release:
   solid_h_inner: cooper
   solid_h_gas_wall: churchill
   solid_h_gas_liquid: 0.0
-  solid_h_gas_solid: 3.0
+  solid_h_gas_solid: 0.0
   discharge_location: 0.0
 heat_transfer:
   type: specified_h

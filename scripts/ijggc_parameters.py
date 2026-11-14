@@ -131,8 +131,10 @@ def write_tables(cal, rows):
          "CARDICE: adjusted to the documented vessel mass (mean shell 54\\,mm); SINTEF: measured"),
         ("Wall $c_p$, $\\rho$", "450\\,J\\,kg$^{-1}$K$^{-1}$, 7800\\,kg\\,m$^{-3}$", "500, 7950",
          "literature (P355GH; SS316)"),
-        ("External coefficient", "0.4\\,W\\,m$^{-2}$K$^{-1}$, $T_\\text{amb} = 10\\,^\\circ$C", "0 (adiabatic)",
-         "measured (cooling test; $T_\\text{amb}$ assumed); ECCSEL/SINTEF: insulated, outer boundary adiabatic"),
+        ("External coefficient", "4.3\\,W\\,K$^{-1}$ (0.465\\,W\\,m$^{-2}$K$^{-1}$), $T_\\text{amb} = 10\\,^\\circ$C",
+         "0 (adiabatic)",
+         "measured in a cooling test \\citep{Jamois2023}, $T_\\text{amb}$ assumed; ECCSEL/SINTEF: insulated, "
+         "outer boundary adiabatic"),
         ("$P_0$, $T_0$", "per test", "per test", "measured"),
         ("Initial vapour superheat", "per test", "--", "measured (uppermost thermocouples)"),
         ("Initial liquid level", "per test", "-- (vessel full of dense liquid)",
@@ -144,8 +146,8 @@ def write_tables(cal, rows):
          f"{max(g[c]['Cd_gas'] for c in ('T5','T7','T9')):.2f}; "
          "ECCSEL/SINTEF: smooth nozzle, frictionless HEM"),
         ("$C_{d,\\mathrm{liq}}$", "0.62", "1.0", "literature \\citep{Darby2004}; ECCSEL/SINTEF as above"),
-        ("$N$ (liquid)", "0.174, 0.53, 0.020 (tests 6, 8, 10)", "0",
-         "fitted: measured steady liquid drain rate"),
+        ("$N$ (liquid)", "0.185, 0.584, 0.025 (tests 6, 8, 10)", "0",
+         "fitted with the full model: measured steady liquid drain rate"),
         ("$N$ pressure dependence", "linear fade to 0 at $P_\\text{tp}$", "--", "model assumption"),
         ("Gas--wall coefficient", "Churchill--Chu", "Churchill--Chu", "correlation"),
         ("Wall--liquid (above triple)", "Rohsenow, $C_{sf} = 0.013$, $n = 1.7$", "same; 2-D wall: Cooper",
@@ -154,10 +156,10 @@ def write_tables(cal, rows):
          "same; 2-D wall: 20\\,W\\,m$^{-2}$K$^{-1}$ to the dry ice",
          "correlation; 2-D wall: sublimation-film contact (assumption)"),
         ("$h_{gl}$ above triple", "two-sided natural convection", "same", "correlation"),
-        ("$h_{gl}$ on the plateau", "0", "0", "fitted: vapour superheat, CARDICE test 7; conduction into the stably stratified "
-         "vapour gives $\\sim$0.1\\,W\\,m$^{-2}$K$^{-1}$"),
-        ("$h_{gs}$ in the descent", "3\\,W\\,m$^{-2}$K$^{-1}$", "3",
-         "fitted: compromise between vapour superheat and retained dry ice, CARDICE vapour-space releases"),
+        ("$h_{gl}$ on the plateau", "0", "0", "lower bound, set from the vapour superheat of CARDICE test 7; conduction "
+         "into the stably stratified vapour gives $\\sim$0.1\\,W\\,m$^{-2}$K$^{-1}$"),
+        ("$h_{gs}$ in the descent", "0", "0",
+         "not used (vapour--dry-ice exchange neglected); sensitivity in the Supporting Information"),
         ("Time step", "20\\,s (gas), 5\\,s (liquid)", "0.1\\,s (0.02\\,s fall-back)", "numerical (convergence study)"),
     ]
     L = [r"\begin{tabular}{p{0.20\textwidth}p{0.24\textwidth}p{0.16\textwidth}p{0.32\textwidth}}", r"\toprule",

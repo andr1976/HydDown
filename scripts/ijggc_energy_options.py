@@ -116,7 +116,7 @@ def write_table(rows):
     lab = {c: (c.replace("T", "CARDICE ") if c.startswith("T") else c) for c in LUMPED}
     lab.update({"Exp72_2d": "Exp72, 2-D wall", "Exp53_2d": "Exp53, 2-D wall", "Exp71_2d": "Exp71, 2-D wall"})
     L = [r"\begin{tabular}{lccccccc}", r"\toprule",
-         r" & Default & \multicolumn{2}{c}{Without closure} & \multicolumn{4}{c}{Effect of the closure} \\",
+         r" & Model & \multicolumn{2}{c}{Variant} & \multicolumn{4}{c}{Model minus variant} \\",
          r"\cmidrule(lr){2-2}\cmidrule(lr){3-4}\cmidrule(lr){5-8}",
          r"Test & $\Delta E$ (\%) & $\Delta E$ (\%) & $\Delta E$ (MJ) & $T_g$ (K) & $T_w$ (K) & $T_{l/s}$ (K)"
          r" & Dry ice (\%) \\", r"\midrule"]

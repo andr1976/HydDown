@@ -255,11 +255,18 @@ def compute(case, d, m):
     r["m_end_meas"] = float(np.nanmedian(m["M"][(m["tM"] > t_cmp - 30) & (m["tM"] <= t_cmp)]))
     r["dryice_model"] = float(np.interp(t_cmp, t, d["m_solid"]))
     r["dryice_peak_model"] = float(np.max(d["m_solid"]))
-    # coldest condensate-contact wall: model while condensate present; measured: lowest sensor
-    r["Twc_min_model"] = float(np.nanmin(Tww)) if np.any(np.isfinite(Tww)) else np.nan
+    if rel == "liquid":
+        r["t_drain_model"] = first_time(t, Mm, 0.1 * Mm[0])
+        r["t_drain_meas"] = first_time(m["tM"], m["M"], 0.1 * r["m0_meas"], after=0.0)
+    # coldest condensate-contact wall: model while condensate present; measured: lowest sensor.
+    # Liquid-space releases: model and measurement each up to their drain time, since after the
+    # drain the modelled condensate-contact node is a strip under a heel of a few grams, below the
+    # lowest thermocouple
+    Twm = np.where(t <= r["t_drain_model"], Tww, np.nan) if rel == "liquid" else Tww
+    r["Twc_min_model"] = float(np.nanmin(Twm)) if np.any(np.isfinite(Twm)) else np.nan
     lo_idx = m.get("W_lo")
     Wsel = m["W"][lo_idx] if lo_idx else m["W"]  # SINTEF: coldest inside-wall sensor of all six
-    win = (m["tW"] >= 0) & (m["tW"] <= tend)
+    win = (m["tW"] >= 0) & (m["tW"] <= (r["t_drain_meas"] if rel == "liquid" else tend))
     r["Twc_min_meas"] = float(np.nanmin(Wsel[:, win]))
     r["Tgas_min_model"] = float(np.nanmin(Tg))
     # events (time from discharge onset)
@@ -272,9 +279,6 @@ def compute(case, d, m):
     # nucleation), so the first crossing of 5.0 bar after the onset is not the plateau end.
     r["t_tpend_model"] = last_time(t, d["P"] / 1e5, 5.0) if rel == "gas" else np.nan
     r["t_tpend_meas"] = last_time(tP, running_median(m["P"], 21), 5.0) if rel == "gas" else np.nan
-    if rel == "liquid":
-        r["t_drain_model"] = first_time(t, Mm, 0.1 * Mm[0])
-        r["t_drain_meas"] = first_time(m["tM"], m["M"], 0.1 * r["m0_meas"], after=0.0)
     L = d.get("E_leak_cum")
     if L is not None and np.any(np.isfinite(L)):
         j = np.where(np.isfinite(L))[0][-1]

@@ -74,7 +74,7 @@ def run(P0, T0C, noz, riser, ET, wall2d, dt=0.1):
          "release": {"type": "liquid" if riser else "gas", "diameter": noz / 1000., "discharge_coef": 1.0,
                      "liquid_nonequilibrium": 0.0, "back_pressure": 101325., "atm_pressure": 101325.,
                      "eos": "CoolProp", "solid_in_vessel": True, "solid_h_inner": "cooper",
-                     "solid_h_gas_wall": "churchill", "solid_h_gas_liquid": 0.0, "solid_h_gas_solid": 3.0,
+                     "solid_h_gas_wall": "churchill", "solid_h_gas_liquid": 0.0, "solid_h_gas_solid": 0.0,
                      "discharge_location": 0.009 if riser else 0.0},
          "heat_transfer": {"type": "specified_h", "temp_ambient": T0, "h_outer": 0.0, "h_inner": "churchill"}}
     for step in (dt, 0.02):

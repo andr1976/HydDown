@@ -40,7 +40,9 @@ Verified against the IJGGC "Guide for Authors" (ISSN 1750-5836).
   `elsarticle-harv.bst` + `\citep{}` / `\citet{}`.
 - **Structure:** IMRaD, i.e. Introduction, Methods (here "Model"), Results and discussion,
   Conclusions. Frontmatter: title, authors + affiliations, abstract, keywords, highlights.
-- **Abstract:** single unstructured paragraph; concise; no citations or abbreviations.
+- **Abstract:** single unstructured paragraph; concise; no citations or abbreviations; at most
+  250 words (limit stated by the author, 2026-11-14); qualitative, without detailed numbers and
+  metrics.
 - **Highlights: REQUIRED at submission.** A short set of bullet points capturing the novel
   results and any new methods; **at most 85 characters each, including spaces** (Elsevier
   standard: 3 to 5 bullets).

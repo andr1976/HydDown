@@ -12,9 +12,9 @@
   "max_outer_minus_inner_meas_K": 10.760206418860111
  },
  "Exp53_t60": {
-  "rms_2d_K": 2.6099307148353486,
-  "rms_lumped_K": 1.830083677391162,
-  "max_outer_minus_inner_2d_K": 2.4428200025770366,
+  "rms_2d_K": 2.6099309192288227,
+  "rms_lumped_K": 1.8300835472827706,
+  "max_outer_minus_inner_2d_K": 2.442819631700786,
   "max_outer_minus_inner_meas_K": 3.9466951193651223
  },
  "Exp72_t80": {
@@ -30,9 +30,9 @@
   "max_outer_minus_inner_meas_K": 14.159279557179758
  },
  "Exp72_t350": {
-  "rms_2d_K": 3.133120547479816,
-  "rms_lumped_K": 21.212866013700303,
-  "max_outer_minus_inner_2d_K": 0.5959536635162124,
+  "rms_2d_K": 3.1339603654509927,
+  "rms_lumped_K": 21.21260971657097,
+  "max_outer_minus_inner_2d_K": 0.5959439134668685,
   "max_outer_minus_inner_meas_K": 2.111181238602235
  }
 }

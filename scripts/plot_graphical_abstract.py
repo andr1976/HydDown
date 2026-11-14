@@ -1,5 +1,5 @@
 """Graphical abstract: CO2 phase diagram with the blowdown path (three-phase schematic),
-the pressure-time 'fingerprint' of a gas-release blowdown (flash -> triple-point plateau ->
+the pressure history of a vapour-space blowdown (flash -> triple-point plateau ->
 gas/solid tail), and the 2-D conjugate-wall temperature field. One coherent case (ECCSEL/SINTEF
 Exp72, no-riser gas release). Writes paper/figures/graphical_abstract.pdf (+ .png).
 
@@ -38,7 +38,7 @@ def run_exp72(ET=400.0):
          "release": {"type": "gas", "diameter": 0.0065, "discharge_coef": 1.0,
                      "liquid_nonequilibrium": 0.0, "back_pressure": 101325., "atm_pressure": 101325.,
                      "eos": "CoolProp", "solid_in_vessel": True, "solid_h_inner": "cooper",
-                     "solid_h_gas_wall": "churchill", "solid_h_gas_liquid": 0.0, "solid_h_gas_solid": 3.0,
+                     "solid_h_gas_wall": "churchill", "solid_h_gas_liquid": 0.0, "solid_h_gas_solid": 0.0,
                      "discharge_location": 0.0},
          "heat_transfer": {"type": "specified_h", "temp_ambient": T0, "h_outer": 0.0, "h_inner": "churchill"}}
     hd = HydDown(d); hd.wall2d_snap_times = [20, 250, 350]; hd.run(disable_pbar=True); return hd
@@ -112,7 +112,7 @@ def fingerprint(ax, hd):
     ax.annotate("3. gas +\nsolid tail", xy=(338, 1.6), xytext=(356, 24), fontsize=6.8,
                 color=NAVY, ha="center", va="center",
                 arrowprops=dict(arrowstyle="-", color=NAVY, lw=0.6))
-    ax.set_title("Gas-release blowdown fingerprint", color=NAVY, fontsize=9)
+    ax.set_title("Vapour-space blowdown, ECCSEL/SINTEF Exp72", color=NAVY, fontsize=9)
 
 
 def wall_field(fig, gs_cell, hd):

@@ -15,14 +15,15 @@
   5. Measured pressure undershoot below the triple point at the plateau onset.
   6. Wall conduction time delta^2/alpha against the blowdown time (time to 2 bar).
   7. Impurities: upper bound of the shift of the three-phase plateau for CO2 to the Northern Lights
-     cargo specification (light non-condensables N2, O2, Ar, H2, CH4, CO <= 410 ppm-mol in total),
+     cargo specification (individual limits on N2, O2, Ar, H2, CH4 and CO summing to 410 ppm-mol),
      assuming all of them are held in the vapour at the triple point (none vented), and for 1 mol %;
      ideal freezing-point depression R T_tp^2 x / dh_fus.
   8. Vapour supersaturation below the triple point: largest modelled T_frost(P) - T_gas while vapour
      is present, and the time above 0.5 K; measured, the coldest fluid thermocouple against the
      frost point at the measured pressure (liquid releases, which end in a vapour-only expansion).
 
-Output: paper/revision/metrics/wp6_limitations.json. Run from the repo root with CoolProp 8.0.0
+Outputs: paper/revision/metrics/wp6_limitations.json and table_limitations.tex (Supporting
+Information; ``--table`` rebuilds the table from the saved JSON). Run from the repo root with CoolProp 8.0.0
 after ijggc_results.py; the vapour-side runs are cached as validation/ijggc/runs/T*_hvap*.npz.
 """
 import copy
@@ -230,7 +231,66 @@ def main():
 
     json.dump(out, open(os.path.join(res.OUT, "wp6_limitations.json"), "w"), indent=1)
     print(json.dumps(out, indent=1))
+    write_si_table(out)
+
+
+def write_si_table(out):
+    """Supporting-information table of the numbers quoted in the Limitations subsection, with the
+    residual-heel results of ijggc_sensitivity.py (sensitivity.json)."""
+    f = res.f
+    vs = out["vapour_side_coefficient"]
+    pct = lambda a, b: f"${100 * (a / b - 1):+.1f}$"  # noqa: E731
+    L = [r"\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccccc@{}}", r"\toprule",
+         r"Vapour-space releases & 5 & 7 & 9 & Exp71 & Exp72 & Exp75 \\", r"\midrule"]
+    cases = GAS_CARDICE + GAS_SINTEF
+    ls = out["level_swell"]
+
+    def swell(c):  # median, with the maximum where it differs
+        n = 3 if c.startswith("T") else 2
+        med, mx = f(ls[c]["jg_over_U_median"], n), f(ls[c]["jg_over_U_max"], n)
+        return med if med == mx else f"{med} ({mx})"
+    L.append(r"$j_g/U_\infty$, median (max) & " + " & ".join(swell(c) for c in cases) + r" \\")
+    pu = out["plateau_undershoot"]
+    L.append(r"Plateau-onset undershoot (bar) & " + " & ".join(f(pu[c]["below_triple_bar"], 2) for c in cases) + r" \\")
+    L.append(r"\quad time below 5.0\,bar (s) & " + " & ".join(f(pu[c]["time_below_5bar_s"], 0) for c in cases) + r" \\")
+    sp = out["impurities"]["spec"]
+    L.append(r"Plateau pressure rise, specification (bar) & " + " & ".join(f(sp[c]["dP_worst_bar"], 2) for c in cases) + r" \\")
+    one = out["impurities"]["1mol%"]
+    L.append(r"\quad with 1\,mol\,\% non-condensables (bar) & " + " & ".join(f(one[c]["dP_worst_bar"], 1) for c in cases) + r" \\")
+    L.append(r"Vapour inventories vented before $t_\text{tp}$ & " + " & ".join(f(sp[c]["vented_vapour_inventories"], 0) for c in cases) + r" \\")
+    for fac in ("0.5", "2.0"):
+        cells = []
+        for c in cases:
+            if f"{c}_x{fac}" in vs:
+                r, b = vs[f"{c}_x{fac}"], vs[f"{c}_x1.0"]
+                cells.append(f"{pct(r['dryice_kg'], b['dryice_kg'])} / {pct(r['t_tp_s'], b['t_tp_s'])}")
+            else:
+                cells.append("--")
+        L.append(rf"Vapour-side $h \times {float(fac):g}$: dry ice / $t_\text{{tp}}$ (\%) & " + " & ".join(cells) + r" \\")
+    dp = lambda c, fac: vs[f"{c}_x{fac}"]["P_rmse_bar"] - vs[f"{c}_x1.0"]["P_rmse_bar"]  # noqa: E731
+    L.append(r"\quad $P$ RMS, $h \times 0.5$ / $h \times 2$ (bar) & " + " & ".join(
+        f"${dp(c, '0.5'):+.2f}$ / ${dp(c, '2.0'):+.2f}$" if f"{c}_x1.0" in vs else "--" for c in cases) + r" \\")
+    L.append(r"Vapour share of the wall heat (\%) & " + " & ".join(
+        f(vs[f'{c}_x1.0']['vapour_share_of_wall_heat_pct'], 0) if f"{c}_x1.0" in vs else "--" for c in cases) + r" \\")
+    L += [r"\midrule", r"Riser releases & Exp52 & Exp53 & Exp56 & Exp57 & Exp45 & Exp46 \\", r"\midrule"]
+    ss = out["vapour_supersaturation"]
+    riser = ("Exp52", "Exp53", "Exp56", "Exp57", "Exp45", "Exp46")
+    L.append(r"Modelled vapour below frost point, max (K) & " + " & ".join(
+        f(max(ss[c]["model_max_K"], 0.0), 1) for c in riser) + r" \\")
+    L.append(r"\quad time more than 0.5\,K below (s) & " + " & ".join(f(ss[c]["model_time_above_0p5K_s"], 0) for c in riser) + r" \\")
+    L.append(r"Measured coldest fluid below frost point (K) & " + " & ".join(f(ss[c]["meas_max_K"], 1) for c in riser) + r" \\")
+    L.append(r"Solid that deposition would form (g) & " + " & ".join(
+        f(ss[c]["deposit_g"], 1) if "deposit_g" in ss[c] else "--" for c in riser) + r" \\")
+    heel = json.load(open(os.path.join(res.OUT, "sensitivity.json")))["heel_T8"]
+    L += [r"\midrule", r"Residual heel, CARDICE test~8 & \multicolumn{2}{c}{draw point raised} & 60\,mm & 80\,mm & 120\,mm & \\",
+          r"\quad retained dry ice (kg) & & & " + " & ".join(f(x, 1) for x in heel["dryice"][1:]) + r" & \\",
+          r"\bottomrule", r"\end{tabularx}"]
+    open(os.path.join(res.OUT, "table_limitations.tex"), "w").write("\n".join(L) + "\n")
+    print("wrote table_limitations.tex")
 
 
 if __name__ == "__main__":
-    main()
+    if "--table" in sys.argv:  # rebuild the table from the saved results only
+        write_si_table(json.load(open(os.path.join(res.OUT, "wp6_limitations.json"))))
+    else:
+        main()
