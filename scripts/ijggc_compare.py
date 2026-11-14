@@ -182,6 +182,8 @@ def main():
 
 # ----------------------------------------------------------------------------- Fig. 6 comparison
 FIG6 = os.path.join(REPO, "validation", "ijggc", "sintef_fig6_curves.json")
+APPX = os.path.join(REPO, "validation", "ijggc", "sintef_appendix_curves.json")  # Figs. A.9-A.12
+ALL_TESTS = ("Exp71", "Exp72", "Exp75", "Exp52", "Exp53", "Exp56", "Exp57", "Exp45", "Exp46")
 FIG6_SENSORS = {"P_vessel": None, "mass": None, "TT114": 0.77, "TT154": 0.05,
                 "TT112": 0.77, "TT152": 0.05, "TT111": 0.77, "TT151": 0.05}
 FIG6_LABEL = {"P_vessel": r"Vessel pressure (bar)", "mass": r"Inventory (kg)",
@@ -244,13 +246,16 @@ def fig6():
     import validate_munkejord as vm
     from concurrent.futures import ProcessPoolExecutor
     C = json.load(open(FIG6))
+    if os.path.exists(APPX):
+        C.update(json.load(open(APPX)))
+    tests = [t for t in ALL_TESTS if t in C]
     z = zipfile.ZipFile(os.path.join(REPO, "background", "19589510.zip"))
-    todo = [t for t in ("Exp53", "Exp71") if not os.path.exists(os.path.join(res.CACHE, t + "_2d_h.npz"))]
+    todo = [t for t in tests if not os.path.exists(os.path.join(res.CACHE, t + "_2d_h.npz"))]
     if todo:
         with ProcessPoolExecutor(max_workers=len(todo)) as ex:
             print("2-D wall runs:", list(ex.map(run_2d, todo)), flush=True)
     out = {}
-    for test in ("Exp53", "Exp71"):
+    for test in tests:
         d = dict(np.load(os.path.join(res.CACHE, test + ".npz")))
         d2 = dict(np.load(os.path.join(res.CACHE, test + "_2d_h.npz")))
         tm = d["time_array"]
@@ -270,10 +275,18 @@ def fig6():
             for who in ("model", "exp"):
                 a = np.array(C[test][s][who])
                 ser[who] = np.interp(g, a[:, 0], a[:, 1] + unit, left=np.nan, right=np.nan)
+            # a measured series plotted with a constant offset from the dataset (the Exp72 mass in
+            # Fig. A.9 lies 3.4 kg below it throughout): the SINTEF/NTNU model is compared with the
+            # measurement as they plotted it
+            off = float(np.nanmedian((ser["exp"] - meas[s])[sel]))
+            spread = float(np.nanstd((ser["exp"] - meas[s])[sel]))
+            ref_sintef = meas[s] + off if abs(off) > 1.0 and spread < 0.5 * abs(off) else meas[s]
+            if ref_sintef is not meas[s]:
+                rec.setdefault("plot_offsets", {})[s] = off
             r = {}
-            for who, y in (("sintef", ser["model"]), ("hyddown", hyd[s]), ("hyddown_2d", hyd2[s]),
-                           ("digitisation", ser["exp"])):
-                e = (y - meas[s])[sel]
+            for who, y, ref in (("sintef", ser["model"], ref_sintef), ("hyddown", hyd[s], meas[s]),
+                                ("hyddown_2d", hyd2[s], meas[s]), ("digitisation", ser["exp"], meas[s])):
+                e = (y - ref)[sel]
                 r[who] = {"rms": res.rms(e), "bias": res.bias(e)}
             rec[s] = r
             print(f"{test} {s:8s} RMS SINTEF {r['sintef']['rms']:6.2f} ({r['sintef']['bias']:+6.2f})  "
@@ -301,6 +314,25 @@ def fig6():
         L.append(" & ".join(row) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}"]
     open(os.path.join(res.OUT, "table_wp4_fig6.tex"), "w").write("\n".join(L) + "\n")
+
+    # all nine tests (their Figs. 6 and A.9-A.12): RMS per quantity, temperatures averaged over the
+    # two heights (77 and 5 cm)
+    groups = {"P": ("P_vessel",), "M": ("mass",), "F": ("TT114", "TT154"), "I": ("TT112", "TT152"),
+              "O": ("TT111", "TT151")}
+    rm = lambda t, k, w: float(np.mean([out[t][s][w]["rms"] for s in groups[k]]))  # noqa: E731
+    L = [r"\begin{tabular}{lccccccccccc}", r"\toprule",
+         r" & \multicolumn{2}{c}{$P$ (bar)} & \multicolumn{2}{c}{$M$ (kg)} & \multicolumn{2}{c}{Fluid (K)} & "
+         r"\multicolumn{3}{c}{Inner wall (K)} & \multicolumn{2}{c}{Outer wall (K)} \\",
+         r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}\cmidrule(lr){11-12}",
+         r"Test & S & H & S & H & S & H & S & H & H 2-D & S & H 2-D \\", r"\midrule"]
+    for t in tests:
+        lab = t + (" (riser)" if RISER[t] else "")
+        L.append(f"{lab} & {rm(t, 'P', 'sintef'):.1f} & {rm(t, 'P', 'hyddown'):.1f} & {rm(t, 'M', 'sintef'):.1f} & "
+                 f"{rm(t, 'M', 'hyddown'):.1f} & {rm(t, 'F', 'sintef'):.1f} & {rm(t, 'F', 'hyddown'):.1f} & "
+                 f"{rm(t, 'I', 'sintef'):.1f} & {rm(t, 'I', 'hyddown'):.1f} & {rm(t, 'I', 'hyddown_2d'):.1f} & "
+                 f"{rm(t, 'O', 'sintef'):.1f} & {rm(t, 'O', 'hyddown_2d'):.1f} \\\\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    open(os.path.join(res.OUT, "table_wp4_all.tex"), "w").write("\n".join(L) + "\n")
 
 
 # ----------------------------------------------------------------------- VessFire, CARDICE test 5

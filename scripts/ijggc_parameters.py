@@ -128,7 +128,8 @@ def write_tables(cal, rows):
         ("Vessel geometry", "sphere, $D = 1.571$\\,m ($V = 2.030$\\,m$^3$)", "cylinder, 0.273\\,m $\\times$ 1.0\\,m",
          "measured (documented volume)"),
         ("Wall thickness", "72.7\\,mm (total mass 4.8\\,t incl.\\ flanges)", "25.4\\,mm shell",
-         "CARDICE: adjusted to the documented vessel mass (mean shell 54\\,mm); SINTEF: measured"),
+         "CARDICE: adjusted to the documented vessel mass (mean shell 54\\,mm, as sensitivity in the "
+         "Supporting Information); SINTEF: measured"),
         ("Wall $c_p$, $\\rho$", "450\\,J\\,kg$^{-1}$K$^{-1}$, 7800\\,kg\\,m$^{-3}$", "500, 7950",
          "literature (P355GH; SS316)"),
         ("External coefficient", "4.3\\,W\\,K$^{-1}$ (0.465\\,W\\,m$^{-2}$K$^{-1}$), $T_\\text{amb} = 10\\,^\\circ$C",
@@ -155,14 +156,17 @@ def write_tables(cal, rows):
          "correlation (literature constants)"),
         ("Wall--liquid on the plateau", "Cooper at $P_\\text{tp}$, capped at 3000\\,W\\,m$^{-2}$K$^{-1}$",
          "same (both wall models)", "correlation"),
-        ("Wall--dry ice in the descent, $h_{ws}$", "Cooper at $P_\\text{tp}$ with the wall superheat over "
-         "$T_\\text{sub}$, capped at 3000 (in effect 70--650)\\,W\\,m$^{-2}$K$^{-1}$",
-         "same (mostly at the cap); 2-D wall: 20\\,W\\,m$^{-2}$K$^{-1}$",
-         "assumption: boiling correlation extended to the dry-ice contact; 2-D wall: sublimation-film "
-         "contact, chosen with the ECCSEL/SINTEF data in view"),
+        ("Wall--dry ice in the descent, $h_{ws}$", "20\\,W\\,m$^{-2}$K$^{-1}$ (sublimation film)",
+         "same (both wall models)",
+         "assumption (no liquid boils against the dry ice), chosen with the ECCSEL/SINTEF data in view; "
+         "Cooper boiling coefficient as sensitivity (Supporting Information)"),
+        ("Energy carried by the evaporated and condensed mass", "enthalpy of the saturated phase",
+         "same", "first law without explicit boundary work between the zones; $(h+u)/2$ as sensitivity "
+         "(Supporting Information)"),
         ("$h_{gl}$ above triple", "two-sided natural convection", "same", "correlation"),
-        ("$h_{gl}$ on the plateau", "0", "0", "lower bound, set from the vapour superheat of CARDICE test 7; conduction "
-         "into the stably stratified vapour gives $\\sim$0.1\\,W\\,m$^{-2}$K$^{-1}$"),
+        ("$h_{gl}$ on the plateau", "0", "0", "lower bound (not fitted): conduction across the stably stratified "
+         "vapour gives 0.04 \\citep{Jamois2023} to 0.1\\,W\\,m$^{-2}$K$^{-1}$; consistent with the vapour superheat "
+         "of CARDICE test 7"),
         ("$h_{gs}$ in the descent", "0", "0",
          "not used (vapour--dry-ice exchange neglected); sensitivity in the Supporting Information"),
         ("Time step", "20\\,s (gas), 5\\,s (liquid)", "0.1\\,s (0.02\\,s fall-back)", "numerical (convergence study)"),

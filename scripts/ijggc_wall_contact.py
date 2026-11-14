@@ -1,9 +1,10 @@
 """IJGGC revision (R1/R4/R5 wall model): separates the wall resolution from the wall--dry-ice contact law
 in the fast ECCSEL/SINTEF vapour-space releases Exp71 and Exp72.
 
-Four runs per test, from the paper inputs (paper/supplementary/sintef):
-  * lumped two-node wall, Cooper wall--condensate coefficient (paper);
-  * lumped two-node wall, fixed 20 W/m2K contact (solid_h_inner = 20), the law of the 2-D wall;
+Four runs per test, from the paper inputs (paper/supplementary/sintef), the wall--dry-ice contact
+acting in the descent only:
+  * lumped two-node wall, 20 W/m2K sublimation-film contact (paper);
+  * lumped two-node wall, Cooper boiling coefficient (solid_descent_contact = boiling);
   * two-dimensional wall, 20 W/m2K sublimation-film contact (paper);
   * two-dimensional wall, 3000 W/m2K contact (the cap of the Cooper coefficient).
 Reports the RMS deviation from the twelve wall thermocouples at three times (as Fig. 8), the
@@ -31,8 +32,8 @@ SNAPS = {"Exp72": [80.0, 200.0, 350.0], "Exp71": [50.0, 120.0, 220.0]}
 HEIGHTS = np.array([0.95, 0.77, 0.59, 0.41, 0.23, 0.05])  # wall thermocouples TT10y ... TT15y [m]
 VARIANTS = {}  # name -> (test, 2-D wall, overrides, label)
 for c in ("Exp72", "Exp71"):
-    VARIANTS[f"{c}_Lcooper"] = (c, False, {}, "lumped, Cooper (paper)")
-    VARIANTS[f"{c}_L20"] = (c, False, {"solid_h_inner": 20.0}, "lumped, 20\\,W\\,m$^{-2}$K$^{-1}$")
+    VARIANTS[f"{c}_L20"] = (c, False, {}, "lumped, 20\\,W\\,m$^{-2}$K$^{-1}$ (paper)")
+    VARIANTS[f"{c}_Lcooper"] = (c, False, {"solid_descent_contact": "boiling"}, "lumped, Cooper")
     VARIANTS[f"{c}_D20_2d"] = (c, True, {}, "2-D, 20\\,W\\,m$^{-2}$K$^{-1}$ (paper)")
     VARIANTS[f"{c}_D3000_2d"] = (c, True, {"solid_h_wall_solid": 3000.0}, "2-D, 3000\\,W\\,m$^{-2}$K$^{-1}$")
 
@@ -127,7 +128,7 @@ def main():
                 L.append(f"{r['label']} & {f(s[0], 1)} & {f(s[1], 1)} & {f(s[2], 1)} & "
                          f"{f(r['Twc_rmse'], 1)} & {f(r['Twc_min_model'] - r['Twc_min_meas'], 1)} & "
                          f"{f(r['Tgas_rmse'], 1)} & {f(r['plateau_model'], 0)} & {f(r['dryice_model'], 1)} \\\\")
-        m = rows[c + "_Lcooper"]
+        m = rows[c + "_L20"]
         L.append(f"measured & & & & & & & {f(m['plateau_meas'], 0)} & {f(m['m_end_meas'], 1)} \\\\")
         if c == "Exp72":
             L.append(r"\midrule")

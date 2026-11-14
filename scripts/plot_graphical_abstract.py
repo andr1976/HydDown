@@ -25,22 +25,10 @@ TTRIP, PTRIP = 216.592, 5.185          # CO2 triple point (K, bar)
 
 
 def run_exp72(ET=400.0):
-    T0 = 24.9 + 273.15
-    vessel = {"length": 1.0, "diameter": 0.273, "thickness": 0.0254, "heat_capacity": 500,
-              "density": 7950, "orientation": "vertical", "type": "Flat-end", "wall_model": "2d",
-              "bottom_thickness": 0.050, "flange_thickness": 0.083, "lid_thickness": 0.080,
-              "lid_diameter": 0.580}
-    d = {"vessel": vessel, "initial": {"temperature": T0, "pressure": 119.0e5, "fluid": "CO2"},
-         "calculation": {"type": "energybalance", "time_step": 0.1, "end_time": ET,
-                         "non_equilibrium": True, "h_gas_liquid": "calc_two_sided",
-                        "conserve_wall_energy": "ice"},
-         "valve": {"flow": "discharge", "type": "none", "back_pressure": 101325.},
-         "release": {"type": "gas", "diameter": 0.0065, "discharge_coef": 1.0,
-                     "liquid_nonequilibrium": 0.0, "back_pressure": 101325., "atm_pressure": 101325.,
-                     "eos": "CoolProp", "solid_in_vessel": True, "solid_h_inner": "cooper",
-                     "solid_h_gas_wall": "churchill", "solid_h_gas_liquid": 0.0, "solid_h_gas_solid": 0.0,
-                     "discharge_location": 0.0},
-         "heat_transfer": {"type": "specified_h", "temp_ambient": T0, "h_outer": 0.0, "h_inner": "churchill"}}
+    """The paper's Exp72 run with the two-dimensional wall (paper/supplementary/sintef/Exp72_2dwall.yml)."""
+    import yaml
+    d = yaml.safe_load(open(os.path.join(REPO, "paper", "supplementary", "sintef", "Exp72_2dwall.yml")))
+    d["calculation"]["end_time"] = ET
     hd = HydDown(d); hd.wall2d_snap_times = [20, 250, 350]; hd.run(disable_pbar=True); return hd
 
 

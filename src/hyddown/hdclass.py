@@ -369,6 +369,10 @@ class HydDown:
             # conserve_wall_energy true (default) the heat the wall gives the bed is returned to the
             # tracked solid zone in the next step; otherwise the solid is adiabatic to the 2-D wall.
             self.solid_h_wall_solid = rel.get("solid_h_wall_solid", 20.0)
+            # Wall<->dry-ice contact of the LUMPED wall in the descent: "boiling" (default) keeps the
+            # plateau coefficient (solid_h_inner); "film" uses solid_h_wall_solid, the sublimation-film
+            # contact of the 2-D wall, since no liquid boils against the dry ice.
+            self.solid_descent_contact = rel.get("solid_descent_contact", "boiling")
             # Heel dry-out height [m] for the 2-D conjugate wall, OFF by default (0). When set,
             # once the liquid pool thins below this depth (e.g. the residual heel below a riser
             # inlet) the boiling wall HTC is tapered linearly toward the gas-side value as the
@@ -1273,7 +1277,10 @@ class HydDown:
         f_wet = A_wet / self.surf_area_inner if self.surf_area_inner > 0 else 0.0
         Twall_prev, Twet_prev = self._repartition_wall(f_wet, Twall_prev, Twet_prev)
         Q_wg = self._h_gas_wall(T_g_prev, Twall_prev, self.P[i - 1], V_cond) * A_g * (Twall_prev - T_g_prev)  # wall -> gas
-        Q_gl = self.solid_h_gas_liquid * A_g * (T_g_prev - rm.T_TRIPLE_EOS)  # gas -> L/S
+        # gas -> L/S across the horizontal interface at the top of the condensate (as above the
+        # triple point), not the gas-wall area
+        Q_gl = (self.solid_h_gas_liquid * self._gas_solid_interface_area(V_cond)
+                * (T_g_prev - rm.T_TRIPLE_EOS))
         Q_wl = self._wetted_wall_htc(Twet_prev, rm.T_TRIPLE_EOS) * A_wet * (Twet_prev - rm.T_TRIPLE_EOS)
         if getattr(self, "wall_2d", False) and self.cwe_2d and self._q2d is not None:
             Q_wg, Q_wl = self._q2d  # conservative coupling to the 2-D wall
@@ -1411,11 +1418,16 @@ class HydDown:
         ice_coupled = self.cwe_ice and not wall2d
         C_ww = self._wall_heat_capacity() * f_wet
         Q_out_wet = h_out * self.surf_area_outer * f_wet * (Tamb - Twet_prev) if ice_coupled else 0.0
-        # wall -> dry-ice conductance: the condensate-wall coefficient of the plateau (Cooper or
-        # Rohsenow, capped at 3000 W/m2K, or the fixed solid_h_inner) over the bed-contact area;
-        # with the backward-Euler coupling the wall tracks T_sub(P) closely when this is large
-        UA_ws = (self._wetted_wall_htc(Twet_prev, rm._T_sub_of_P(self.P[i - 1])) * A_wet
-                 if ice_coupled else 0.0)
+        # wall -> dry-ice conductance over the bed-contact area: by default the condensate-wall
+        # coefficient of the plateau (Cooper or Rohsenow, capped at 3000 W/m2K, or the fixed
+        # solid_h_inner); with solid_descent_contact "film" the sublimation-film coefficient
+        # solid_h_wall_solid. With the backward-Euler coupling the wall tracks T_sub(P) closely
+        # when this is large
+        if getattr(self, "solid_descent_contact", "boiling") == "film":
+            h_ws = self.solid_h_wall_solid
+        else:
+            h_ws = self._wetted_wall_htc(Twet_prev, rm._T_sub_of_P(self.P[i - 1]))
+        UA_ws = h_ws * A_wet if ice_coupled else 0.0
         # one-off solid energy offset from the plateau, plus (2-D wall, conservative coupling) the
         # heat the wall gave the dry-ice bed in its last step
         dE_solid = self._tz_solid_dE if self.cwe_ice else 0.0

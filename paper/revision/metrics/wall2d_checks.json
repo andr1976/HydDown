@@ -1,97 +1,114 @@
 {
- "runs": {},
+ "runs": {
+  "thin_ends": {
+   "steel_kg": 222.55586737791845,
+   "cells": 342
+  },
+  "no_lid_flange": {
+   "steel_kg": 238.66031398860324,
+   "cells": 372
+  },
+  "grid_fine": {
+   "steel_kg": 525.781727419758,
+   "cells": 2406
+  },
+  "dt_0.05": {
+   "steel_kg": 525.7817274197582,
+   "cells": 646
+  }
+ },
  "exp72": {
   "lumped": {
-   "plateau_s": 111.8999999999971,
-   "dryice_kg": 8.033285260075251,
-   "Tcond_rmse": 2.9616413883485837,
-   "Tgas_rmse": 6.610019180032308,
-   "Twc_rmse": 12.673866293341648,
-   "Twg_rmse": 11.189443909490988,
-   "Twc_min_C": -76.05398420245061,
-   "wall_heat_plateau_MJ": 0.3706641832410991,
-   "liquid_at_plateau_kg": 15.241320497236519
+   "plateau_s": 120.59999999999815,
+   "dryice_kg": 9.361914982772213,
+   "Tcond_rmse": 2.7345692156380865,
+   "Tgas_rmse": 5.645790530939815,
+   "Twc_rmse": 4.94207030739822,
+   "Twg_rmse": 11.456124275718112,
+   "Twc_min_C": -55.19603670677205,
+   "wall_heat_plateau_MJ": 0.3957967137425393,
+   "liquid_at_plateau_kg": 16.563661861704496
   },
   "2d": {
-   "plateau_s": 138.60000000000304,
-   "dryice_kg": 9.070834037573455,
-   "Tcond_rmse": 4.874826461847951,
-   "Tgas_rmse": 6.122865638751949,
-   "Twc_rmse": 1.9477408330626416,
-   "Twg_rmse": 9.596417459788055,
-   "Twc_min_C": -53.93969728344868,
-   "wall_heat_plateau_MJ": 0.8195439549912215,
-   "liquid_at_plateau_kg": 17.22654871023883
+   "plateau_s": 149.0000000000042,
+   "dryice_kg": 9.760692154152016,
+   "Tcond_rmse": 5.565828297225066,
+   "Tgas_rmse": 7.9327835910837905,
+   "Twc_rmse": 2.5325189058949746,
+   "Twg_rmse": 10.145549458507691,
+   "Twc_min_C": -54.195116699337575,
+   "wall_heat_plateau_MJ": 0.8960807151247263,
+   "liquid_at_plateau_kg": 18.580251194222573
   },
   "2d_thin_ends": {
-   "plateau_s": 135.60000000000187,
-   "dryice_kg": 9.391919116452954,
-   "Tcond_rmse": 4.339170538602409,
-   "Tgas_rmse": 5.88322560448821,
-   "Twc_rmse": 1.7952110885333146,
-   "Twg_rmse": 9.644093211284241,
-   "Twc_min_C": -53.512113691000195,
-   "wall_heat_plateau_MJ": 0.6832773713838719,
-   "liquid_at_plateau_kg": 17.395451745283413
+   "plateau_s": 145.80000000000297,
+   "dryice_kg": 10.094009403104085,
+   "Tcond_rmse": 5.047763600354066,
+   "Tgas_rmse": 7.552182334722085,
+   "Twc_rmse": 2.3687784499731266,
+   "Twg_rmse": 10.223296242420687,
+   "Twc_min_C": -53.6545959766251,
+   "wall_heat_plateau_MJ": 0.7493512458016798,
+   "liquid_at_plateau_kg": 18.74502941022453
   },
   "2d_no_lid_flange": {
-   "plateau_s": 138.60000000000304,
-   "dryice_kg": 9.072813846749712,
-   "Tcond_rmse": 4.881342976267509,
-   "Tgas_rmse": 6.555119927197669,
-   "Twc_rmse": 1.9495460537533498,
-   "Twg_rmse": 9.617238093359534,
-   "Twc_min_C": -53.94029654071454,
-   "wall_heat_plateau_MJ": 0.8108823007549606,
-   "liquid_at_plateau_kg": 17.230261561217517
+   "plateau_s": 149.10000000000423,
+   "dryice_kg": 9.760720600768563,
+   "Tcond_rmse": 5.580990852082165,
+   "Tgas_rmse": 8.355144343123186,
+   "Twc_rmse": 2.5378038976222737,
+   "Twg_rmse": 10.19110923232025,
+   "Twc_min_C": -54.19775206489811,
+   "wall_heat_plateau_MJ": 0.8870746862620488,
+   "liquid_at_plateau_kg": 18.581235564269015
   },
   "2d_grid_fine": {
-   "plateau_s": 141.10000000000335,
-   "dryice_kg": 9.214639002669726,
-   "Tcond_rmse": 5.046706007911014,
-   "Tgas_rmse": 6.307790645848946,
-   "Twc_rmse": 1.9706958064676092,
-   "Twg_rmse": 9.498015219684591,
-   "Twc_min_C": -53.81039377752438,
-   "wall_heat_plateau_MJ": 0.8418312416757345,
-   "liquid_at_plateau_kg": 17.52200712458598
+   "plateau_s": 151.60000000000454,
+   "dryice_kg": 9.89305785769977,
+   "Tcond_rmse": 5.762717242041577,
+   "Tgas_rmse": 8.138264758724782,
+   "Twc_rmse": 2.6190798642160606,
+   "Twg_rmse": 9.7800072548646,
+   "Twc_min_C": -54.07771927668546,
+   "wall_heat_plateau_MJ": 0.9215325296141952,
+   "liquid_at_plateau_kg": 18.86848903849538
   },
   "2d_dt_0.05": {
-   "plateau_s": 139.25000000003163,
-   "dryice_kg": 9.106766668625202,
-   "Tcond_rmse": 4.890591454756213,
-   "Tgas_rmse": 6.147204741503134,
-   "Twc_rmse": 1.961568915368406,
-   "Twg_rmse": 9.430946234161746,
-   "Twc_min_C": -53.948905563724566,
-   "wall_heat_plateau_MJ": 0.8257459180639685,
-   "liquid_at_plateau_kg": 17.29535156728269
+   "plateau_s": 149.650000000034,
+   "dryice_kg": 9.794538978706786,
+   "Tcond_rmse": 5.589453775445783,
+   "Tgas_rmse": 7.959976333257032,
+   "Twc_rmse": 2.550872939932078,
+   "Twg_rmse": 9.985268329409566,
+   "Twc_min_C": -54.20422256835457,
+   "wall_heat_plateau_MJ": 0.9023999666419327,
+   "liquid_at_plateau_kg": 18.646909416122945
   }
  },
  "exp53": {
   "lumped": {
-   "Tcond_rmse_all": 1.104985254728207,
-   "Tcond_rmse_drain": 1.1170058922618284,
-   "Tcond_rmse_after": 0.2954858803552654,
-   "samples_after": 27,
-   "condensate_until_s": 50.96000000000237,
-   "solid_at_60s_kg": 0.0
+   "Tcond_rmse_all": 1.4092657490259708,
+   "Tcond_rmse_drain": 1.404085078370508,
+   "Tcond_rmse_after": 2.493278262479089,
+   "samples_after": 4,
+   "condensate_until_s": 49.50000000000214,
+   "solid_at_60s_kg": 0.024677139747548135
   },
   "2d": {
-   "Tcond_rmse_all": 3.581503135893622,
-   "Tcond_rmse_drain": 0.5144951953989378,
-   "Tcond_rmse_after": 5.117809197169846,
-   "samples_after": 1096,
-   "condensate_until_s": 72.90000000000263,
-   "solid_at_60s_kg": 0.052932302516676855
+   "Tcond_rmse_all": 0.7041884088579577,
+   "Tcond_rmse_drain": 0.67010582318924,
+   "Tcond_rmse_after": 2.0408271735162047,
+   "samples_after": 3,
+   "condensate_until_s": 49.80000000000044,
+   "solid_at_60s_kg": 0.031821337639436474
   },
   "2d_variant": {
-   "Tcond_rmse_all": 0.518807984358713,
-   "Tcond_rmse_drain": 0.5071206295740853,
-   "Tcond_rmse_after": 0.9508456586906949,
-   "samples_after": 22,
-   "condensate_until_s": 51.460000000002445,
-   "solid_at_60s_kg": 0.04806320742919453
+   "Tcond_rmse_all": 0.6814621940751715,
+   "Tcond_rmse_drain": 0.6814621940751715,
+   "Tcond_rmse_after": NaN,
+   "samples_after": 0,
+   "condensate_until_s": 46.700000000000394,
+   "solid_at_60s_kg": 0.026812634641269206
   }
  }
 }

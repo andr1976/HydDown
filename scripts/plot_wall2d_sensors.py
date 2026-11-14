@@ -59,25 +59,15 @@ def measured(z, name, ET):
     return g, out
 
 
-def run(P0, T0C, noz, riser, ET, wall2d, dt=0.1):
-    T0 = T0C + 273.15
-    vessel = {"length": 1.0, "diameter": 0.273, "thickness": 0.0254, "heat_capacity": 500,
-              "density": 7950, "orientation": "vertical", "type": "Flat-end"}
-    if wall2d:
-        vessel.update({"wall_model": "2d", "bottom_thickness": 0.050, "flange_thickness": 0.083,
-                       "lid_thickness": 0.080, "lid_diameter": 0.580})
-    d = {"vessel": vessel, "initial": {"temperature": T0, "pressure": P0 * 1e5, "fluid": "CO2"},
-         "calculation": {"type": "energybalance", "time_step": dt, "end_time": ET,
-                         "non_equilibrium": True, "h_gas_liquid": "calc_two_sided",
-                        "conserve_wall_energy": "ice"},
-         "valve": {"flow": "discharge", "type": "none", "back_pressure": 101325.},
-         "release": {"type": "liquid" if riser else "gas", "diameter": noz / 1000., "discharge_coef": 1.0,
-                     "liquid_nonequilibrium": 0.0, "back_pressure": 101325., "atm_pressure": 101325.,
-                     "eos": "CoolProp", "solid_in_vessel": True, "solid_h_inner": "cooper",
-                     "solid_h_gas_wall": "churchill", "solid_h_gas_liquid": 0.0, "solid_h_gas_solid": 0.0,
-                     "discharge_location": 0.009 if riser else 0.0},
-         "heat_transfer": {"type": "specified_h", "temp_ambient": T0, "h_outer": 0.0, "h_inner": "churchill"}}
-    for step in (dt, 0.02):
+def run(name, ET, wall2d):
+    """The paper run of ``name`` (its input file in paper/supplementary/sintef), lumped or 2-D wall."""
+    import copy
+    import yaml
+    sup = os.path.join(REPO, "paper", "supplementary", "sintef")
+    d0 = yaml.safe_load(open(os.path.join(sup, name + ("_2dwall" if wall2d else "") + ".yml")))
+    d0["calculation"]["end_time"] = ET
+    for step in (d0["calculation"]["time_step"], 0.02):
+        d = copy.deepcopy(d0)
         d["calculation"]["time_step"] = step
         try:
             hd = HydDown(d)
@@ -113,8 +103,8 @@ def lumped_wall_at(hd, z):
 def figure(name, P0, T0C, noz, riser, ET, letters):
     zf = zipfile.ZipFile(os.path.join(REPO, "background", "19589510.zip"))
     g, meas = measured(zf, name, ET)
-    hd2 = run(P0, T0C, noz, riser, ET, wall2d=True)
-    hd0 = run(P0, T0C, noz, riser, ET, wall2d=False)
+    hd2 = run(name, ET, wall2d=True)
+    hd0 = run(name, ET, wall2d=False)
     t2 = np.asarray(hd2.time_array); t0 = np.asarray(hd0.time_array)
 
     fig, axes = plt.subplots(2, 1, figsize=(3.5, 5.4), sharex=True)
