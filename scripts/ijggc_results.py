@@ -40,6 +40,7 @@ import sys
 import warnings
 import zipfile
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from decimal import ROUND_HALF_UP, Decimal
 
 import numpy as np
 import yaml
@@ -295,7 +296,8 @@ def compute(case, d, m):
 def f(x, n=1):
     if x is None or not np.isfinite(x):
         return "--"
-    s = f"{x:.{n}f}"
+    # half-up on the decimal value (the format rounds the binary value half-to-even: 0.25 -> 0.2)
+    s = str(Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-n), rounding=ROUND_HALF_UP))
     if s.startswith("-") and float(s) == 0.0:
         return s[1:]  # no "-0.0" (load-cell zero)
     return f"${s}$" if s.startswith("-") else s  # typeset negatives with a minus sign

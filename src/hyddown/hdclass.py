@@ -345,6 +345,10 @@ class HydDown:
             # two-phase/flashing Cd for the liquid (with liquid_nonequilibrium) while its gas
             # tail keeps the reliable single-phase (HEM) gas Cd. See docs/techref discharge.
             self.CD_release_gas = rel.get("discharge_coef_gas", self.CD_release)
+            # Stagnation state of a vapour discharge above the triple point: "zone" (default) is
+            # the vapour zone's own state (T_gas, P), superheated when the wall has heated it, as
+            # on the plateau and in the descent; "saturated" is the saturated vapour at P.
+            self.vapour_stagnation = rel.get("vapour_stagnation", "zone")
             self.release_back_pressure = rel.get("back_pressure", 101325.0)
             self.release_atm_pressure = rel.get(
                 "atm_pressure", self.release_back_pressure
@@ -442,6 +446,8 @@ class HydDown:
                         "flange_thickness": v.get("flange_thickness", 0.0),
                         "lid_thickness": v.get("lid_thickness", v["thickness"]),
                         "lid_diameter": v.get("lid_diameter", v["diameter"] + 2 * v["thickness"]),
+                        # depth of the inner-wall thermocouples [m]; None: the cell at the surface
+                        "sensor_depth": v.get("sensor_depth", None),
                     }
                 if self.input["valve"]["flow"] == "filling":
                     if "D_throat" in self.input["heat_transfer"]:
@@ -818,7 +824,8 @@ class HydDown:
         Compute the thermopack HEM release mass rate at tank pressure ``P`` and store the
         atmospheric (1 atm) dry-ice end state at time index ``i``.
 
-        The stagnation branch (saturated liquid / vapour) follows ``self.release_phase``,
+        The stagnation branch (saturated liquid, or the vapour zone's state, see
+        ``vapour_stagnation``) follows ``self.release_phase``,
         which is set from ``release.type`` and flips ``liquid`` -> ``gas`` once the liquid
         inventory is exhausted (handled in the mass balance).
 
@@ -905,6 +912,19 @@ class HydDown:
             Tsat = PropsSI("T", "P", P, "Q", 0, self.comp)
             rate = self.release_model.dense_leak_rate(
                 Tsat, P0_eff, self.CD_release, self.D_release ** 2 / 4 * math.pi, phase="liquid"
+            )
+            atm = self.release_model.atm_split(rate["h0"])
+        elif (
+            self.release_phase == "gas"
+            and self.vapour_stagnation == "zone"
+            and self.non_equilibrium
+            and self.m_gas[i] > 1e-6
+            and self.T_gas[i] > self.release_model.stagnation(P, "gas")[3]
+        ):
+            # superheated vapour zone: the stagnation is its own state, so the rate is continuous
+            # with the plateau and the descent, which also discharge the zone's vapour
+            rate = self.release_model.gas_leak_rate(
+                self.T_gas[i], P, self.CD_release_gas, self.D_release ** 2 / 4 * math.pi
             )
             atm = self.release_model.atm_split(rate["h0"])
         else:
@@ -1478,7 +1498,9 @@ class HydDown:
                 dm_w = min(E_w / L, dm) if E_w > 0.0 else E_w / L
                 m_s_new -= dm
                 m_g_new += dm
-                U_g_tot += dm * rm._gas2d(rm._g2_h, T_s, Pb)
+                # the sublimed vapour enters with its enthalpy and expands into the volume the
+                # solid vacates (boundary work P v_s dm)
+                U_g_tot += dm * (rm._gas2d(rm._g2_h, T_s, Pb) - Pb * rm.v_s)
                 if ice_coupled and C_ww > 0.0:
                     Tw_new = Twet_prev + (Q_out_wet * dt - dm_w * L) / C_ww
             elif ice_coupled and C_ww > 0.0:
@@ -1721,7 +1743,8 @@ class HydDown:
             )
             k = self.input["vessel"].get("thermal_conductivity", k_ss316)
             self._wall2d = WallConduction2D(
-                geom, self.vessel_density, self.vessel_cp, self.T0, k_func=k
+                geom, self.vessel_density, self.vessel_cp, self.T0, k_func=k,
+                sensor_depth=gg["sensor_depth"],
             )
             self.E_wall[0] = self._wall2d.energy()  # ledger: the field starts uniform at T0
         hi = self.h_inside[i]
@@ -1777,7 +1800,8 @@ class HydDown:
                 t_flange=gg["flange_thickness"], t_lid=gg["lid_thickness"],
                 r_lid=gg["lid_diameter"] / 2.0)
             k = self.input["vessel"].get("thermal_conductivity", k_ss316)
-            self._wall2d = WallConduction2D(geom, self.vessel_density, self.vessel_cp, self.T0, k_func=k)
+            self._wall2d = WallConduction2D(geom, self.vessel_density, self.vessel_cp, self.T0, k_func=k,
+                                            sensor_depth=gg["sensor_depth"])
             self.E_wall[0] = self._wall2d.energy()  # ledger: the field starts uniform at T0
         cond_level =self.inner_vol.h_from_V(V_cond) if (cond_present and V_cond > 0) else 0.0
         if not (isinstance(cond_level, (int, float)) and math.isfinite(cond_level)) or cond_level < 0:

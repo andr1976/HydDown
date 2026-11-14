@@ -261,11 +261,12 @@ class CO2ReleaseModel:
         """Energy-consistent descent step, implicit in the end-of-step pressure P.
 
         For a trial P the bed sits at T_s = T_sub(P); the sublimed (or, if negative, deposited)
-        mass releases exactly the bed enthalpy change between T_sub(P_prev) and T_s, the heat the
+        mass releases exactly the bed internal-energy change between T_sub(P_prev) and T_s, the heat the
         wall gives the bed (backward Euler in the wall temperature, so the share phi =
         UA dt / (C + UA dt) of the wall's excess over T_s and of its ambient gain), the gas->bed
         heat and the carried offset ``dE_solid``. The gas
-        zone gains that mass with the vapour enthalpy at the bed, loses the leak (explicit, from
+        zone gains that mass with the vapour enthalpy at the bed, less the boundary work of
+        expanding into the volume it vacates, loses the leak (explicit, from
         the start-of-step gas state) and receives the wall heat; P is the root of
         P_gas(m_g', U_g', V_g') - P. The residual falls monotonically with P.
         """
@@ -274,7 +275,7 @@ class CO2ReleaseModel:
         mdot = self.gas_leak_rate(T_g0, P_prev, Cd, area)["mdot"]
         h_g = self._gas2d(self._g2_h, T_g0, P_prev)  # leak enthalpy (start-of-step state)
         Q_gs = max(UA_gs * (T_g0 - self._T_sub_of_P(P_prev)), 0.0)
-        h_s_prev = self._h_solid_of_P(P_prev)
+        u_s_prev = self._u_sub_vap_of_P(P_prev)
         coupled = C_wall > 0.0 and T_wall_prev is not None and m_solid > 0.0
         phi = 1.0 if UA_wall is None else UA_wall * dt / (C_wall + UA_wall * dt) if coupled else 0.0
 
@@ -283,7 +284,9 @@ class CO2ReleaseModel:
             h_s = self._h_solid_of_P(P)
             h_v = self._gas2d(self._g2_h, T_s, P)
             L = h_v - h_s
-            dm_c = (selfcool * m_solid * (h_s_prev - h_s) + dE_solid) / L
+            # the bed is incompressible (constant v_s): its sensible heat is the change of its
+            # internal energy, not of its enthalpy, which would add the work term m_s v_s dP
+            dm_c = (selfcool * m_solid * (u_s_prev - (h_s - P * self.v_s)) + dE_solid) / L
             dm_i = Q_gs * dt / L
             E_wall = phi * (C_wall * (T_wall_prev - T_s) + Q_wall_ext * dt) if coupled else 0.0
             dm_w = E_wall / L
@@ -296,7 +299,9 @@ class CO2ReleaseModel:
                 dm_c -= excess
             dm = dm_c + dm_i + dm_w
             mg2 = m_g - mdot * dt + dm
-            Ug2 = U_g + dt * Q_wg - dm_i * L - mdot * dt * h_g + dm * h_v
+            # the sublimed vapour enters with its enthalpy and expands into the volume the solid
+            # vacates (boundary work P v_s dm), so that U_g + m_s u_s is conserved
+            Ug2 = U_g + dt * Q_wg - dm_i * L - mdot * dt * h_g + dm * (h_v - P * self.v_s)
             Vg2 = V - (m_solid - dm) * self.v_s
             if mg2 <= 0.0:
                 # trial P so high that deposition would take all the gas: the gas pressure is ~0

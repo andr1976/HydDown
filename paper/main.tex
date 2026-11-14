@@ -214,7 +214,8 @@ Information (Section~S1).
 
 A CO$_2$ blowdown passes through a sequence of thermodynamic regimes, and the discharge model, the
 in-vessel treatment and the heat-transfer law change as the fluid crosses a regime boundary
-(Fig.~\ref{fig:phasemap} and Table~\ref{tab:phasemodels}). Both initial states enter the same
+(Fig.~\ref{fig:phasemap}; the discharge, in-vessel treatment and heat transfer of each regime are
+tabulated in the Supporting Information, Section~S1). Both initial states enter the same
 decision tree, whose first branch is the release location. Figure~\ref{fig:phasediagrams} shows the
 resulting paths for the four tests discussed in Section~\ref{sec:results}. In a vapour-space release
 the condensate follows the vaporisation line down to the triple point (P1), while the vapour, heated
@@ -264,27 +265,6 @@ and liquid equilibrium.}
 \label{fig:phasemap}
 \end{figure*}
 
-\begin{table*}[!tbh]
-\centering
-\caption{Discharge, in-vessel treatment and heat transfer or phase lever in each regime of
-Figure~\ref{fig:phasemap}. $N$: liquid non-equilibrium factor; $C_{d,\text{gas}}$,
-$C_{d,\text{liq}}$: phase-split discharge coefficients.}
-\label{tab:phasemodels}
-\footnotesize
-\begin{tabularx}{\textwidth}{@{}l X X X@{}}
-\toprule
-Regime & Discharge & In-vessel treatment & Heat transfer / phase lever \\
-\midrule
-P1 & HEM, saturated-vapour stagnation, $C_{d,\text{gas}}$ & two-zone PPE (vapour $+$ liquid) & Churchill--Chu vapour--wall convection, Rohsenow boiling on the condensate-contact wall; VLE \\
-P2 & HEM vapour with a solid-aware throat, $C_{d,\text{gas}}$ & two-zone plateau: warm vapour $+$ liquid/solid at $P_\text{tp}$ & Churchill--Chu vapour wall, Cooper boiling; three-phase lever $(m_g,m_l,m_s)$ \\
-P3 & HEM vapour on the sublimation line, $C_{d,\text{gas}}$ & two-zone descent: vapour depressurises, dry ice sublimes & Churchill--Chu vapour wall, wall--dry-ice coupling (sublimation film); sublimation lever \\
-L1 & HEM liquid with non-equilibrium blend $N$, $C_{d,\text{liq}}$ & two-zone PPE (vapour $+$ liquid) & Churchill--Chu convection, Rohsenow boiling; VLE \\
-L2 & HEM liquid with $N$ faded to zero at $P_\text{tp}$, $C_{d,\text{liq}}$ & two-zone PPE to the heel; changeover at the draw level & as L1 \\
-L3 & HEM vapour, $C_{d,\text{gas}}$ & residual-vapour blowdown (liquid exhausted) & vapour--wall convection; single-phase vapour \\
-\bottomrule
-\end{tabularx}
-\end{table*}
-
 \begin{figure*}[!tbh]
 \centering
 \includegraphics[width=\textwidth]{figures/phase_diagrams}
@@ -311,7 +291,7 @@ are an extrapolation of the equation of state in temperature, not metastable sta
 vapour arises in the model only transiently (Section~\ref{sec:limitations}). Every vapour property below
 the triple point, including the discharge flux integrand, is taken from this state.
 Second, the solid is provided by a small table along the sublimation line $P_\text{sub}(T)$
-(Table~\ref{tab:solidtable}), generated once with the GERG-2008 equation of state \citep{Kunz2012}
+(Supporting Information, Section~S2), generated once with the GERG-2008 equation of state \citep{Kunz2012}
 and the solid model of \citet{Hammer2013} in thermopack. The solid enthalpy and entropy are
 re-referenced into the CoolProp basis through the latent heat of sublimation, so that solid and
 vapour properties combine on one basis.
@@ -331,27 +311,6 @@ The vapour checks extend down to atmospheric pressure, the lowest pressure of a 
 atmosphere; the vapour at lower pressures has not been checked.
 Varying the latent heat of sublimation by $\pm 2$\,\% changes the retained dry ice by up to 1.9\,\%
 and the mean sublimation rate in the descent by 1.6 to 2.6\,\% (Supporting Information, Section~S2).
-
-\begin{table}[!tbh]
-\centering
-\caption{Quantities tabulated along the sublimation line $P_\text{sub}(T)$, generated with
-GERG-2008 \citep{Kunz2012} and the solid model of \citet{Hammer2013}; enthalpy and entropy are
-referenced into the CoolProp basis through the latent heat of sublimation. The comparison with
-experimental data is given in the Supporting Information (Section~S2).}
-\label{tab:solidtable}
-\footnotesize
-\begin{tabularx}{\columnwidth}{@{}l X@{}}
-\toprule
-Quantity & Role \\
-\midrule
-$P_\text{sub}(T),\ T_\text{sub}(P)$ & sublimation line (solid and vapour equilibrium) and its inverse \\
-$v_s(T)$ & solid specific volume (near-incompressible; pressure dependence neglected) \\
-$h_s(T),\ s_s(T)$ & solid enthalpy and entropy in the CoolProp reference basis \\
-$u_s(T,P) = h_s - P v_s$ & solid internal energy \\
-$c_{p,s}(T) = \mathrm{d}h_s/\mathrm{d}T$ & solid heat capacity (descent self-cooling term) \\
-\bottomrule
-\end{tabularx}
-\end{table}
 
 Below the triple point pure CO$_2$ is a one-component, two-phase system with a single degree of
 freedom: the pressure fixes the temperature $T_\text{sub}(P)$ and both pure-phase states, so every
@@ -548,14 +507,15 @@ that is pure HEM without a fitted discharge parameter, as in \citet{Hoydalsvik20
 
 The vapour discharge of the CARDICE releases uses $C_{d,\text{gas}} = 0.84$, fixed in advance so that
 no discharge parameter of the vapour-space releases is fitted; the values implied by the measured
-flux, 0.86 to 0.92, mainly change the timing (Section~\ref{sec:sensitivity}). All parameters are listed
-in Table~\ref{tab:params} with their basis (measured, literature, assumed or fitted) and the fitting
-target.
+flux, 0.86 to 0.92, mainly change the timing (Section~\ref{sec:sensitivity}). The parameters that are fitted,
+assumed or chosen are listed in Table~\ref{tab:params} with their basis and fitting target, and all
+parameters, including the geometry, materials, initial conditions and time steps, in the Supporting
+Information (Section~S6).
 
 \begin{table*}[!tbh]
 \centering
-\caption{Model parameters for the two campaigns and their basis. The inputs of each test are listed
-in the Supporting Information (Section~S6).}
+\caption{Parameters that are fitted, assumed or chosen for the two campaigns, and their basis. All
+parameters and the inputs of each test are listed in the Supporting Information (Section~S6).}
 \label{tab:params}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -662,7 +622,7 @@ present work: the low- and medium-pressure CARDICE experiments of Ineris in a 2\
 \citep{Vaillant2021, Jamois2023, CardiceData2025} and the high-pressure ECCSEL\slash SINTEF
 experiments in a small, densely instrumented vessel \citep{Hoydalsvik2026, HoydalsvikData2026}. They
 are summarised here to the extent needed for the model set-up; the tests are listed in
-Table~\ref{tab:tests} and the vessel and wall parameters in Table~\ref{tab:params}.
+Table~\ref{tab:tests} and the vessel and wall parameters in the Supporting Information (Section~S6).
 
 \paragraph{CARDICE}
 \label{sec:exp-cardice}
@@ -722,7 +682,7 @@ Test & Release & $P_0$ & $T_0$ & $d$ & Test & Release & $P_0$ & $T_0$ & $d$ \\
 \label{sec:results}
 
 All fifteen tests are simulated with the sub-models of Section~\ref{sec:model} and the parameters of
-Table~\ref{tab:params}. The initial liquid level of the CARDICE tests is set to match the measured
+Table~\ref{tab:params} and the Supporting Information (Section~S6). The initial liquid level of the CARDICE tests is set to match the measured
 initial inventory; the ECCSEL\slash SINTEF vessel is full of dense liquid. Model and measurement are
 aligned at the onset of the discharge, for CARDICE when the inventory has fallen by 2\,kg and for
 ECCSEL\slash SINTEF at the onset of the pressure drop, and compared at equal times to the end of the
@@ -783,17 +743,23 @@ record but towards its lower end (Section~\ref{sec:limitations}).
 
 \begin{table*}[!tbh]
 \centering
-\caption{CARDICE results, model against measurement: initial inventory $m_0$; inventory at the end of
-the record $t$ (from the onset of the discharge), mainly dry ice for the vapour-space releases;
-modelled dry ice at $t$; minimum condensate-contact wall temperature $T_{w,\min}^{w}$, for the
-liquid-space releases up to the drain time of model and measurement respectively; arrival at the
-triple point $t_\text{tp}$, duration of the plateau, drain time of the liquid $t_\text{drain}$ and
-arrival at 2\,bar $t_\text{2 bar}$. Measurement uncertainties: $\pm 0.2$\,bar, $\pm 1.5$\,K,
-$4 \times \pm 0.1$\,kg.}
-\label{tab:cardice-results}
+\caption{Results, model against measurement: initial inventory $m_0$; inventory at the end of the
+record $t$ (from the onset of the discharge), mainly dry ice for the vapour-space releases; modelled
+dry ice at $t$; minimum condensate-contact wall temperature $T_{w,\min}^{w}$, for the liquid-space
+releases up to the drain time of model and measurement respectively; arrival at the triple point
+$t_\text{tp}$, duration of the plateau, drain time of the liquid $t_\text{drain}$ and arrival at
+2\,bar $t_\text{2 bar}$; times in hours (CARDICE) and seconds (ECCSEL\slash SINTEF). Measurement
+uncertainties: CARDICE $\pm 0.2$\,bar, $\pm 1.5$\,K, $4 \times \pm 0.1$\,kg; ECCSEL\slash SINTEF
+$\pm 0.15$\,bar, $\pm 1.1$\,K, 0.3\,\% of the weight, the recorded initial inventories differing from
+the mass the vessel holds at the recorded initial state by $-2.1$ to $+1.9$\,kg.}
+\label{tab:results}\label{tab:cardice-results}\label{tab:sintef-results}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
+\emph{CARDICE}\par\smallskip
 \input{revision/metrics/table_cardice.tex}
+\par\medskip
+\emph{ECCSEL\slash SINTEF}\par\smallskip
+\input{revision/metrics/table_sintef.tex}
 \end{table*}
 
 Across the three vapour-space releases the retained inventory is over-predicted by 7 to 31\,\%, the
@@ -887,18 +853,6 @@ minimum during the drain lies 0.5 to 3.3\,K above the coldest measured wall temp
 the six tests and 2.5\,K below it in Exp46: the coldest thermocouple, the lowest, is wetted longest,
 whereas the single node averages the wetted wall.
 
-\begin{table*}[!tbh]
-\centering
-\caption{ECCSEL\slash SINTEF results, model against measurement; columns as in
-Table~\ref{tab:cardice-results}, times in seconds. Measurement uncertainties: $\pm 0.15$\,bar,
-$\pm 1.1$\,K, 0.3\,\% of the weight; the recorded initial inventories differ from the mass the vessel
-holds at the recorded initial state by $-2.1$ to $+1.9$\,kg.}
-\label{tab:sintef-results}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\input{revision/metrics/table_sintef.tex}
-\end{table*}
-
 \subsection{Comparison with other models}
 \label{sec:results-all}
 
@@ -927,61 +881,32 @@ $-35.9\,^\circ$C at the lowest vapour-space thermocouple.
 \subsection{Sensitivity to the numerical and model parameters}
 \label{sec:sensitivity}
 
-The time step is adequate: refining the base step of CARDICE test~7 from 20 to 2\,s changes the
-retained dry ice by 0.3\,\%, and that of Exp72 from 0.1 to 0.02\,s by 0.7\,\% (Supporting Information,
-Section~S6).
+The sensitivity studies are given in full in the Supporting Information (Section~S6). Refining the
+time step changes the retained dry ice by less than 1\,\%. The plateau interphase coefficient $h_{gl}$
+controls the vapour superheat while the liquid freezes: values up to about
+10\,W\,m$^{-2}$\,K$^{-1}$ keep the vapour of CARDICE test~7 within the measured band, the convection
+value places it 1.5 to 1.8\,K below, and the retained dry ice changes by at most 2.3\,\%; in Exp72 the
+vapour is insensitive to it. The discharge parameters set the timing rather than the retained solid:
+for test~7 the gas discharge coefficient implied by the measured flux, 0.89, removes the 6\,\% delay
+and changes the dry ice by less than 0.1\,\%, and for Exp72 a coefficient of 0.9 delays the triple
+point from 153 to 169\,s, against 136\,s measured, which supports $C_d = 1$. A non-zero vapour--solid
+coefficient $h_{gs}$ trades the vapour superheat against the retained solid (at
+10\,W\,m$^{-2}$\,K$^{-1}$ the over-prediction of test~5 falls from 31 to 18\,\%, but the vapour
+deviation more than doubles), so that no parameter is fitted to the retained inventory, although in
+the descent it depends on the contact between the wall and the dry ice (Section~\ref{sec:heat}).
 
-The interphase coefficient $h_{gl}$ on the plateau controls the vapour superheat while the liquid
-freezes (Supporting Information, Section~S6). Raising it from zero to 10\,W\,m$^{-2}$\,K$^{-1}$ lowers the
-mid-plateau vapour temperature of CARDICE test~7 from $-37.3$ to $-40.6\,^\circ$C, to the lower edge of
-the measured band, and reduces the retained dry ice from 320 to 315\,kg; the two-sided convection
-coefficient (16 to 18\,W\,m$^{-2}$\,K$^{-1}$) cools the vapour to $-42.2$ to $-42.4\,^\circ$C, 1.5 to
-1.8\,K below the band, and leaves 313\,kg. In Exp72 the modelled plateau vapour is insensitive to the
-coefficient, at $-44.0$ to $-44.4\,^\circ$C between 0 and 30\,W\,m$^{-2}$\,K$^{-1}$, within the measured
-band.
-
-The discharge parameters set the timing rather than the retained solid. For test~7 a gas discharge
-coefficient of 0.76 to 0.92 changes the retained dry ice by less than 0.1\,\%, while the arrival at the
-triple point changes from 18\,\% late (0.76) to 0.1\,\% late (0.89, the mean implied by the measured
-flux) and 3.5\,\% early (0.92). For test~8, pure HEM ($N = 0$) triples the drain time; halving the
-fitted $N$ lengthens it by 34\,\%, and the frozen limit ($N = 1$) shortens it by 22\,\%. For the
-ECCSEL\slash SINTEF nozzles a discharge coefficient of 0.9 delays the arrival at the triple point of
-Exp72 from 153 to 169\,s, against 136\,s measured, which supports $C_d = 1$. A non-zero vapour--solid
-coefficient $h_{gs}$ in the descent trades the vapour superheat against the retained solid: at
-10\,W\,m$^{-2}$\,K$^{-1}$ the over-prediction of the retained inventory of test~5 falls from 31 to
-18\,\%, but the vapour deviation of the three vapour-space releases more than doubles (Supporting
-Information, Section~S6). With $h_{gs} = 0$ no parameter is fitted to the retained inventory,
-although in the descent it depends on the contact between the wall and the dry ice
-(Section~\ref{sec:heat}), and the over-prediction for test~5 persists for any value of $h_{gs}$ that
-keeps the vapour temperature within the measured band.
-
-The model choices of Section~\ref{sec:model} were varied one at a time (Supporting Information,
-Section~S6). Without the boundary work between the zones, the retained inventory of the vapour-space
-releases changes by at most 0.2\,\% in CARDICE and 2.4\,\% in ECCSEL\slash SINTEF, but in the riser
-tests the vapour above the liquid drawn off then expands without cooling and rises up to 15\,K above
-the gas-contact wall, which nothing in the vessel can supply; with it, the vapour stays 6 to 9\,K below
-the wall and deviates by 12 to 17 instead of 17 to 20\,K RMS, while the pressure deviation of the
-riser tests grows by up to 0.3\,bar, their drain time by up to 5\,s, and the vapour deviation of the
-CARDICE liquid-space releases from 2.8--4.2 to 3.2--4.6\,K. Transferring $(h+u)/2$ without the
-boundary work, as in the submitted version, delays the triple point by 2 to 4 percentage points and
-lowers the retained inventory by 0.5 to 2\,\% in CARDICE and 6 to 7\,\% in ECCSEL\slash SINTEF. The 54\,mm
-mean shell of the CARDICE sphere in place of the 72.7\,mm wall of its documented mass brings the
-triple point forward by about 8 percentage points, to 2 to 8\,\% early, and raises the retained
-inventory by 2 to 6\,\%. The Cooper coefficient in place of the sublimation-film contact lowers the
-retained inventory by 1 to 6\,\%, but the condensate-contact wall then deviates more from its
-thermocouples in all six releases, and its minimum lies 3\,K below the measured one in CARDICE and
-11 to 24\,K below it in ECCSEL\slash SINTEF.
-
-A liquid-space release from the bottom of the vessel leaves no dry ice in the vessel, but a residual
-heel, left if the draw point stands above the floor, freezes when the pressure crosses the triple
-point: for test~8 with the draw point raised by 60, 80 and 120\,mm the model retains 1.3, 3.8 and
-11.7\,kg of dry ice (Supporting Information, Section~S6). The thermal mass of the wall governs the
-retained solid, because the wall heat in contact with the bed sublimes dry ice
-(Section~\ref{sec:dryice}): for Exp72 the 25.4\,mm shell retains 9.2\,kg, whereas a uniform lumped wall
-of 50, 80 and 120\,mm delivers more heat to the bed, shortens the plateau and leaves 5.4, 3.0 and
-1.6\,kg (Supporting Information, Section~S6). A thick bottom plate or lid is therefore not equivalent
-to a uniformly thicker lumped wall, since its heat reaches the bed only by conduction through the
-steel.
+Without the boundary work between the zones the retained inventory changes by at most 2.4\,\%, but in
+the riser tests the vapour above the liquid drawn off then expands without cooling and rises up to
+15\,K above the gas-contact wall, which nothing in the vessel can supply; with it, the vapour stays
+below the wall and deviates by 12 to 17 instead of 17 to 20\,K RMS. The 54\,mm mean shell of the CARDICE
+sphere brings the triple point forward by about 8 percentage points and raises the retained inventory
+by 2 to 6\,\%, and the Cooper coefficient in place of the sublimation-film contact lowers it by 1 to
+6\,\% but places the minimum of the condensate-contact wall 3\,K below the measured one in CARDICE and
+11 to 24\,K below it in ECCSEL\slash SINTEF. A residual heel above a raised draw point freezes (1.3 to
+11.7\,kg of dry ice in test~8 for 60 to 120\,mm), and the thermal mass of the wall governs the retained
+solid, because the wall heat in contact with the bed sublimes dry ice (9.2 to 1.6\,kg in Exp72 for
+uniform lumped walls of 25.4 to 120\,mm); a thick bottom plate or lid is therefore not equivalent to a
+uniformly thicker lumped wall.
 
 \subsection{Two-dimensional wall}
 \label{sec:wall2d}
@@ -1079,14 +1004,12 @@ times the HEM value, whereas in the ECCSEL\slash SINTEF riser tests HEM matches 
 reaches the triple point. The measured pressure, however, falls below the triple-point pressure at
 the onset of the plateau, by 0.7 to 0.9\,bar for 8 to 32\,s in the ECCSEL\slash SINTEF tests and by
 0.3\,bar in CARDICE test~5, which indicates a supercooled liquid in which the nucleation of the solid
-is delayed. The effect lasts at most 13\,\% of the plateau, whose duration is reproduced to within
-$\pm 2$\,\% in CARDICE and $-11$ to $+9$\,\% in ECCSEL\slash SINTEF. In the vapour-only expansion that ends
-the ECCSEL\slash SINTEF riser tests with the 8.0 and 6.5\,mm nozzles, the modelled vapour cools by up to
-3 to 15\,K below the frost point for 12 to 18\,s (Fig.~\ref{fig:phasediagrams}a), because the model
-has no deposition of solid from the vapour. The coldest measured fluid temperature also falls 3 to
-4\,K below the frost point, so a transient supersaturation does occur, smaller than modelled in
-Exp52 and Exp53, similar in Exp56 and larger in Exp57; deposition would form only 2 to 7\,g of solid, but the vapour temperature in this phase is
-under-predicted.
+is delayed; the effect lasts at most 13\,\% of the plateau. In the vapour-only expansion that ends the
+fast riser tests the modelled vapour falls up to 15\,K below the frost point for up to 18\,s
+(Fig.~\ref{fig:phasediagrams}a), since the model has no deposition from the vapour; the measured fluid
+also falls 3 to 4\,K below it, so a transient supersaturation does occur. Deposition would form only a
+few grams of solid, but the vapour temperature in this phase is under-predicted (Supporting
+Information, Section~S6).
 
 \paragraph{Wall and downstream dry ice} For the wall temperatures of fast vapour-space releases the
 two-dimensional wall is required (Section~\ref{sec:wall2d}). In the long CARDICE descents the
@@ -1139,17 +1062,17 @@ campaign; retained mass and event times are model relative to measurement, at eq
 \toprule
 Output & CARDICE & ECCSEL\slash SINTEF & Remarks \\
 \midrule
-Vessel pressure (RMS) & gas 0.17\,bar; liquid 0.92\,bar & gas 1.4\,bar; liquid 3.2\,bar & Liquid: fitted $N$ (CARDICE); HEM under-predicts the small nozzles (ECCSEL\slash SINTEF) \\
-Inventory (RMS, of the initial inventory) & gas 2.8\,\%; liquid 0.8\,\% & gas 4.0\,\%; liquid 3.7\,\% & Early carry-over not modelled in fast vapour-space releases \\
-Retained mass, vapour-space releases & $+7$ to $+31$\,\% & $-21$ to $+17$\,\%$^a$ & Within 1.0\,\% for a factor of two on the vapour-side heat transfer (tests 5 and 7); 2-D wall 0.4 to 0.9\,kg more (resolution); a boiling contact with the dry ice 0.5 to 0.7\,kg less \\
-Arrival at the triple point & $-1$ to $+6$\,\% & $0$ to $+21$\,\% & $C_{d,\text{gas}}$ below the data and wall heat capacity (CARDICE); carry-over (ECCSEL\slash SINTEF); over-states the time available for isolation \\
-Liquid release rate (drain time) & within 3\,\% (fitted $N$) & $+4$ to $+27$\,\% (pure HEM) & Without test data, HEM with $C_{d,\text{liq}} = 0.62$ gives a lower bound of the rate, not with $C_d = 1$ \\
-Plateau duration & $\pm 2$\,\% & $-11$ to $+9$\,\% & Delayed nucleation not modelled (transient) \\
-Liquid and solid temperature (RMS) & gas 1.0\,K; liquid 0.7\,K & gas 3.7\,K; liquid 3.1\,K & Robust in CARDICE; larger deviations in the fast tests \\
-Vapour temperature (RMS) & gas 5.4\,K; liquid 3.8\,K & gas 6.2\,K; liquid 14.5\,K & Biased towards the lower vapour space; below the frost point in the vapour-only tail of fast riser tests; little effect on the outputs above (tests 5 and 7) \\
-Gas-contact wall (RMS) & gas 3.2\,K; liquid 2.9\,K & gas 10.3\,K; liquid 3.0\,K & One node above the level (Section~\ref{sec:balance}); 2-D wall at the thermocouples: Section~\ref{sec:wall2d} \\
-Condensate-contact wall (RMS) & gas 3.2\,K; liquid 1.1\,K & gas 5.0\,K; liquid 3.7\,K & Minimum 0.3 to 5.8\,K below the measured one in eight tests, 0.5 to 3.9\,K above it in seven (two CARDICE descents; five riser tests during the drain); 2-D wall: 0.4 to 3.7\,K RMS, minimum 0.4 to 3.2\,K below (descent contact chosen with these data) \\
-Solid fraction downstream & \multicolumn{2}{l}{gas: zero below 45\,bar; liquid: 0.3 to 0.8\,\% per K} & Equilibrium value, not validated against measurements; no deposition or blockage \\
+Vessel pressure (RMS) & gas 0.17\,bar; liquid 0.92\,bar & gas 1.4\,bar; liquid 3.2\,bar & Liquid: fitted $N$ (CARDICE); HEM low for small nozzles \\
+Inventory (RMS, of the initial inventory) & gas 2.8\,\%; liquid 0.8\,\% & gas 4.0\,\%; liquid 3.7\,\% & Early carry-over not modelled \\
+Retained mass, vapour-space releases & $+7$ to $+31$\,\% & $-21$ to $+17$\,\%$^a$ & 2-D wall 0.4 to 0.9\,kg more; boiling contact 0.5 to 0.7\,kg less \\
+Arrival at the triple point & $-1$ to $+6$\,\% & $0$ to $+21$\,\% & Over-states the time available for isolation \\
+Liquid release rate (drain time) & within 3\,\% (fitted $N$) & $+4$ to $+27$\,\% (pure HEM) & Without test data, HEM with $C_{d,\text{liq}} = 0.62$ a lower bound \\
+Plateau duration & $\pm 2$\,\% & $-11$ to $+9$\,\% & Delayed nucleation not modelled \\
+Liquid and solid temperature (RMS) & gas 1.0\,K; liquid 0.7\,K & gas 3.7\,K; liquid 3.1\,K & Larger deviations in the fast tests \\
+Vapour temperature (RMS) & gas 5.4\,K; liquid 3.8\,K & gas 6.2\,K; liquid 14.5\,K & Biased towards the lower vapour space \\
+Gas-contact wall (RMS) & gas 3.2\,K; liquid 2.9\,K & gas 10.3\,K; liquid 3.0\,K & One node above the level; 2-D wall within about 3\,K \\
+Condensate-contact wall (RMS) & gas 3.2\,K; liquid 1.1\,K & gas 5.0\,K; liquid 3.7\,K & Minimum 0.3 to 5.8\,K low in eight tests, 0.5 to 3.9\,K high in seven; 2-D wall 0.4 to 3.2\,K low \\
+Solid fraction downstream & \multicolumn{2}{l}{gas: zero below 45\,bar; liquid: 0.3 to 0.8\,\% per K} & Equilibrium value, not validated; no deposition or blockage \\
 \bottomrule
 \multicolumn{4}{p{16.6cm}}{$^a$ The recorded initial inventories differ by $-2.1$ to $+1.9$\,kg from the
 mass that the vessel holds at the recorded initial state (Table~\ref{tab:sintef-results}).} \\
@@ -1182,7 +1105,7 @@ test data, on the HEM lower bound (Section~\ref{sec:limitations}), and the downs
 an unvalidated equilibrium value. With the lumped wall the modelled minimum of the condensate-contact
 wall lies 0.3 to 5.8\,K below the measured minimum in eight of the fifteen tests, but above it in the
 other seven: by 2.9 and 3.9\,K in the long descents of CARDICE tests 7 and 9 and by 0.5 to 3.3\,K
-during the drain of five riser tests (Tables~\ref{tab:cardice-results} and \ref{tab:sintef-results}),
+during the drain of five riser tests (Table~\ref{tab:results}),
 so that a margin of about 4\,K is needed. The two-dimensional wall gives minima 0.4 to 3.2\,K below the
 measured ones in the three tests run with it, with the descent contact chosen with these data
 (Section~\ref{sec:wall2d}).

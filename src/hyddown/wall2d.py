@@ -109,10 +109,13 @@ class WallConduction2D:
         ``k(T[K]) -> W/m/K``; a constant is wrapped automatically. Default :func:`k_ss316`.
     dr_wall, dr_bulk, dz_wall, dz_bulk : float
         Target cell sizes [m] in the thin shell band and elsewhere.
+    sensor_depth : float, optional
+        Depth [m] inside the inner surface at which the cylinder inner wall is reported (the
+        thermocouple position); ``None`` reports the cell next to the surface.
     """
 
     def __init__(self, geometry, rho, cp, T0, k_func=k_ss316,
-                 dr_wall=0.004, dr_bulk=0.018, dz_wall=0.010, dz_bulk=0.028):
+                 dr_wall=0.004, dr_bulk=0.018, dz_wall=0.010, dz_bulk=0.028, sensor_depth=None):
         self.geom = geometry
         self.rho = rho
         self.cp = cp
@@ -120,6 +123,7 @@ class WallConduction2D:
         self._build_grid(dr_wall, dr_bulk, dz_wall, dz_bulk)
         self._classify()
         self._build_faces()
+        self._build_sensor_probe(sensor_depth)
         self.T = np.full(self.nunk, float(T0))
 
     # ---------------------------------------------------------------- grid
@@ -254,6 +258,34 @@ class WallConduction2D:
         self.shell_outer_n = np.array(sout_n, dtype=int)
         self.shell_outer_z = np.array(sout_z, dtype=float)
 
+    def _build_sensor_probe(self, depth):
+        """Weights that read the cylinder inner wall at ``depth`` [m] inside the inner surface:
+        linear in r between the two shell cell centres that bracket r_in + depth at each reported
+        height (the first cell if its centre is deeper). ``None`` keeps the cell next to the surface.
+        """
+        self._probe_a = self.shell_inner_n.copy()
+        self._probe_b = self.shell_inner_n.copy()
+        self._probe_w = np.zeros(len(self.shell_inner_n))
+        if depth is None:
+            return
+        r_s = self.geom["r_in"] + depth
+        for k, nn in enumerate(self.shell_inner_n):
+            ir, iz = self.steel_cells[nn]
+            j = ir
+            while j + 1 < self.nr and self.uid[j + 1, iz] >= 0 and self.rc[j + 1] < r_s:
+                j += 1
+            if self.rc[j] >= r_s or j + 1 >= self.nr or self.uid[j + 1, iz] < 0:
+                self._probe_a[k] = self._probe_b[k] = self.uid[j, iz]
+                continue
+            self._probe_a[k], self._probe_b[k] = self.uid[j, iz], self.uid[j + 1, iz]
+            self._probe_w[k] = (r_s - self.rc[j]) / (self.rc[j + 1] - self.rc[j])
+
+    def shell_inner_T(self, T=None):
+        """Cylinder inner-wall temperatures [K] at the sensor depth, one per height in
+        ``shell_inner_z``, from the field ``T`` (default: the current field)."""
+        T = self.T if T is None else T
+        return (1.0 - self._probe_w) * T[self._probe_a] + self._probe_w * T[self._probe_b]
+
     def _neighbour_type(self, ir, iz, axis):
         if ir < 0 or ir >= self.nr or iz < 0 or iz >= self.nz:
             return EXTERIOR
@@ -332,11 +364,10 @@ class WallConduction2D:
 
         # Cylinder-only report (matches the wall thermocouples): band statistics over the shell
         # faces (all heights, mixing gas and wetted like the six sensors) plus a gas/wetted split.
-        def shell_stats(idx, zarr):
+        def shell_stats(T, zarr):
             out = dict(min=np.nan, max=np.nan, med=np.nan, dry=np.nan, wet=np.nan)
-            if len(idx) == 0:
+            if len(T) == 0:
                 return out
-            T = self.T[idx]
             out["min"], out["max"], out["med"] = float(T.min()), float(T.max()), float(np.median(T))
             wet = zarr < liquid_level
             if np.any(wet):
@@ -344,8 +375,8 @@ class WallConduction2D:
             if np.any(~wet):
                 out["dry"] = float(T[~wet].mean())
             return out
-        si = shell_stats(self.shell_inner_n, self.shell_inner_z)
-        so = shell_stats(self.shell_outer_n, self.shell_outer_z)
+        si = shell_stats(self.shell_inner_T(), self.shell_inner_z)  # at the sensor depth
+        so = shell_stats(self.T[self.shell_outer_n], self.shell_outer_z)
         return dict(
             T_inner_dry=Ti_dry,
             T_inner_wet=Ti_wet,
@@ -363,16 +394,18 @@ class WallConduction2D:
     def sample_heights(self, heights):
         """Inner- and outer-cylinder-wall temperatures [K] at the given axial heights [m].
 
-        Returns ``(T_inner, T_outer)`` arrays, each the nearest shell inner/outer cell temperature
-        to each requested height, for comparison with wall thermocouples at fixed positions.
+        Returns ``(T_inner, T_outer)`` arrays, the shell inner wall (at the sensor depth) and the
+        outer cell temperature nearest to each requested height, for comparison with wall
+        thermocouples at fixed positions.
         """
         heights = np.atleast_1d(np.asarray(heights, float))
         Ti = np.full(len(heights), np.nan)
         To = np.full(len(heights), np.nan)
+        T_in = self.shell_inner_T()
         for k, z in enumerate(heights):
             if len(self.shell_inner_n):
                 j = int(np.argmin(np.abs(self.shell_inner_z - z)))
-                Ti[k] = self.T[self.shell_inner_n[j]]
+                Ti[k] = T_in[j]
             if len(self.shell_outer_n):
                 j = int(np.argmin(np.abs(self.shell_outer_z - z)))
                 To[k] = self.T[self.shell_outer_n[j]]

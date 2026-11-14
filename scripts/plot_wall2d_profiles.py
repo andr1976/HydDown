@@ -61,7 +61,7 @@ def run_2d(case):
         os.path.join(res.CACHE, case + "_2d_profiles.npz"),
         t=np.array([s["t"] for s in S]), P=np.array([s["P"] for s in S]),
         level=np.array([s["level"] for s in S]),
-        z_in=W.shell_inner_z, T_in=np.array([s["T"][W.shell_inner_n] for s in S]),
+        z_in=W.shell_inner_z, T_in=np.array([W.shell_inner_T(s["T"]) for s in S]),
         z_out=W.shell_outer_z, T_out=np.array([s["T"][W.shell_outer_n] for s in S]))
     return case
 

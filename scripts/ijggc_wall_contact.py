@@ -70,7 +70,7 @@ def run(name):
         W = hd._wall2d
         S = sorted(hd.wall2d_snapshots, key=lambda s: s["t"])
         out.update(snap_t=np.array([s["t"] for s in S]), z_in=W.shell_inner_z, z_out=W.shell_outer_z,
-                   T_in=np.array([s["T"][W.shell_inner_n] for s in S]),
+                   T_in=np.array([W.shell_inner_T(s["T"]) for s in S]),
                    T_out=np.array([s["T"][W.shell_outer_n] for s in S]))
     np.savez_compressed(os.path.join(CACHE, name + ".npz"), **out)
     return name, None

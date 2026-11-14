@@ -115,6 +115,30 @@ Vessel wall & & thermesh (adapted): one-dimensional transient conduction; SciPy:
 \end{tabularx}
 \end{sidewaystable}
 
+Table~\ref{tab:si-phasemodels} lists the discharge model, the in-vessel treatment and the heat
+transfer or phase lever in each regime of Fig.~\ref{M-fig:phasemap} of the main paper.
+
+\begin{table}[htbp]
+\centering
+\caption{Discharge, in-vessel treatment and heat transfer or phase lever in each regime of
+Fig.~\ref{M-fig:phasemap} of the main paper. $N$: liquid non-equilibrium factor; $C_{d,\text{gas}}$,
+$C_{d,\text{liq}}$: phase-split discharge coefficients.}
+\label{tab:si-phasemodels}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l X X X@{}}
+\toprule
+Regime & Discharge & In-vessel treatment & Heat transfer / phase lever \\
+\midrule
+P1 & HEM, saturated-vapour stagnation, $C_{d,\text{gas}}$ & two-zone PPE (vapour $+$ liquid) & Churchill--Chu vapour--wall convection, Rohsenow boiling on the condensate-contact wall; VLE \\
+P2 & HEM vapour with a solid-aware throat, $C_{d,\text{gas}}$ & two-zone plateau: warm vapour $+$ liquid/solid at $P_\text{tp}$ & Churchill--Chu vapour wall, Cooper boiling; three-phase lever $(m_g,m_l,m_s)$ \\
+P3 & HEM vapour on the sublimation line, $C_{d,\text{gas}}$ & two-zone descent: vapour depressurises, dry ice sublimes & Churchill--Chu vapour wall, wall--dry-ice coupling (sublimation film); sublimation lever \\
+L1 & HEM liquid with non-equilibrium blend $N$, $C_{d,\text{liq}}$ & two-zone PPE (vapour $+$ liquid) & Churchill--Chu convection, Rohsenow boiling; VLE \\
+L2 & HEM liquid with $N$ faded to zero at $P_\text{tp}$, $C_{d,\text{liq}}$ & two-zone PPE to the heel; changeover at the draw level & as L1 \\
+L3 & HEM vapour, $C_{d,\text{gas}}$ & residual-vapour blowdown (liquid exhausted) & vapour--wall convection; single-phase vapour \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \subsection{Two-dimensional conduction wall}
 \label{sec:si-wall2d}
 
@@ -235,6 +259,7 @@ the steel, not a flow solution; the colour scale differs between the rows.}
 \section{Thermodynamic properties below the triple point}
 \label{sec:si-thermo}
 
+Table~\ref{tab:si-solidtable} lists the quantities tabulated along the sublimation line.
 Table~\ref{tab:si-thermo} compares the properties used by the model below the triple point with
 experimental data and with references that do not derive from the Span--Wagner equation of state:
 the calorimetric enthalpy of sublimation and solid heat capacity of \citet{GiauqueEgan1937}, the solid
@@ -249,6 +274,26 @@ and 9 and of Exp72 by $\mp 1.8$ to 1.9\,\%, the discharge rate on the plateau by
 the arrival at the triple point by less than 0.9\,\% and the mean sublimation rate in the descent by
 1.6 to 2.6\,\%; varying the solid heat capacity by $\pm 5$\,\% changes the retained dry ice by
 $\mp 0.25$\,\%.
+
+\begin{table}[htbp]
+\centering
+\caption{Quantities tabulated along the sublimation line $P_\text{sub}(T)$, generated with
+GERG-2008 \citep{Kunz2012} and the solid model of \citet{Hammer2013}; enthalpy and entropy are
+referenced into the CoolProp basis through the latent heat of sublimation.}
+\label{tab:si-solidtable}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Quantity & Role \\
+\midrule
+$P_\text{sub}(T),\ T_\text{sub}(P)$ & sublimation line (solid and vapour equilibrium) and its inverse \\
+$v_s(T)$ & solid specific volume (near-incompressible; pressure dependence neglected) \\
+$h_s(T),\ s_s(T)$ & solid enthalpy and entropy in the CoolProp reference basis \\
+$u_s(T,P) = h_s - P v_s$ & solid internal energy \\
+$c_{p,s}(T) = \mathrm{d}h_s/\mathrm{d}T$ & solid heat capacity (descent self-cooling term) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \begin{table}[htbp]
 \centering
@@ -655,8 +700,19 @@ available free of charge.
 \section{Model inputs, sensitivity and energy balance}
 \label{sec:si-inputs}
 
-Table~\ref{tab:si-inputs} lists the inputs of every test; the parameters common to each campaign
-and their basis are given in Table~\ref{M-tab:params} of the main paper.
+Table~\ref{tab:si-params} lists all parameters of the two campaigns with their basis (those that are
+fitted, assumed or chosen also in Table~\ref{M-tab:params} of the main paper), and
+Table~\ref{tab:si-inputs} the inputs of every test.
+
+\begin{table}[htbp]
+\centering
+\caption{All model parameters for the two campaigns and their basis (measured, literature, assumed or
+fitted), with the fitting target.}
+\label{tab:si-params}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{revision/metrics/table_parameters_full.tex}
+\end{table}
 
 \paragraph{Reference thermocouples} In CARDICE the three uppermost fluid thermocouples represent the
 vapour and the three lowest the condensate; the three uppermost and the four lowest inside-wall
@@ -687,6 +743,35 @@ the wall thickness in
 Fig.~\ref{fig:si-sens-wall}. Figure~\ref{fig:si-wall2d-sensors} compares the two wall formulations over
 time at the instrumented heights. Table~\ref{tab:si-energy} gives the energy-balance residual of all
 tests and the effect of a variant that does not conserve energy.
+
+\paragraph{Details of the sensitivity studies} Refining the base step of CARDICE test~7 from 20 to
+2\,s changes the retained dry ice by 0.3\,\% (Table~\ref{tab:si-dt}), and that of Exp72 from 0.1 to
+0.02\,s by 0.7\,\%. Raising the plateau interphase coefficient $h_{gl}$ from zero to
+10\,W\,m$^{-2}$\,K$^{-1}$ lowers the mid-plateau vapour temperature of test~7 from $-37.3$ to
+$-40.6\,^\circ$C, to the lower edge of the measured band, and the retained dry ice from 320 to 315\,kg;
+the two-sided convection coefficient (16 to 18\,W\,m$^{-2}$\,K$^{-1}$) cools the vapour to $-42.2$ to
+$-42.4\,^\circ$C, 1.5 to 1.8\,K below the band, and leaves 313\,kg (Fig.~\ref{fig:si-htc-t7}). In Exp72
+the plateau vapour lies at $-44.0$ to $-44.4\,^\circ$C between 0 and 30\,W\,m$^{-2}$\,K$^{-1}$, within the
+measured band (Fig.~\ref{fig:si-htc-exp72}). For test~7 a gas discharge coefficient of 0.76 to 0.92
+changes the arrival at the triple point from 18\,\% late (0.76) to 0.1\,\% late (0.89, the mean implied by
+the measured flux) and 3.5\,\% early (0.92), and the retained dry ice by less than 0.1\,\%. For test~8
+pure HEM ($N = 0$) triples the drain time, halving the fitted $N$ lengthens it by 34\,\% and the frozen
+limit ($N = 1$) shortens it by 22\,\% (Table~\ref{tab:si-discharge}). With $h_{gs} = 0$ the
+over-prediction of the retained inventory of test~5 persists for any value of $h_{gs}$ that keeps the
+vapour temperature within the measured band (Table~\ref{tab:si-interphase}). Without the boundary work
+between the zones the retained inventory changes by at most 0.2\,\% in CARDICE and 2.4\,\% in
+ECCSEL\slash SINTEF; in the riser tests the vapour stays 6 to 9\,K below the gas-contact wall with it
+and rises up to 15\,K above it without it, while with it the pressure deviation of the riser tests is
+larger by up to 0.3\,bar and their drain time longer by up to 5\,s, and the vapour deviation of the
+CARDICE liquid-space releases is 3.2 to 4.6 instead of 2.8 to 4.2\,K. Transferring $(h+u)/2$ without
+the boundary work, as in the submitted version, delays the triple point by 2 to 4 percentage points and
+lowers the retained inventory by 0.5 to 2\,\% in CARDICE and 6 to 7\,\% in ECCSEL\slash SINTEF. The
+54\,mm CARDICE wall brings the triple point to 2 to 8\,\% early, and with the Cooper coefficient in the
+descent the condensate-contact wall deviates more from its thermocouples in all six vapour-space
+releases (Table~\ref{tab:si-model-choices}). With the draw point of test~8 raised by 60, 80 and 120\,mm
+the model retains 1.3, 3.8 and 11.7\,kg of dry ice (Table~\ref{tab:si-limitations}); for Exp72 uniform
+lumped walls of 25.4, 50, 80 and 120\,mm, which deliver more heat to the bed and shorten the plateau,
+leave 9.2, 5.4, 3.0 and 1.6\,kg (Fig.~\ref{fig:si-sens-wall}).
 
 \begin{table}[htbp]
 \centering

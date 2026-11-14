@@ -174,12 +174,19 @@ def write_tables(cal, rows):
          "not used (vapour--dry-ice exchange neglected); sensitivity in the Supporting Information"),
         ("Time step", "20\\,s (gas), 5\\,s (liquid)", "0.1\\,s (0.02\\,s fall-back)", "numerical (convergence study)"),
     ]
-    L = [r"\begin{tabular}{p{0.20\textwidth}p{0.24\textwidth}p{0.16\textwidth}p{0.32\textwidth}}", r"\toprule",
-         r"Parameter & CARDICE & ECCSEL/SINTEF & Basis \\", r"\midrule"]
-    for p in P:
-        L.append(" & ".join(p) + r" \\")
-    L += [r"\bottomrule", r"\end{tabular}"]
-    open(os.path.join(res.OUT, "table_parameters.tex"), "w").write("\n".join(L) + "\n")
+    # main paper: the parameters that are fitted, assumed or chosen; Supporting Information: all of them
+    MAIN = ("Wall thickness", "External coefficient", "$C_{d,\\mathrm{gas}}$", "$C_{d,\\mathrm{liq}}$",
+            "$N$ (liquid)", "$N$ pressure dependence", "Wall--dry ice in the descent, $h_{ws}$",
+            "Energy carried by the evaporated and condensed mass", "$h_{gl}$ on the plateau",
+            "$h_{gs}$ in the descent")
+    assert all(any(p[0] == k for p in P) for k in MAIN)
+    for name, sel in (("table_parameters.tex", [p for p in P if p[0] in MAIN]), ("table_parameters_full.tex", P)):
+        L = [r"\begin{tabular}{p{0.20\textwidth}p{0.24\textwidth}p{0.16\textwidth}p{0.32\textwidth}}", r"\toprule",
+             r"Parameter & CARDICE & ECCSEL/SINTEF & Basis \\", r"\midrule"]
+        for p in sel:
+            L.append(" & ".join(p) + r" \\")
+        L += [r"\bottomrule", r"\end{tabular}"]
+        open(os.path.join(res.OUT, name), "w").write("\n".join(L) + "\n")
 
 
 # ------------------------------------------------------------------------------- h_gl estimate

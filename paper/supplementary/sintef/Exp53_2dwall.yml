@@ -16,6 +16,7 @@ vessel:
   flange_thickness: 0.083
   lid_thickness: 0.08
   lid_diameter: 0.58
+  sensor_depth: 0.003  # inner-wall thermocouples (TT1x2) 3 mm inside the inner surface
 initial:
   temperature: 297.55
   pressure: 11950000.0

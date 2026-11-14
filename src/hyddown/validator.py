@@ -158,6 +158,7 @@ def validate_mandatory_ruleset(input):
                 "flange_thickness": {"required": False, "type": "number", "min": 0.0},
                 "lid_thickness": {"required": False, "type": "number", "min": 0.0},
                 "lid_diameter": {"required": False, "type": "number", "min": 0.0},
+                "sensor_depth": {"required": False, "type": "number", "min": 0.0},
             },
         },
         "rupture": {
@@ -552,6 +553,7 @@ def heat_transfer_validation(input):
                         "flange_thickness": {"required": False, "type": "number", "min": 0.0},
                         "lid_thickness": {"required": False, "type": "number", "min": 0.0},
                         "lid_diameter": {"required": False, "type": "number", "min": 0.0},
+                        "sensor_depth": {"required": False, "type": "number", "min": 0.0},
                     },
                 },
                 "heat_transfer": {
@@ -1156,6 +1158,9 @@ def release_validation(input):
         "discharge_coef_gas": {"required": False, "type": "number", "min": 0},
         "discharge_location": {"required": False, "type": "number", "min": 0},
         "static_head": {"required": False, "type": "boolean"},
+        # Stagnation of a vapour discharge above the triple point: the vapour zone's own state
+        # ("zone", default) or saturated vapour at the vessel pressure ("saturated").
+        "vapour_stagnation": {"required": False, "type": "string", "allowed": ["zone", "saturated"]},
         "back_pressure": {"required": False, "type": "number", "min": 0},
         "atm_pressure": {"required": False, "type": "number", "min": 0},
         "eos": {"required": False, "type": "string", "allowed": ["CoolProp", "tcPR"]},
