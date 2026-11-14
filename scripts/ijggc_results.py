@@ -219,6 +219,11 @@ def compute(case, d, m):
     Tww = (d["T_cyl_in_wet"] if two_d else d["T_vessel_wetted"]) - 273.15
     Tg = np.where(alive, d["T_gas"] - 273.15, np.nan)
     Tl = np.where(alive & cond, d["T_liquid"] - 273.15, np.nan)
+    if rel == "liquid":
+        # liquid-space releases: the condensate is compared up to the modelled drain time, as the
+        # coldest wall below; after it the condensate zone is a heel of a few grams (or its dry ice)
+        # that the thermocouples do not represent
+        Tl = np.where(t <= first_time(t, Mm, 0.1 * Mm[0]), Tl, np.nan)
     Tww = np.where(cond, Tww, np.nan)
     # ECCSEL/SINTEF: the dense-phase flash (120 -> ~50 bar) completes within ~1 s, which the 0.5 Hz
     # record cannot resolve, so the time-series metrics start at 5 s

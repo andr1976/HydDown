@@ -89,10 +89,13 @@ def validate_mandatory_ruleset(input):
                         {"type": "string", "allowed": ["calc", "calc_two_sided"]}
                     ]
                 },
-                # NEM phase-transfer flow-work fraction: energy carried by the
-                # evaporating/condensing mass = u + f*(h - u). 0 = internal energy only
-                # (no flow work -> minimal gas superheat), 0.5 = (h+u)/2 (default), 1 = full h.
+                # NEM phase-transfer energy: the evaporating/condensing mass carries u + f*(h - u);
+                # 1 = enthalpy (default), 0.5 = (h+u)/2, 0 = internal energy.
                 "flow_work_fraction": {"required": False, "type": "number", "min": 0, "max": 1},
+                # NEM boundary work between the zones, -P dV_i (default true).
+                "zone_boundary_work": {"required": False, "type": "boolean"},
+                # NEM relaxation limited to cap x the wall-heat rate (default none; 50 earlier).
+                "relaxation_heat_cap": {"required": False, "type": "number", "min": 0, "nullable": True},
                 # Energy-consistent wall/solid bookkeeping. true (default) = both of the following,
                 # plus exact 2-D wall-fluid coupling; "ice" = route the condensate-contact wall heat
                 # into sublimation with an energy-exact descent; "mixing" = wall mass moving between

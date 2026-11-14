@@ -229,11 +229,22 @@ class HydDown:
         else:
             self.non_equilibrium = False
 
-        # NEM phase-transfer flow-work fraction f: the energy carried by the evaporating/
-        # condensing mass is u + f*(h - u). f=0 -> internal energy only (no flow-work
-        # injection, minimal gas superheat); f=0.5 -> (h+u)/2 (default, matches the measured
-        # superheat); f=1 -> full enthalpy. See the phase-transfer energy balance.
-        self.flow_work_fraction = self.input["calculation"].get("flow_work_fraction", 0.5)
+        # NEM phase-transfer energy: the evaporating/condensing mass carries u + f*(h - u).
+        # f=1 (default) -> the enthalpy of the saturated phase, the first-law value for mass
+        # crossing a zone boundary; f=0.5 -> (h+u)/2 and f=0 -> internal energy are kept for
+        # sensitivity studies and earlier results.
+        self.flow_work_fraction = self.input["calculation"].get("flow_work_fraction", 1.0)
+
+        # NEM boundary work between the zones (-P dV_i, implicit at the end-of-step pressure).
+        # true (default) = each zone is an open system with a moving boundary; false = the
+        # earlier formulation without it (zone volume changes do no work).
+        self.zone_boundary_work = bool(self.input["calculation"].get("zone_boundary_work", True))
+
+        # NEM phase-transfer relaxation: 80 % of a zone's off-phase mass per step. Optionally
+        # limited to relaxation_heat_cap times the rate the wall heat of the previous step could
+        # sustain (50 in the earlier formulation); off (None) by default, since stored superheat,
+        # not wall heat, drives flashing, and the limit can trap the vapour of a boiling heel.
+        self.relaxation_heat_cap = self.input["calculation"].get("relaxation_heat_cap", None)
 
         # Energy-consistent wall/solid bookkeeping (closes the energy ledger).
         #   true (default): "ice" and "mixing" together, and with the 2-D conjugate wall the fluid
@@ -308,9 +319,9 @@ class HydDown:
             # No throttling device: the outflow is driven by a top-level "release" block.
             self.p_back = self.input["valve"].get("back_pressure", 101325.0)
 
-        # Reading release specific data (thermopack CO2 HEM release + dry-ice state).
-        # All thermopack work is delegated to hyddown.co2_release.CO2ReleaseModel; only
-        # the plain input values are read here (no thermopack import in the HydDown class).
+        # Reading release specific data (CO2 HEM release + dry-ice state). The thermodynamics is
+        # delegated to the release model (hyddown.co2_release_cp, CoolProp + solid table, by
+        # default); only the plain input values are read here.
         self.has_release = "release" in self.input
         if self.has_release:
             rel = self.input["release"]
@@ -342,16 +353,15 @@ class HydDown:
             # thermopack-free implementation (CoolProp + solid table); "tcPR" uses the
             # thermopack backend (requires a thermopack install).
             self.release_eos = rel.get("eos", "CoolProp")
-            # Opt-in solid-in-vessel fallback: once the tank reaches the triple point,
-            # continue with a thermopack three-phase / sublimation model instead of
-            # freezing. solid_h_inner is the (simplified) internal HTC used there.
+            # Opt-in solid-in-vessel model: once the tank reaches the triple point, continue with
+            # the two-zone triple-point plateau and sublimation descent instead of stopping.
             self.solid_in_vessel = rel.get("solid_in_vessel", False)
             # solid_h_inner: a fixed wall->cold-phase HTC [W/m2 K], OR a boiling correlation
             # evaluated at the triple-point saturated liquid with the wall superheat -
             # "calc" -> Rohsenow (h_inside_wetted); "cooper" -> Cooper reduced-pressure
             # correlation (carries CO2's high reduced pressure natively; the SINTEF choice).
-            # In correlation mode the numeric value below is the fallback used when the
-            # correlation cannot be evaluated.
+            # In correlation mode 150 W/m2K is the fallback used when the correlation cannot be
+            # evaluated or there is no wall superheat to drive boiling.
             _shi = rel.get("solid_h_inner", 20.0)
             self.solid_h_inner_mode = _shi.lower() if isinstance(_shi, str) else "fixed"
             self.solid_h_inner = 150.0 if isinstance(_shi, str) else _shi
@@ -362,17 +372,16 @@ class HydDown:
             self.solid_h_gas_wall = rel.get("solid_h_gas_wall", "churchill")
             self.solid_h_gas_liquid = rel.get("solid_h_gas_liquid", 0.0)  # plateau (gas<->liquid)
             self.solid_h_gas_solid = rel.get("solid_h_gas_solid", 0.0)  # descent (gas<->dry ice)
-            # Wall<->dry-ice contact HTC [W/m2/K] used ONLY by the 2-D conjugate wall on the
-            # descent: dry ice sublimes at the contact and forms an insulating gas film, so this
-            # is small; conduction from the warm gas-contact wall and the bottom plate then
-            # re-warms the ice-contact wall (instead of pinning it to the sublimation line). With
-            # conserve_wall_energy true (default) the heat the wall gives the bed is returned to the
-            # tracked solid zone in the next step; otherwise the solid is adiabatic to the 2-D wall.
+            # Wall<->dry-ice sublimation-film contact HTC [W/m2/K] in the descent: dry ice sublimes
+            # at the contact and forms an insulating vapour film, so this is small. Used by the 2-D
+            # conjugate wall and, with solid_descent_contact "film" (default), by the lumped wall.
+            # With conserve_wall_energy true (default) the heat the wall gives the bed sublimes dry
+            # ice; otherwise the solid is adiabatic to the wall.
             self.solid_h_wall_solid = rel.get("solid_h_wall_solid", 20.0)
-            # Wall<->dry-ice contact of the LUMPED wall in the descent: "boiling" (default) keeps the
-            # plateau coefficient (solid_h_inner); "film" uses solid_h_wall_solid, the sublimation-film
-            # contact of the 2-D wall, since no liquid boils against the dry ice.
-            self.solid_descent_contact = rel.get("solid_descent_contact", "boiling")
+            # Wall<->dry-ice contact of the LUMPED wall in the descent: "film" (default) uses
+            # solid_h_wall_solid, as the 2-D wall, since no liquid boils against the dry ice;
+            # "boiling" keeps the plateau coefficient (solid_h_inner) as a sensitivity.
+            self.solid_descent_contact = rel.get("solid_descent_contact", "film")
             # Heel dry-out height [m] for the 2-D conjugate wall, OFF by default (0). When set,
             # once the liquid pool thins below this depth (e.g. the residual heel below a riser
             # inlet) the boiling wall HTC is tapered linearly toward the gas-side value as the
@@ -718,8 +727,8 @@ class HydDown:
             self.rho_liquid = np.zeros(data_len)  # Liquid phase density
             self.mdot_phase_transfer = np.zeros(data_len)  # Mass transfer rate (condensation > 0, evaporation < 0)
 
-        # Release model (thermopack CO2 HEM release rate + dry-ice atmospheric state).
-        # Imported lazily so non-release runs never import thermopack.
+        # Release model (CO2 HEM release rate + dry-ice atmospheric state), imported lazily;
+        # the optional thermopack backend is imported only when selected.
         if self.has_release:
             if str(self.release_eos).lower().replace("-", "") in ("coolprop", "cp"):
                 # thermopack-free backend (CoolProp + solid table)
@@ -736,6 +745,8 @@ class HydDown:
                 liquid_ne_pressure_scaled=self.liquid_ne_pressure_scaled,
                 liquid_ne_pref=self.p0,
             )
+            # boundary work between the zones on the triple-point plateau as above it
+            self.release_model.zone_boundary_work = self.zone_boundary_work
             # A 'liquid' release switches to 'gas' once the liquid inventory is exhausted.
             self.release_phase = self.release_type
             # Set once the tank approaches the CO2 triple point: the release is frozen so
@@ -1036,7 +1047,7 @@ class HydDown:
     def _h_gas_wall(self, T_gas, T_wall, P, V_cond=0.0):
         """Gas->wall heat-transfer coefficient below the triple point [W/m2K].
 
-        ``release.solid_h_gas_wall`` is either a fixed number (default 15) or one of two
+        ``release.solid_h_gas_wall`` is either a fixed number or one of two (default "churchill")
         natural-convection estimates, both using CoolProp's ``T|gas`` phase spec (valid for
         CO2 vapour below the triple point, verified down to ~1 bar):
 
@@ -1374,6 +1385,15 @@ class HydDown:
                 # sublimation-line solid is released in the first descent step
                 self.tz_m_solid = self.tz_M_ls
                 self._tz_solid_dE = self.tz_U_ls - self.tz_M_ls * rm._u_sub_vap_of_P(rm.P_TRIPLE_EOS)
+                if self._tz_solid_dE >= self.tz_M_ls * rm.sublimation_latent_heat(rm.P_TRIPLE_EOS):
+                    # a residual condensate of a few grams holding more energy than would sublime
+                    # it (a heel that boiled down on the plateau): it joins the vapour zone, with
+                    # its energy, and the descent starts without solid
+                    self.tz_m_gas += self.tz_M_ls
+                    self.tz_U_gas += self.tz_U_ls
+                    self.tz_M_ls = self.tz_U_ls = 0.0
+                    self.tz_m_solid = 0.0
+                    self._tz_solid_dE = 0.0
             else:
                 self.tz_m_solid = m_s  # dry ice carried into the descent (warm gas kept)
 
@@ -1423,7 +1443,7 @@ class HydDown:
         # solid_h_inner); with solid_descent_contact "film" the sublimation-film coefficient
         # solid_h_wall_solid. With the backward-Euler coupling the wall tracks T_sub(P) closely
         # when this is large
-        if getattr(self, "solid_descent_contact", "boiling") == "film":
+        if getattr(self, "solid_descent_contact", "film") == "film":
             h_ws = self.solid_h_wall_solid
         else:
             h_ws = self._wetted_wall_htc(Twet_prev, rm._T_sub_of_P(self.P[i - 1]))
@@ -3513,18 +3533,14 @@ class HydDown:
                                 relax_factor = 0.8  # Transfer 80% per timestep
                                 dm_evap_mass = quality_liquid * self.m_liquid[i-1] * relax_factor
 
-                                # Safety limit: evaporation rate limited by available heat
-                                # Maximum dm/dt from heat input: Q / h_fg
-                                h_liq_sat_check = self.fluid_liquid.saturated_liquid_keyed_output(CP.iHmass)
-                                h_vap_sat_check = self.fluid_liquid.saturated_vapor_keyed_output(CP.iHmass)
-                                h_fg = h_vap_sat_check - h_liq_sat_check
-
-                                # Estimate available heat for evaporation (use PREVIOUS timestep)
-                                Q_available = max(self.Q_inner_wetted[i-1], 0.0) * self.tstep  # J
-                                dm_evap_max = Q_available / h_fg if h_fg > 0 else dm_evap_mass
-
-                                # Limit to 50x heat-based rate to allow for stored energy
-                                dm_evap_mass = min(dm_evap_mass, dm_evap_max * 50.0)
+                                # Optional limit (relaxation_heat_cap, off by default): evaporation
+                                # at most cap x the rate the wall heat of the previous step sustains
+                                if self.relaxation_heat_cap:
+                                    h_fg = (self.fluid_liquid.saturated_vapor_keyed_output(CP.iHmass)
+                                            - self.fluid_liquid.saturated_liquid_keyed_output(CP.iHmass))
+                                    Q_available = max(self.Q_inner_wetted[i-1], 0.0) * self.tstep  # J
+                                    dm_evap_max = Q_available / h_fg if h_fg > 0 else dm_evap_mass
+                                    dm_evap_mass = min(dm_evap_mass, dm_evap_max * self.relaxation_heat_cap)
 
                                 # Transfer mass
                                 self.m_liquid[i] -= dm_evap_mass
@@ -3532,11 +3548,11 @@ class HydDown:
 
                                 # Energy transferred with phase change
                                 # Evaporated mass leaves liquid as VAPOR (phase change occurs)
-                                # The evaporated liquid becomes saturated vapor
-                                # Use (h+u)/2 compromise between enthalpy and internal energy
+                                # The evaporated liquid becomes saturated vapor and crosses the
+                                # interface with its enthalpy (flow_work_fraction f = 1)
                                 h_vap_sat = self.fluid_liquid.saturated_vapor_keyed_output(CP.iHmass)
                                 u_vap_sat = self.fluid_liquid.saturated_vapor_keyed_output(CP.iUmass)
-                                # u + f*(h - u): f=0.5 gives the (h+u)/2 default
+                                # u + f*(h - u): f=1 (default) gives the enthalpy
                                 e_vap_sat = u_vap_sat + self.flow_work_fraction * (h_vap_sat - u_vap_sat)
 
                                 # E_evap = energy carried by evaporated mass
@@ -3557,17 +3573,14 @@ class HydDown:
                                 relax_factor = 0.8  # Transfer 80% per timestep
                                 dm_cond_mass = (1.0 - quality_gas) * self.m_gas[i-1] * relax_factor
 
-                                # Safety limit: condensation rate limited by heat removal
-                                h_liq_sat_check = self.fluid_gas.saturated_liquid_keyed_output(CP.iHmass)
-                                h_vap_sat_check = self.fluid_gas.saturated_vapor_keyed_output(CP.iHmass)
-                                h_fg = h_vap_sat_check - h_liq_sat_check
-
-                                # Estimate heat removal rate (use PREVIOUS timestep)
-                                Q_removal = max(-self.Q_inner[i-1], 0.0) * self.tstep  # J (positive value)
-                                dm_cond_max = Q_removal / h_fg if h_fg > 0 else dm_cond_mass
-
-                                # Limit to 50x heat-based rate
-                                dm_cond_mass = min(dm_cond_mass, dm_cond_max * 50.0)
+                                # Optional limit (relaxation_heat_cap, off by default): condensation
+                                # at most cap x the rate the wall cooling of the previous step sustains
+                                if self.relaxation_heat_cap:
+                                    h_fg = (self.fluid_gas.saturated_vapor_keyed_output(CP.iHmass)
+                                            - self.fluid_gas.saturated_liquid_keyed_output(CP.iHmass))
+                                    Q_removal = max(-self.Q_inner[i-1], 0.0) * self.tstep  # J
+                                    dm_cond_max = Q_removal / h_fg if h_fg > 0 else dm_cond_mass
+                                    dm_cond_mass = min(dm_cond_mass, dm_cond_max * self.relaxation_heat_cap)
 
                                 # Transfer mass
                                 self.m_gas[i] -= dm_cond_mass
@@ -3575,11 +3588,11 @@ class HydDown:
 
                                 # Energy transferred with phase change
                                 # Condensed mass leaves gas as LIQUID (phase change occurs)
-                                # The condensed vapor becomes saturated liquid
-                                # Use (h+u)/2 compromise between enthalpy and internal energy
+                                # The condensed vapor becomes saturated liquid and crosses the
+                                # interface with its enthalpy (flow_work_fraction f = 1)
                                 h_liq_sat = self.fluid_gas.saturated_liquid_keyed_output(CP.iHmass)
                                 u_liq_sat = self.fluid_gas.saturated_liquid_keyed_output(CP.iUmass)
-                                # u + f*(h - u): f=0.5 gives the (h+u)/2 default
+                                # u + f*(h - u): f=1 (default) gives the enthalpy
                                 e_liq_sat = u_liq_sat + self.flow_work_fraction * (h_liq_sat - u_liq_sat)
 
                                 # E_cond = energy carried by condensed mass
@@ -3717,6 +3730,42 @@ class HydDown:
                     U_gas_end = U_gas_tentative
                     U_liquid_end = U_liquid_tentative
 
+                    # Boundary work between the zones: each zone does -P dV_i on the other as the
+                    # interface moves (liquid drawn off, thermal contraction, the volume a transferred
+                    # mass leaves behind). It is included implicitly at the end-of-step pressure P:
+                    # U_end + P V_end = U_tentative + P V_start, i.e. the zone enthalpy at P is known
+                    # and each zone is a (P, h) state. The two terms cancel in the sum, so the total
+                    # energy is unchanged; with the enthalpy as the transfer energy this is the
+                    # first law of each zone as an open system with a moving boundary.
+                    if self.m_gas[i-1] > 1e-6 and self.rho_gas[i-1] > 0.0:
+                        V_gas_start = self.m_gas[i-1] / self.rho_gas[i-1]
+                    else:
+                        V_gas_start = 0.0
+                    V_liquid_start = (self.m_liquid[i-1] / self.rho_liquid[i-1]
+                                      if self.m_liquid[i-1] > 1e-6 and self.rho_liquid[i-1] > 0.0
+                                      else 0.0)
+                    if V_gas_start + V_liquid_start <= 0.0 or not self.zone_boundary_work:
+                        V_gas_start = V_liquid_start = None
+                    elif V_gas_start == 0.0:
+                        V_liquid_start = self.vol   # the liquid zone filled the vessel
+                    elif V_liquid_start == 0.0:
+                        V_gas_start = self.vol
+                    elif V_gas_start >= V_liquid_start:
+                        # the start volumes sum to V so that the work terms cancel exactly; the
+                        # solver's tiny volume mismatch goes to the larger zone, never to a zone of
+                        # a few grams whose specific enthalpy it would distort
+                        V_gas_start = self.vol - V_liquid_start
+                    else:
+                        V_liquid_start = self.vol - V_gas_start
+
+                    def zone_state(fluid, P, U_end, m, V_start):
+                        """Update a zone to its end-of-step state at pressure P: from (P, u) without
+                        boundary work, from (P, h) with h = (U_end + P V_start)/m with it."""
+                        if V_start is None:
+                            fluid.update(CP.PUmass_INPUTS, P, U_end / m)
+                        else:
+                            fluid.update(CP.HmassP_INPUTS, (U_end + P * V_start) / m, P)
+
                     # Safety check: if gas mass is very small, switch to single-phase liquid
                     if self.m_gas[i] < 1e-3:  # Less than 1 gram of gas
                         # Essentially single-phase liquid - add remaining gas energy to liquid
@@ -3741,15 +3790,10 @@ class HydDown:
                         Returns (V_gas + V_liquid - V_vessel) / V_vessel
                         """
                         try:
-                            U_gas_specific = U_gas_end / self.m_gas[i]
-                            U_liquid_specific = U_liquid_end / self.m_liquid[i]
-
-                            # Update gas with (P, U) → CoolProp gives ρ and T directly
-                            self.fluid_gas.update(CP.PUmass_INPUTS, P, U_gas_specific)
+                            # Zone states at P (with the boundary work, from (P, h))
+                            zone_state(self.fluid_gas, P, U_gas_end, self.m_gas[i], V_gas_start)
                             rho_gas = self.fluid_gas.rhomass()
-
-                            # Update liquid with (P, U) → CoolProp gives ρ and T directly
-                            self.fluid_liquid.update(CP.PUmass_INPUTS, P, U_liquid_specific)
+                            zone_state(self.fluid_liquid, P, U_liquid_end, self.m_liquid[i], V_liquid_start)
                             rho_liquid = self.fluid_liquid.rhomass()
 
                             # Calculate volumes
@@ -3833,10 +3877,14 @@ class HydDown:
                         # Store solved pressure
                         self.P[i] = P_solution
 
+                        # Two-zone states at the solved pressure carry the boundary work
+                        two_zone = self.m_gas[i] > 1e-6 and self.m_liquid[i] > 1e-6
+                        if not two_zone:
+                            V_gas_start = V_liquid_start = None
+
                         # Update gas state with solved pressure
                         if self.m_gas[i] > 1e-6:
-                            U_gas_specific = U_gas_end / self.m_gas[i]
-                            self.fluid_gas.update(CP.PUmass_INPUTS, P_solution, U_gas_specific)
+                            zone_state(self.fluid_gas, P_solution, U_gas_end, self.m_gas[i], V_gas_start)
                             self.rho_gas[i] = self.fluid_gas.rhomass()
                             self.U_gas[i] = self.fluid_gas.umass()
                             self.T_gas[i] = self.fluid_gas.T()
@@ -3847,8 +3895,8 @@ class HydDown:
 
                         # Update liquid state with solved pressure
                         if self.m_liquid[i] > 1e-6:
-                            U_liquid_specific = U_liquid_end / self.m_liquid[i]
-                            self.fluid_liquid.update(CP.PUmass_INPUTS, P_solution, U_liquid_specific)
+                            zone_state(self.fluid_liquid, P_solution, U_liquid_end, self.m_liquid[i],
+                                       V_liquid_start)
                             self.rho_liquid[i] = self.fluid_liquid.rhomass()
                             self.U_liquid[i] = self.fluid_liquid.umass()
                             self.T_liquid[i] = self.fluid_liquid.T()

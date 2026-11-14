@@ -1,0 +1,52 @@
+# ECCSEL/SINTEF Exp71 with the opt-in two-dimensional conduction wall (wall_model: 2d):
+# Exp71.yml with the vessel block of Exp72_2dwall.yml, as composed by scripts/ijggc_wall_contact.py
+# and scripts/ijggc_energy_options.py.
+vessel:
+  length: 1.0
+  diameter: 0.273
+  thickness: 0.0254
+  heat_capacity: 500
+  density: 7950
+  orientation: vertical
+  type: Flat-end
+  wall_model: 2d
+  bottom_thickness: 0.05
+  flange_thickness: 0.083
+  lid_thickness: 0.08
+  lid_diameter: 0.58
+initial:
+  temperature: 298.35
+  pressure: 12260000.0
+  fluid: CO2
+calculation:
+  type: energybalance
+  time_step: 0.1
+  end_time: 250.0
+  non_equilibrium: true
+  conserve_wall_energy: true
+  flow_work_fraction: 1.0
+  h_gas_liquid: calc_two_sided
+valve:
+  flow: discharge
+  type: none
+  back_pressure: 101325.0
+release:
+  type: gas
+  diameter: 0.008
+  discharge_coef: 1.0
+  liquid_nonequilibrium: 0.0
+  back_pressure: 101325.0
+  atm_pressure: 101325.0
+  eos: CoolProp
+  solid_in_vessel: true
+  solid_h_inner: cooper
+  solid_descent_contact: film
+  solid_h_gas_wall: churchill
+  solid_h_gas_liquid: 0.0
+  solid_h_gas_solid: 0.0
+  discharge_location: 0.0
+heat_transfer:
+  type: specified_h
+  temp_ambient: 298.35
+  h_outer: 0.0
+  h_inner: churchill

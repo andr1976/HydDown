@@ -801,8 +801,14 @@ class CO2ReleaseModel:
 
         ``Q_wl`` [W] is the wall->boiling-liquid heat (Cooper/Rohsenow) while liquid is present:
         it enters the liquid/solid zone directly (it comes from the WALL, so - unlike ``Q_gl`` -
-        it is NOT drawn out of the gas). It boils liquid off (raising ``mvap``), i.e. the warm
-        wall's sensible heat vaporises some liquid rather than letting it all freeze.
+        it is NOT drawn out of the gas). It reduces the freezing of the liquid.
+
+        Boundary work: the pressure is fixed at the triple point, so each zone's energy
+        balance including -P dV_i is an enthalpy balance, dH_i = dt*(heat) + h*dm. The
+        liquid/solid split follows from the condensate enthalpy (lever on h_l, h_s) and the
+        boil-off ``mvap`` from the volume constraint; ``mvap`` may be negative (vapour
+        condensing onto the condensate), as at the hand-off from slightly above the triple
+        point.
 
         Keeping the *gas* interphase heat ``Q_gl`` out of the liquid/solid zone is what lets
         the liquid freeze rather than the warm gas melting it back - the physical lever the
@@ -820,23 +826,43 @@ class CO2ReleaseModel:
         mdot = Cd * area_eff * self.gas_G_at(T_g)
         h_leave = self.gas_h_at(T_g)
 
-        def resid(mvap):
+        P = self.P_TRIPLE_EOS
+        work = getattr(self, "zone_boundary_work", True)
+        h_l, h_s = self.u_l + P * self.v_l, self.u_s + P * self.v_s
+        V_ls = m_l * self.v_l + m_s * self.v_s
+        if work:
+            H_g, H_ls = U_g + P * (V - V_ls), U_ls + P * V_ls   # zone enthalpies at P_tp
+        else:
+            H_g, H_ls = U_g, U_ls                                  # earlier form, no -P dV
+
+        def advance(mvap):
             mg2 = m_g - mdot * dt + mvap * dt
+            Hg2 = H_g + dt * (Q_wg - Q_gl - mdot * h_leave + mvap * self.h_g)
+            Mls2 = M_ls - mvap * dt
+            Hls2 = H_ls - dt * mvap * self.h_g + dt * (Q_gl + Q_wl)
+            if work:
+                ms2 = min(max((Mls2 * h_l - Hls2) / (h_l - h_s), 0.0), Mls2)
+                Vls2 = (Mls2 - ms2) * self.v_l + ms2 * self.v_s
+                return mg2, Hg2 - P * (V - Vls2), Mls2, Hls2 - P * Vls2, V - Vls2
+            ms2 = min(max((Mls2 * self.u_l - Hls2) / (self.u_l - self.u_s), 0.0), Mls2)
+            Vls2 = (Mls2 - ms2) * self.v_l + ms2 * self.v_s
+            return mg2, Hg2, Mls2, Hls2, V - Vls2
+
+        def resid(mvap):
+            mg2, Ug2, _M, _U, Vg2 = advance(mvap)
             if mg2 <= 0.0:
                 return 1e12
-            Ug2 = U_g + dt * (Q_wg - Q_gl - mdot * h_leave + mvap * self.h_g)
-            Mls2 = M_ls - mvap * dt
-            Uls2 = U_ls - dt * mvap * self.h_g + dt * (Q_gl + Q_wl)
-            ms2 = min(max((Mls2 * self.u_l - Uls2) / (self.u_l - self.u_s), 0.0), Mls2)
-            Vg2 = V - ((Mls2 - ms2) * self.v_l + ms2 * self.v_s)
             return mg2 - self.gas_rho_at(self.gas_T_from_u(Ug2 / mg2)) * Vg2
 
-        lo, hi = 0.0, mdot * 6.0 + 1e-4
-        mvap = optimize.brentq(resid, lo, hi) if resid(lo) * resid(hi) < 0 else mdot
-        m_g = m_g - mdot * dt + mvap * dt
-        U_g = U_g + dt * (Q_wg - Q_gl - mdot * h_leave + mvap * self.h_g)
-        M_ls = M_ls - mvap * dt
-        U_ls = U_ls - dt * mvap * self.h_g + dt * (Q_gl + Q_wl)
+        # boil-off bracket: from condensing half the vapour in one step to six times the leak,
+        # but never more than the condensate present
+        lo, hi = -0.5 * m_g / dt, min(mdot * 6.0 + 1e-4, max(M_ls, 0.0) / dt)
+        if resid(lo) * resid(hi) < 0:
+            mvap = optimize.brentq(resid, lo, hi)
+        else:
+            mvap = min(mdot, hi)
+            self.plateau_bracket_fallbacks = getattr(self, "plateau_bracket_fallbacks", 0) + 1
+        m_g, U_g, M_ls, U_ls, _Vg = advance(mvap)
         return {"m_g": m_g, "U_g": U_g, "M_ls": M_ls, "U_ls": U_ls,
                 "m_l": m_l, "m_s": m_s, "T_g": T_g, "mdot": mdot, "mvap": mvap,
                 "P": self.P_TRIPLE_EOS}

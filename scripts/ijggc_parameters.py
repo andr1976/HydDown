@@ -136,7 +136,8 @@ def write_tables(cal, rows):
          "0 (adiabatic)",
          "measured in a cooling test \\citep{Jamois2023}, $T_\\text{amb}$ assumed; ECCSEL/SINTEF: insulated, "
          "outer boundary adiabatic"),
-        ("$P_0$, $T_0$", "per test", "per test", "measured"),
+        ("$P_0$, $T_0$", "per test", "per test", "measured; CARDICE liquid initialised saturated at $P_0$ "
+         "(within 0.9\\,K of $T_0$)"),
         ("Initial vapour superheat", "per test", "--", "measured (uppermost thermocouples)"),
         ("Initial liquid level", "per test", "-- (vessel full of dense liquid)",
          "set to the initial inventory of the load cells"),
@@ -158,11 +159,13 @@ def write_tables(cal, rows):
          "same (both wall models)", "correlation"),
         ("Wall--dry ice in the descent, $h_{ws}$", "20\\,W\\,m$^{-2}$K$^{-1}$ (sublimation film)",
          "same (both wall models)",
-         "assumption (no liquid boils against the dry ice), chosen with the ECCSEL/SINTEF data in view; "
+         "assumption (no liquid boils against the dry ice), chosen with the ECCSEL/SINTEF data in view and "
+         "adopted for the lumped wall after comparison with both campaigns; "
          "Cooper boiling coefficient as sensitivity (Supporting Information)"),
-        ("Energy carried by the evaporated and condensed mass", "enthalpy of the saturated phase",
-         "same", "first law without explicit boundary work between the zones; $(h+u)/2$ as sensitivity "
-         "(Supporting Information)"),
+        ("Energy carried by the evaporated and condensed mass", "enthalpy of the saturated phase, with "
+         "the boundary work between the zones", "same", "first law for each zone as an open system with a "
+         "moving boundary; without the boundary work, and with $(h+u)/2$, as sensitivities (Supporting "
+         "Information)"),
         ("$h_{gl}$ above triple", "two-sided natural convection", "same", "correlation"),
         ("$h_{gl}$ on the plateau", "0", "0", "lower bound (not fitted): conduction across the stably stratified "
          "vapour gives 0.04 \\citep{Jamois2023} to 0.1\\,W\\,m$^{-2}$K$^{-1}$; consistent with the vapour superheat "

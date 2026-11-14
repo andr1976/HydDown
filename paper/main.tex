@@ -93,8 +93,8 @@ from two open campaigns, a 2\,m$^3$ sphere at storage pressures and a dense-phas
 It reproduces the pressure, inventory and fluid temperatures, including the triple-point plateau and
 the vapour--condensate temperature separation that a full-equilibrium model cannot capture.
 Agreement is closest in the slow tests, although the retained dry ice is over-predicted; in the
-fast tests the deviations are larger, and the wall temperatures of vapour-space releases require
-the two-dimensional wall.
+fast tests the deviations are larger, and the wall temperatures of fast vapour-space releases require
+the two-dimensional wall, so far available for vertical cylinders.
 The retained solid is governed by the wall heat delivered to the dry ice. A vapour-space blowdown
 retains a dry-ice bed, whereas draining the liquid from a low point avoids in-vessel solid,
 consistent with industry guidance. The free, open-source model provides transient source terms for
@@ -330,7 +330,7 @@ with the correlation of \citet{Span1996} to within 0.01 to 0.44\,\%; since the s
 The vapour checks extend down to atmospheric pressure, the lowest pressure of a release to the
 atmosphere; the vapour at lower pressures has not been checked.
 Varying the latent heat of sublimation by $\pm 2$\,\% changes the retained dry ice by up to 1.9\,\%
-and the mean sublimation rate in the descent by 1.4 to 2.5\,\% (Supporting Information, Section~S2).
+and the mean sublimation rate in the descent by 1.6 to 2.6\,\% (Supporting Information, Section~S2).
 
 \begin{table}[!tbh]
 \centering
@@ -381,13 +381,16 @@ and condensation at rates $\dot m_\text{ev}$ and $\dot m_\text{cd}$,
 \end{equation}
 where $\dot m_g$ and $\dot m_l$ are the mass rates leaving the vapour and liquid zones; the outflow is
 taken from the zone it leaves, so that a vapour-space release draws vapour and a liquid-space release
-liquid ($\dot m_g + \dot m_l = \dot m$). Each zone integrates its own internal energy,
+liquid ($\dot m_g + \dot m_l = \dot m$). Each zone is an open system whose boundary, the liquid
+surface, moves, and integrates its own internal energy,
 \begin{align}
 \label{eq:zoneenergy}
 \frac{\mathrm{d}U_g}{\mathrm{d}t} &= \dot Q_{wg} - \dot Q_{gl}
-      - \dot m_g\,h_g^\text{out} + \dot m_\text{ev}\,e_\text{ev} - \dot m_\text{cd}\,e_\text{cd}, \\
+      - \dot m_g\,h_g^\text{out} + \dot m_\text{ev}\,e_\text{ev} - \dot m_\text{cd}\,e_\text{cd}
+      - P\,\frac{\mathrm{d}V_g}{\mathrm{d}t}, \\
 \frac{\mathrm{d}U_l}{\mathrm{d}t} &= \dot Q_{wl} + \dot Q_{gl}
-      - \dot m_l\,h_l^\text{out} - \dot m_\text{ev}\,e_\text{ev} + \dot m_\text{cd}\,e_\text{cd},
+      - \dot m_l\,h_l^\text{out} - \dot m_\text{ev}\,e_\text{ev} + \dot m_\text{cd}\,e_\text{cd}
+      - P\,\frac{\mathrm{d}V_l}{\mathrm{d}t},
 \nonumber
 \end{align}
 where $\dot Q_{wg}$ and $\dot Q_{wl}$ are the wall-to-vapour and wall-to-liquid heat rates
@@ -395,19 +398,25 @@ where $\dot Q_{wg}$ and $\dot Q_{wl}$ are the wall-to-vapour and wall-to-liquid 
 across the interface of area $A_i$, and $h_g^\text{out}$ and $h_l^\text{out}$ are the specific
 enthalpies of the discharged vapour and liquid. The terms $e_\text{ev}$ and $e_\text{cd}$ are not
 latent heats but the specific energies carried by the mass evaporated from the liquid into the
-vapour zone and by the mass condensed from the vapour into the liquid zone; each is the specific
-enthalpy of the saturated vapour (evaporation) or the saturated liquid (condensation). The zone
-balances carry no boundary-work terms, so the work that vapour formed in the liquid zone does on the
-vapour zone, $P(v_g - v_l)$ per unit mass, is passed with the transferred mass; the enthalpy supplies
-it to within $P v_l$, and is also used on the plateau (Section~\ref{sec:dryice}).
-\citet{AndreasenStegelmann2026} used $(h+u)/2$, which gives the vapour half of this flow work; its
-effect is given in Section~\ref{sec:sensitivity}. The same specific energy enters both zone balances,
-so that the total energy is conserved for any choice of $e$. The zone
-temperatures $T_g$, $T_l$ and the shared pressure follow from the zone states $(m_g, U_g)$ and
-$(m_l, U_l)$ under the constraint that the two zones fill the vessel volume. The phase transfer is a
-relaxation towards saturation \citep{AndreasenStegelmann2026}: when the state of a zone falls inside
-the two-phase region, 80\,\% of its off-phase mass is moved to the other zone in each step, limited to
-fifty times the rate that the heat exchanged with the wall could sustain.
+vapour zone and by the mass condensed from the vapour into the liquid zone; like the discharged mass,
+the transferred mass carries its flow work across the boundary, so that each is the specific
+enthalpy of the saturated vapour (evaporation) or the saturated liquid (condensation). The last terms
+are the boundary work that each zone does on the other as the liquid surface moves. Since
+$V_g + V_l = V$ they cancel in the sum, so that the total energy is conserved, but they set how the
+energy is shared between the zones whenever the zone volumes change other than through the
+transferred mass: a vapour above liquid that is drawn off, or above liquid that contracts as it
+cools, expands and cools as it does work on the liquid. The partial-phase-equilibrium formulation of
+\citet{SperanzaTerenzi2005} balances the zone energies without the boundary work, as did
+\citet{AndreasenStegelmann2026}, who used $(h+u)/2$ for the transferred mass; among earlier vessel
+blowdown models, the work done by the liquid is included in some and neglected in others, and
+\citet{Wong1998} found it to affect the pressure negligibly but the early liquid temperature
+noticeably. The effect here is given in Section~\ref{sec:sensitivity}. The zone temperatures $T_g$, $T_l$ and the shared pressure follow
+from the zone states under the constraint that the two zones fill the vessel volume, with the
+boundary work included implicitly: for a trial end-of-step pressure $P$ the enthalpy $U_i + P V_i$
+of each zone follows from its balance and its state from $(P, h)$, and the pressure is the root at
+which $V_g + V_l = V$. The phase transfer is a relaxation towards saturation
+\citep{AndreasenStegelmann2026}: when the state of a zone falls inside the two-phase region, 80\,\%
+of its off-phase mass is moved to the other zone in each step.
 
 The model is formulated to conserve energy, and a global energy balance verifies this: at every step
 the stored energy of the fluid and the wall, the enthalpy discharged and the heat received from the
@@ -423,17 +432,12 @@ measures the energy that the time integration does not conserve. The fluid model
 between the wall and the dry ice (Section~\ref{sec:dryice}) conserve energy, and when the level moves,
 the wall mass that changes between the two nodes of the lumped wall carries its energy with it. The
 residual is below 0.1\,\% of the energy throughput (discharged enthalpy and heat received) in every
-test, with the lumped wall and in the three tests run with the two-dimensional wall (Supporting
-Information, Section~S6).
-
-A two-node wall cannot both conserve energy and keep the measured vertical temperature distribution
-above the level: as the level falls, the strip of wall cooled by the condensate is averaged into the
-single gas-contact node, which cools this node and the vapour, whereas the measured wall above the
-level remains warm. A variant that does not conserve energy (residual 3 to 14\,\% of the throughput)
-reproduces this wall more closely in most tests, by up to 3.9\,K RMS, but less closely in test~5 and
-the riser tests, and the vapour less closely in four of the six vapour-space releases, by up to
-6.3\,K, with practically no effect on the other outputs (Supporting Information, Section~S6); the
-two-dimensional wall (Section~\ref{sec:heat}) resolves the distribution.
+test, with the lumped wall and in the three tests examined in detail with the two-dimensional wall
+(Supporting Information, Section~S6). A two-node wall cannot both conserve energy and keep the
+measured vertical temperature distribution above the level, since the strip of wall cooled by the
+condensate is averaged into the single gas-contact node as the level falls; a variant that does not
+conserve energy is compared in the Supporting Information (Section~S6), and the two-dimensional wall
+(Section~\ref{sec:heat}) resolves the distribution.
 
 \subsection{In-vessel dry ice: triple-point plateau and sublimation descent}
 \label{sec:dryice}
@@ -442,25 +446,24 @@ The plateau model takes over when the pressure first falls to $1.05\,P_\text{tp}
 and energies are carried over unchanged, so that a liquid still slightly above the triple point boils
 down to it before it freezes. Moving this hand-off to $1.01\,P_\text{tp}$ changes the retained dry
 ice, the arrival at the triple point and the plateau duration of the six vapour-space releases by at
-most 0.8\,\% and the vapour temperature by at most 0.1\,K RMS. On the \emph{plateau} the triple point is invariant, so the temperature,
-the pressure and the pure-phase states are fixed, and the phase masses follow from conservation of
-total mass, volume and internal energy, as in the triple-point problem of \citet{Hammer2013},
+most 0.8\,\% and the vapour temperature by at most 0.1\,K RMS. On the \emph{plateau} the triple point
+is invariant, so the temperature, the pressure and the pure-phase states of the condensate are
+fixed. The two zones are balanced as in Eq.~\eqref{eq:zoneenergy}; at the fixed pressure the boundary
+work makes each balance one of enthalpy, $H_i = U_i + P_\text{tp} V_i$. The condensate zone of mass
+$M_c$ and enthalpy $H_c$ splits by the triple-point lever of \citet{Hammer2013}, applied here to the
+condensate alone,
 \begin{equation}
 \label{eq:plateau}
-\begin{aligned}
-m_g + m_l + m_s &= M, \\
-m_g v_g + m_l v_l + m_s v_s &= V, \\
-m_g u_g + m_l u_l + m_s u_s &= U,
-\end{aligned}
+m_l + m_s = M_c, \qquad m_l h_l + m_s h_s = H_c,
 \end{equation}
-with $V$ the vessel volume. As the leak removes mass and heat enters, $M$ and $U$ change and the
-lever converts liquid to solid at fixed $T$ and $P$, which produces the pressure plateau of
-vapour-space blowdowns. The vapour is carried as a separate zone at its own temperature, heated by the
-wall and only weakly coupled to the condensate (Section~\ref{sec:heat}). While liquid remains, the
-boiling-cooled condensate-contact wall delivers its heat to the liquid and solid zone, boiling some
-liquid off rather than allowing all of it to freeze. The boiled-off mass enters the vapour zone with
-the enthalpy of the saturated vapour at the triple point, $h_g$, as above it
-(Section~\ref{sec:balance}).
+and the mass that boils off into the vapour zone, carrying the enthalpy of the saturated vapour $h_g$,
+is the root at which the vapour, at its own temperature, fills the volume
+$V - m_l v_l - m_s v_s$ left by the condensate. As the leak removes vapour and heat enters, the lever
+converts liquid to solid at fixed $T$ and $P$, which produces the pressure plateau of vapour-space
+blowdowns. The vapour is heated by the wall and only weakly coupled to the condensate
+(Section~\ref{sec:heat}); the heat that the condensate-contact wall delivers to the condensate reduces
+the freezing. Since the hand-off is made slightly above the triple point, the boil-off may at first
+be negative, the vapour condensing onto the condensate.
 
 On the \emph{descent}, once the liquid is exhausted, the dry ice stays on the sublimation line and
 sets the pressure, $P = P_\text{sub}(T_s)$, while the vapour at this pressure keeps its own, higher
@@ -484,8 +487,9 @@ coefficient $h_{ws}$, integrated implicitly (backward Euler) in the wall tempera
 sublimes dry ice. Each step is solved implicitly in the end-of-step pressure: for a trial pressure the sublimed
 mass follows from Eq.~\eqref{eq:descent}, the vapour zone gains it with the vapour enthalpy at the bed
 and loses the discharge, and the pressure is the root (Brent's method) at which the vapour and the
-remaining solid fill the vessel. The step therefore conserves mass, volume and energy, and the
-transitions onto the plateau and from the plateau to the descent are made in the same way.
+remaining solid fill the vessel. The step therefore conserves mass and volume, and energy to within
+the boundary work of the sublimed solid, $P v_s$ per unit mass, below 0.1\,\% of its latent heat; the
+transitions onto the plateau and from the plateau to the descent conserve mass, volume and energy.
 
 \subsection{Discharge model}
 \label{sec:discharge}
@@ -580,16 +584,20 @@ at the film temperature (the gas phase imposed below the triple point) and, as c
 the vessel height above the triple point (the diameter for a horizontal vessel) and the height of the
 vapour column above the settled condensate below it. While liquid is present the condensate-contact
 wall is cooled by nucleate boiling, with the correlation of \citet{Rohsenow1952} above the triple
-point and, on the plateau, where the surface tension and latent heat that Rohsenow requires are not
-defined for the solid, the reduced-pressure correlation of \citet{Cooper1984} evaluated at the
-triple-point pressure. Both boiling coefficients are capped at 3000\,W\,m$^{-2}$\,K$^{-1}$, above which
-the wall is conduction-limited and its temperature insensitive to the exact value. Once the liquid is
+point and, on the plateau, the reduced-pressure correlation of \citet{Cooper1984} evaluated at the
+triple-point pressure, as used by \citet{Hoydalsvik2026} below the level: Rohsenow requires liquid
+properties that CoolProp does not provide below the triple-point temperature, whereas Cooper requires
+only the reduced pressure and the molar mass. Both boiling coefficients are capped at
+3000\,W\,m$^{-2}$\,K$^{-1}$, which also keeps the explicit wall step stable; the conduction
+resistance of the steel, which the lumped wall does not resolve, already dominates above
+$k/\delta \approx 620$ to 640\,W\,m$^{-2}$\,K$^{-1}$ for both vessels. Once the liquid is
 exhausted, no liquid boils against the dry ice, and the wall is coupled to the bed ($h_{ws}$ in
 Eq.~\eqref{eq:descent}) through an assumed sublimation-film coefficient,
 $h_{ws} = 20$\,W\,m$^{-2}$\,K$^{-1}$, representing the vapour that sublimes between the bed and the
 warmer wall. The value was chosen with the ECCSEL\slash SINTEF wall temperatures in view
-(Section~\ref{sec:wall2d}), so the descent results are not independent of these data; the Cooper
-coefficient is examined as an alternative in Section~\ref{sec:sensitivity}.
+(Section~\ref{sec:wall2d}) and adopted for the lumped wall after comparison with both campaigns, so
+the descent results are not independent of these data; the Cooper coefficient is examined as an
+alternative in Section~\ref{sec:sensitivity}.
 
 The interphase heat rate $\dot Q_{gl}$ acts across the horizontal interface at the current level.
 Above the triple point its coefficient is evaluated from natural convection on both sides of the
@@ -608,15 +616,13 @@ the CARDICE sphere for a mean temperature difference of 10\,K, a coefficient of 
 the convection correlation. The plateau coefficient is therefore set to zero, the lower bound of the
 parameter rather than a fitted value. The vapour superheat of CARDICE test~7 is consistent with
 this: coefficients up to about 10\,W\,m$^{-2}$\,K$^{-1}$ keep the modelled vapour within the measured
-band, whereas the convection value places it 1.4 to 1.7\,K below (Section~\ref{sec:sensitivity}). Since
+band, whereas the convection value places it 1.5 to 1.8\,K below (Section~\ref{sec:sensitivity}). Since
 the coefficient drops to zero at the hand-off to the plateau model (Section~\ref{sec:dryice}), the
-modelled vapour warms at the onset of the plateau, by about 5\,K in CARDICE test~7 and 1.5\,K in
-Exp72. This value can be used for slow vapour-space
-releases from vessels of similar shape, whereas for a release with vigorous boiling or agitation at
-the interface it should be recalibrated, or the convection value used, which gives the lower bound of
-the vapour temperature. The geometry enters mainly through the interface area and the height of the
-vapour column, and the porosity and coverage of the crust would reduce the transfer further; the data
-do not allow these effects to be separated. The vapour--solid coefficient of the descent, $h_{gs}$, is
+modelled vapour warms at the onset of the plateau, by about 5\,K in CARDICE test~7 and 2\,K in
+Exp72. This value can be used for slow vapour-space releases from vessels of similar shape, whereas
+for vigorous boiling or agitation at the interface the convection value gives the lower bound of the
+vapour temperature; the effects of the interface area, the height of the vapour column and the
+porosity and coverage of the crust cannot be separated with the data. The vapour--solid coefficient of the descent, $h_{gs}$, is
 likewise set to zero, since the vapour lies warm above the dry-ice bed as on the plateau
 (Section~\ref{sec:sensitivity}).
 
@@ -624,9 +630,10 @@ The optional two-dimensional wall replaces the two nodes by transient axisymmetr
 whole steel body (bottom plate, shell, flange and lid), with an adiabatic outer surface and an inner
 surface split at the condensate level; its conduction model follows \citet{Hoydalsvik2026} and is
 given in the Supporting Information (Section~S1). Its fluid-side coefficients are those of the lumped
-wall (\citet{Hoydalsvik2026} use the Cooper correlation below the level), including the
-sublimation-film contact with the dry-ice bed in the descent, where \citet{Hoydalsvik2026} neglect
-the effect of the solid. The two wall models therefore differ only in the resolution of the wall.
+wall, including the sublimation-film contact with the dry-ice bed in the descent, where
+\citet{Hoydalsvik2026} neglect the effect of the solid. The two wall models therefore differ in the
+resolution and in the steel of the bottom plate, flange and lid, which the lumped wall represents by
+the shell thickness.
 
 \subsection{Downstream (atmospheric) dry ice}
 \label{sec:atmdryice}
@@ -720,20 +727,19 @@ initial inventory; the ECCSEL\slash SINTEF vessel is full of dense liquid. Model
 aligned at the onset of the discharge, for CARDICE when the inventory has fallen by 2\,kg and for
 ECCSEL\slash SINTEF at the onset of the pressure drop, and compared at equal times to the end of the
 measured record. Each modelled zone is compared with the median of the thermocouples that represent
-it (the assignment is given in the Supporting Information, Section~S6) as a root-mean-square (RMS)
-deviation, for ECCSEL\slash SINTEF from 5\,s, since the 0.5\,Hz record does not resolve the initial
-flash; in the figures the reference thermocouples are shown as bands. The arrival at the triple point
+it (Supporting Information, Section~S6) as a root-mean-square (RMS) deviation, for ECCSEL\slash SINTEF
+from 5\,s, since the 0.5\,Hz record does not resolve the initial flash. The arrival at the triple point
 $t_\text{tp}$ is the first time the pressure falls to 5.4\,bar, the end of the plateau the last time it
-is at or above 5.0\,bar (for the measurement after a running median over 21 samples, since the
-measured pressure briefly undershoots the triple point at the onset of the plateau), $t_\text{2 bar}$
+is at or above 5.0\,bar (for the measurement after a running median over 21 samples), $t_\text{2 bar}$
 the first time it falls to 2\,bar, and the drain time $t_\text{drain}$ the time at which 90\,\% of the
-initial inventory has left. The drain times of the three CARDICE liquid-space releases are calibration
+initial inventory has left, up to which the condensate and the condensate-contact wall of the
+liquid-space releases are compared. The drain times of the three CARDICE liquid-space releases are calibration
 targets (through $N$) rather than independent predictions. All other outputs, and all those of the
 ECCSEL\slash SINTEF tests, which use the same heat-transfer parameters and no fitted discharge
 parameter, are predictions, with two qualifications: the plateau coefficient $h_{gl}$ is set to its
 lower bound and checked against the vapour superheat of CARDICE test~7, and the wall--dry-ice contact
-of the descent was chosen with the ECCSEL\slash SINTEF wall temperatures in view
-(Section~\ref{sec:heat}).
+of the descent was chosen with the data in view, so that the descent results, including the retained
+solid, are not independent of them (Section~\ref{sec:heat}).
 
 Two tests from each campaign are discussed in the text, a vapour-space and a liquid-space release:
 CARDICE tests 7 and 8, at the intermediate pressure of 15\,bar, and ECCSEL\slash SINTEF Exp72, which
@@ -795,9 +801,9 @@ triple point is reached between 1\,\% early and 6\,\% late and the plateau durat
 2$\,\% of the measured one (Table~\ref{tab:cardice-results}). The delay of tests 5 and 7 arises before
 the plateau, from $C_{d,\text{gas}} = 0.84$ lying below the values implied by the measured flux and
 from the heat capacity of the wall (Section~\ref{sec:sensitivity}). At the measured end of the plateau
-the modelled inventory exceeds the measured one by 27, 11 and 18\,kg (tests 5, 7 and 9); the descent
-adds 40, 16 and 11\,kg, most in test~5, whose descent is the longest (15\,h). Late in the descent the
-measured inventory falls at 3.7 to 5.4\,kg\,h$^{-1}$, which requires 0.6 to 0.9\,kW at the bed against
+the modelled inventory exceeds the measured one by 26, 11 and 18\,kg (tests 5, 7 and 9); the descent
+adds 40, 16 and 11\,kg, most in test~5, whose descent is the longest (15\,h). In the last third of the descent
+the measured inventory falls at 3.7 to 4.1\,kg\,h$^{-1}$, which requires about 0.6\,kW at the bed against
 about 0.3\,kW from the surroundings, and the modelled one at only 18 to 58\,\% of this rate. The measured wall above the bed cools by 0.4 to 0.6\,K\,h$^{-1}$, about 45\,K
 warmer at the top than at the bottom, so that its heat appears to reach the bed by conduction along
 the wall. The two-node wall does not represent this: its gas-contact node exchanges heat only with the
@@ -820,13 +826,13 @@ condensate-contact wall node is shown while condensate is present.}
 Test~8 (Fig.~\ref{fig:cardice-t8}) is representative of the liquid-space releases. The liquid is
 drawn from the bottom and the vessel is emptied of liquid before the triple point is reached, so that
 no dry ice forms in the vessel, in the experiments as in the model. The drain time, a calibration
-target, is within 3\,\% for the three tests, the condensate temperature within 0.6 to 1.2\,K RMS
-and the wall temperatures within 0.8 to 3.0\,K (Table~\ref{tab:metrics}). Once the liquid has drained,
-the modelled vapour of test~6 depressurises faster than measured, by up to 3.4\,bar, until the end of
+target, is within 3\,\% for the three tests, the condensate temperature within 0.5 to 1.0\,K RMS
+and the wall temperatures within 0.7 to 3.2\,K (Table~\ref{tab:metrics}). Once the liquid has drained,
+the modelled vapour of test~6 depressurises faster than measured, by up to 3.3\,bar, until the end of
 the record, where the measured pressure of tests 6 and 8 falls abruptly to atmospheric pressure, much
 faster than the orifice allows, together with the measured inventory; the release appears to have
 been opened further, which the model does not include. This gives the larger pressure deviation of
-test~6 (1.8\,bar RMS) and the higher modelled end inventories of tests 6 and 8 (11 and 7 against
+test~6 (1.8\,bar RMS) and the higher modelled end inventories of tests 6 and 8 (11 and 8 against
 4\,kg).
 
 \subsection{Dense-phase blowdown (ECCSEL\slash SINTEF)}
@@ -856,28 +862,29 @@ saturation line at about 50\,bar (Figs.~\ref{fig:munke-exp72} and \ref{fig:munke
 vapour-space release Exp72 then passes through the three stages of the CARDICE releases within
 minutes. The triple point is reached 18\,s late (153 against 136\,s), partly because the early
 carry-over of the swelling liquid is not modelled (Section~\ref{sec:limitations}), and the plateau is
-2\,\% shorter than measured (Table~\ref{tab:sintef-results}). The modelled residues of the three
-vapour-space releases, 9.8, 9.4 and 9.1\,kg, compare with measured residues of 8.2, 11.7 and 8.9\,kg
-(Exp71, Exp72 and Exp75; $+19$, $-19$ and $+3$\,\%). These comparisons carry an uncertainty of about
+4\,\% shorter than measured (Table~\ref{tab:sintef-results}). The modelled residues of the three
+vapour-space releases, 9.6, 9.2 and 8.9\,kg, compare with measured residues of 8.2, 11.7 and 8.9\,kg
+(Exp71, Exp72 and Exp75; $+17$, $-21$ and $+1$\,\%). These comparisons carry an uncertainty of about
 2\,kg: the recorded initial inventories are lower than the mass that the vessel holds at the recorded
 initial state in eight of the nine tests, by up to 2.1\,kg, and higher only in Exp72, by 1.9\,kg. The
-deviation of Exp72, 2.3\,kg, is of the size of this uncertainty; corrected for the 1.9\,kg excess of
-its recorded initial inventory, the measured residue would be 9.8\,kg.
+deviation of Exp72, 2.5\,kg, is of the size of this uncertainty. Corrected for the difference between
+the recorded initial inventory and the mass that the vessel holds, the measured residues are 10.2, 9.8
+and 9.1\,kg, and the modelled ones lie 2 to 6\,\% below them in all three tests.
 
-In the liquid-space release Exp53 the riser drains in 31.9\,s against 32.5\,s measured, and no dry ice
+In the liquid-space release Exp53 the riser drains in 33.7\,s against 32.5\,s measured, and no dry ice
 forms in the vessel. The measured residues of the riser tests, up to 0.7\,kg against at most 0.1\,kg
 modelled, are of the size of the liquid heel below the riser inlet, about 0.6\,kg, which would freeze
 (Section~\ref{sec:sensitivity}), but within the 2\,kg uncertainty of the comparison. After the liquid has
 drained the modelled vapour expands and cools faster than measured, briefly below the frost point
-(Section~\ref{sec:limitations}); at the fluid thermocouples at 77 and 5\,cm the model deviates by 20
-and 19\,K RMS, and that of \citet{Hoydalsvik2026} by 15 and 25\,K (Section~\ref{sec:results-all}).
-Across the six riser tests the drain time is within $-2$ to $+26$\,\%, the deviation growing as the
+(Section~\ref{sec:limitations}); at the fluid thermocouples at 77 and 5\,cm the model deviates by 17
+and 16\,K RMS, and that of \citet{Hoydalsvik2026} by 15 and 25\,K (Section~\ref{sec:results-all}).
+Across the six riser tests the drain time is 4 to 27\,\% long, the deviation growing as the
 nozzle narrows because pure HEM under-predicts the liquid flux through the smaller nozzles, as also
 found by \citet{Hoydalsvik2026}. In the riser tests the lumped wall reproduces the gas-contact wall as
-closely as in the CARDICE liquid-space releases (1.4 to 3.0 against 2.5 to 3.0\,K RMS) but the
-condensate-contact wall less closely (2.6 to 4.6 against 0.8 to 1.8\,K; Table~\ref{tab:metrics}). Its
-minimum during the drain lies 0.7 to 4.5\,K above the coldest measured wall temperature in five of
-the six tests and 0.3\,K below it in Exp46: the coldest thermocouple, the lowest, is wetted longest,
+closely as in the CARDICE liquid-space releases (2.3 to 4.0 against 2.8 to 3.2\,K RMS) but the
+condensate-contact wall less closely (2.5 to 5.0 against 0.7 to 1.7\,K; Table~\ref{tab:metrics}). Its
+minimum during the drain lies 0.5 to 3.3\,K above the coldest measured wall temperature in five of
+the six tests and 2.5\,K below it in Exp46: the coldest thermocouple, the lowest, is wetted longest,
 whereas the single node averages the wetted wall.
 
 \begin{table*}[!tbh]
@@ -900,16 +907,17 @@ The other tools applied to these experiments are compared with HydDown in the Su
 the HEM of HydDown reproduces the mass-flux deviations reported by \citet{Hoydalsvik2026} to within
 1.5 percentage points. Their model curves for all nine tests, recovered from the vector graphics of
 their figures, have been compared with the measurements on the same basis as HydDown. In the six riser
-tests the two models give practically the same pressure and inventory (within 0.3\,bar and 0.1\,kg
-RMS), both discharging through a HEM nozzle with $C_d = 1$, and their model is closer for the wall
-temperatures and, in five of the six, the fluid temperatures (inner wall 0.9 to 1.8 against 1.6 to 3.0\,K RMS with the two-dimensional wall).
+tests, both discharging through a HEM nozzle with $C_d = 1$, the two give similar pressure and
+inventory (the RMS deviations of HydDown larger by up to 0.7\,bar and 0.3\,kg) and comparable fluid
+temperatures, and their model is closer for the wall (inner wall 0.9 to 1.8 against 1.0 to 2.6\,K RMS
+with the two-dimensional wall).
 In the three vapour-space releases their model is closer for the pressure and inventory (0.5 to
-0.8 against 0.9 to 2.3\,bar and 0.3 against 0.6 to 4.1\,kg RMS), through the fitted stratification
-time, and for the condensate, whereas HydDown reproduces the superheated vapour more closely (4.5 to
-5.9 against 9.6 to 14.3\,K), which a single bulk temperature cannot represent, and, with the
-two-dimensional wall, the inner wall of Exp71 and Exp72. The retained dry ice of Exp71 is 9.7\,kg
+0.8 against 1.0 to 2.2\,bar and 0.3 against 0.5 to 3.9\,kg RMS), through the fitted stratification
+time, and for the condensate, whereas HydDown reproduces the superheated vapour more closely (4.3 to
+5.5 against 9.6 to 14.3\,K), which a single bulk temperature cannot represent, and, with the
+two-dimensional wall, the inner wall of Exp71 and Exp72. The retained dry ice of Exp71 is 9.5\,kg
 with HydDown and 8.6\,kg with their model (8.2\,kg measured). On the plateau of CARDICE test~5 the
-vapour temperature is $-33.1\,^\circ$C with HydDown and $-47$ to $-49\,^\circ$C with VessFire, against
+vapour temperature is $-33.3\,^\circ$C with HydDown and $-47$ to $-49\,^\circ$C with VessFire, against
 $-35.9\,^\circ$C at the lowest vapour-space thermocouple.
 
 % =====================================================================
@@ -920,27 +928,17 @@ $-35.9\,^\circ$C at the lowest vapour-space thermocouple.
 \label{sec:sensitivity}
 
 The time step is adequate: refining the base step of CARDICE test~7 from 20 to 2\,s changes the
-retained dry ice by 0.3\,\%, and that of Exp72 from 0.1 to 0.02\,s by 0.8\,\% (Supporting Information,
+retained dry ice by 0.3\,\%, and that of Exp72 from 0.1 to 0.02\,s by 0.7\,\% (Supporting Information,
 Section~S6).
 
 The interphase coefficient $h_{gl}$ on the plateau controls the vapour superheat while the liquid
-freezes (Fig.~\ref{fig:sens-htc}). Raising it from zero to 10\,W\,m$^{-2}$\,K$^{-1}$ lowers the
-mid-plateau vapour temperature of CARDICE test~7 from $-37.2$ to $-40.5\,^\circ$C, to the lower edge of
-the measured band, and reduces the retained dry ice from 321 to 316\,kg; the two-sided convection
-coefficient (16 to 18\,W\,m$^{-2}$\,K$^{-1}$) cools the vapour to $-42.1$ to $-42.4\,^\circ$C, 1.4 to
-1.7\,K below the band, and leaves 313\,kg. In Exp72 the modelled plateau vapour is insensitive to the
-coefficient, at $-43.7$ to $-44.0\,^\circ$C between 0 and 30\,W\,m$^{-2}$\,K$^{-1}$, within the measured
-band (Supporting Information, Section~S6).
-
-\begin{figure}[!tbh]
-\centering
-\includegraphics[width=\columnwidth]{figures/sens_htc}
-\caption{CARDICE test~7 (vapour-space release): modelled vapour temperature at mid-plateau (3.5\,h)
-against the plateau interphase coefficient $h_{gl}$, with the measured vapour band and average; the
-shaded vertical band is the range of the two-sided natural-convection coefficient. Lumped two-node
-wall.}
-\label{fig:sens-htc}
-\end{figure}
+freezes (Supporting Information, Section~S6). Raising it from zero to 10\,W\,m$^{-2}$\,K$^{-1}$ lowers the
+mid-plateau vapour temperature of CARDICE test~7 from $-37.3$ to $-40.6\,^\circ$C, to the lower edge of
+the measured band, and reduces the retained dry ice from 320 to 315\,kg; the two-sided convection
+coefficient (16 to 18\,W\,m$^{-2}$\,K$^{-1}$) cools the vapour to $-42.2$ to $-42.4\,^\circ$C, 1.5 to
+1.8\,K below the band, and leaves 313\,kg. In Exp72 the modelled plateau vapour is insensitive to the
+coefficient, at $-44.0$ to $-44.4\,^\circ$C between 0 and 30\,W\,m$^{-2}$\,K$^{-1}$, within the measured
+band.
 
 The discharge parameters set the timing rather than the retained solid. For test~7 a gas discharge
 coefficient of 0.76 to 0.92 changes the retained dry ice by less than 0.1\,\%, while the arrival at the
@@ -952,28 +950,35 @@ Exp72 from 153 to 169\,s, against 136\,s measured, which supports $C_d = 1$. A n
 coefficient $h_{gs}$ in the descent trades the vapour superheat against the retained solid: at
 10\,W\,m$^{-2}$\,K$^{-1}$ the over-prediction of the retained inventory of test~5 falls from 31 to
 18\,\%, but the vapour deviation of the three vapour-space releases more than doubles (Supporting
-Information, Section~S6). With $h_{gs} = 0$ the retained inventory is a prediction, and the
-over-prediction for test~5 persists for any value that keeps the vapour temperature within the
-measured band.
+Information, Section~S6). With $h_{gs} = 0$ no parameter is fitted to the retained inventory,
+although in the descent it depends on the contact between the wall and the dry ice
+(Section~\ref{sec:heat}), and the over-prediction for test~5 persists for any value of $h_{gs}$ that
+keeps the vapour temperature within the measured band.
 
-The three model choices of Section~\ref{sec:model} were varied one at a time in the six vapour-space
-releases (Supporting Information, Section~S6). Transferring $(h+u)/2$ with the evaporated and
-condensed mass instead of the enthalpy delays the triple point by 2 to 4 percentage points and lowers
-the retained inventory by 1 to 2\,\% in CARDICE and by 8 to 9\,\% in ECCSEL\slash SINTEF. The 54\,mm
+The model choices of Section~\ref{sec:model} were varied one at a time (Supporting Information,
+Section~S6). Without the boundary work between the zones, the retained inventory of the vapour-space
+releases changes by at most 0.2\,\% in CARDICE and 2.4\,\% in ECCSEL\slash SINTEF, but in the riser
+tests the vapour above the liquid drawn off then expands without cooling and rises up to 15\,K above
+the gas-contact wall, which nothing in the vessel can supply; with it, the vapour stays 6 to 9\,K below
+the wall and deviates by 12 to 17 instead of 17 to 20\,K RMS, while the pressure deviation of the
+riser tests grows by up to 0.3\,bar, their drain time by up to 5\,s, and the vapour deviation of the
+CARDICE liquid-space releases from 2.8--4.2 to 3.2--4.6\,K. Transferring $(h+u)/2$ without the
+boundary work, as in the submitted version, delays the triple point by 2 to 4 percentage points and
+lowers the retained inventory by 0.5 to 2\,\% in CARDICE and 6 to 7\,\% in ECCSEL\slash SINTEF. The 54\,mm
 mean shell of the CARDICE sphere in place of the 72.7\,mm wall of its documented mass brings the
 triple point forward by about 8 percentage points, to 2 to 8\,\% early, and raises the retained
 inventory by 2 to 6\,\%. The Cooper coefficient in place of the sublimation-film contact lowers the
 retained inventory by 1 to 6\,\%, but the condensate-contact wall then deviates more from its
 thermocouples in all six releases, and its minimum lies 3\,K below the measured one in CARDICE and
-10 to 23\,K below it in ECCSEL\slash SINTEF.
+11 to 24\,K below it in ECCSEL\slash SINTEF.
 
 A liquid-space release from the bottom of the vessel leaves no dry ice in the vessel, but a residual
 heel, left if the draw point stands above the floor, freezes when the pressure crosses the triple
-point: for test~8 with the draw point raised by 60, 80 and 120\,mm the model retains 1.9, 4.3 and
-12.0\,kg of dry ice (Supporting Information, Section~S6). The thermal mass of the wall governs the
+point: for test~8 with the draw point raised by 60, 80 and 120\,mm the model retains 1.3, 3.8 and
+11.7\,kg of dry ice (Supporting Information, Section~S6). The thermal mass of the wall governs the
 retained solid, because the wall heat in contact with the bed sublimes dry ice
-(Section~\ref{sec:dryice}): for Exp72 the 25.4\,mm shell retains 9.4\,kg, whereas a uniform lumped wall
-of 50, 80 and 120\,mm delivers more heat to the bed, shortens the plateau and leaves 5.5, 3.1 and
+(Section~\ref{sec:dryice}): for Exp72 the 25.4\,mm shell retains 9.2\,kg, whereas a uniform lumped wall
+of 50, 80 and 120\,mm delivers more heat to the bed, shortens the plateau and leaves 5.4, 3.0 and
 1.6\,kg (Supporting Information, Section~S6). A thick bottom plate or lid is therefore not equivalent
 to a uniformly thicker lumped wall, since its heat reaches the bed only by conduction through the
 steel.
@@ -992,11 +997,11 @@ the cold region (Supporting Information, Section~S1). At the twelve thermocouple
 Fig.~\ref{fig:wall2d-profiles} the two-dimensional wall is within 2.8\,K RMS and the lumped wall within
 10 to 19\,K: the single gas-contact node cools as the cold strip below the falling level is averaged
 into it, whereas the measured wall above the level stays warm. Before the descent this agreement does
-not depend on the contact with the dry ice (in Exp71 3.1 to 4.0 against 11 to 19\,K); in the descent it
+not depend on the contact with the dry ice (in Exp71 3.1 to 3.9 against 11 to 19\,K); in the descent it
 rests on the contact chosen with these data, with 3000\,W\,m$^{-2}$\,K$^{-1}$ the deviation being 6
 to 7\,K and the minimum 20\,K below the measured one (Supporting Information, Section~S6). In the
-liquid-space release Exp53 the wall cools by up to 13.5\,K, and the two wall models are within 1.5 to
-2.8 and 1.9 to 3.9\,K RMS. The lumped wall thus reproduces the wall where it cools little or slowly, as
+liquid-space release Exp53 the wall cools by up to 13.5\,K, and the two wall models are within 1.4 to
+2.4 and 2.3 to 3.8\,K RMS. The lumped wall thus reproduces the wall where it cools little or slowly, as
 in Exp53 and in CARDICE, but not in the fast vapour-space releases, where the measured wall develops a
 vertical gradient above the falling level. Since both wall models use the same fluid-side
 coefficients, this deviation arises from the wall resolution.
@@ -1014,20 +1019,18 @@ flow solution.}
 \label{fig:wall2d-profiles}
 \end{figure*}
 
-The resolution also changes the other outputs. The two-dimensional wall retains 9.8 against 9.4\,kg
-of dry ice in Exp72 (11.7\,kg measured) and 10.5 against 9.7\,kg in Exp71 (8.2\,kg measured), and
-lengthens the plateau to 21 and 35\,\% longer than measured, against 2\,\% shorter and 10\,\% longer
-with the lumped wall. This arises from the resolution, not from the steel of the bottom plate, flange
-and lid (with ends as thin as the shell the plateau of Exp72 is 146 against 149\,s): the resolved wall
-enters the plateau with more liquid (18.6 against 16.6\,kg) and gives up about twice as much heat
-during it (0.9 against 0.4\,MJ), which slows the freezing. It reproduces the condensate temperature of
-the vapour-space releases less closely (5.6 and 7.2 against 2.7 and 5.5\,K RMS) and that of Exp53 more
-closely (0.7 against 1.4\,K). It is therefore the choice for the wall temperatures of fast
+The resolution also changes the other outputs. The two-dimensional wall retains 9.6 against 9.2\,kg
+of dry ice in Exp72 (11.7\,kg measured) and 10.4 against 9.5\,kg in Exp71 (8.2\,kg measured), and
+lengthens the plateau to 19 and 33\,\% longer than measured, against 4\,\% shorter and 9\,\% longer
+with the lumped wall, because the resolved wall enters the plateau with more liquid and gives up about
+twice as much heat during it, not because of the steel of the ends (Supporting Information,
+Section~S1). It reproduces the condensate temperature of
+the vapour-space releases less closely (5.3 and 7.0 against 2.6 and 5.3\,K RMS) and that of Exp53 more
+closely during the drain (0.5 against 0.8\,K). It is therefore the choice for the wall temperatures of fast
 vapour-space releases, whereas the lumped wall reproduces the condensate temperature and the plateau
 more closely. The contact between the wall and a subliming dry-ice bed, which neither wall model
-resolves, changes the retained solid of these tests by 0.4 to 0.7\,kg (Cooper coefficient or
-3000\,W\,m$^{-2}$\,K$^{-1}$ instead of the film), as much as the resolution, and with it is the main
-modelling uncertainty of the retained solid.
+resolves, changes the retained solid of these tests by 0.5 to 0.7\,kg, as much as the resolution, and
+with it is the main modelling uncertainty of the retained solid.
 
 \subsection{Limitations and range of application}
 \label{sec:limitations}
@@ -1057,7 +1060,7 @@ velocity, $j_g/U_\infty$ with $U_\infty = 1.53\,[\sigma g (\rho_l - \rho_g)/\rho
 \citep{Fisher1992}. It is 0.003 to 0.005 in the CARDICE vapour-space releases, where no carry-over is
 apparent, against a median of 0.2 to 0.7 in the ECCSEL\slash SINTEF releases, where the measured
 inventory of Exp71 falls by 15.9\,kg in the first 17\,s against 10.7\,kg modelled and the triple point
-is reached 18\,s late. The modelled residue of Exp71 is 1.5\,kg higher than measured (9.8 against
+is reached 18\,s late. The modelled residue of Exp71 is 1.4\,kg higher than measured (9.6 against
 8.2\,kg), less than this difference in the early outflow; for $j_g/U_\infty$ of order 0.1 and above the
 early release rate should be regarded as a lower bound.
 
@@ -1077,19 +1080,20 @@ reaches the triple point. The measured pressure, however, falls below the triple
 the onset of the plateau, by 0.7 to 0.9\,bar for 8 to 32\,s in the ECCSEL\slash SINTEF tests and by
 0.3\,bar in CARDICE test~5, which indicates a supercooled liquid in which the nucleation of the solid
 is delayed. The effect lasts at most 13\,\% of the plateau, whose duration is reproduced to within
-$\pm 2$\,\% in CARDICE and $-9$ to $+10$\,\% in ECCSEL\slash SINTEF. In the vapour-only expansion that ends
+$\pm 2$\,\% in CARDICE and $-11$ to $+9$\,\% in ECCSEL\slash SINTEF. In the vapour-only expansion that ends
 the ECCSEL\slash SINTEF riser tests with the 8.0 and 6.5\,mm nozzles, the modelled vapour cools by up to
-4 to 15\,K below the frost point for 13 to 19\,s (Fig.~\ref{fig:phasediagrams}a), because the model
+3 to 15\,K below the frost point for 12 to 18\,s (Fig.~\ref{fig:phasediagrams}a), because the model
 has no deposition of solid from the vapour. The coldest measured fluid temperature also falls 3 to
 4\,K below the frost point, so a transient supersaturation does occur, smaller than modelled in
-Exp52, Exp53 and Exp56 and larger in Exp57; deposition would form only 3 to 7\,g of solid, but the vapour temperature in this phase is
+Exp52 and Exp53, similar in Exp56 and larger in Exp57; deposition would form only 2 to 7\,g of solid, but the vapour temperature in this phase is
 under-predicted.
 
 \paragraph{Wall and downstream dry ice} For the wall temperatures of fast vapour-space releases the
 two-dimensional wall is required (Section~\ref{sec:wall2d}). In the long CARDICE descents the
 conduction from the upper wall to the bed, which the two-node wall does not represent, appears to
 cause the part of the over-prediction of the retained solid that builds up in the descent
-(Section~\ref{sec:results-cardice}); a two-dimensional wall for the sphere would resolve it. The dry-ice bed is assigned the volume of
+(Section~\ref{sec:results-cardice}); a two-dimensional wall for the sphere could represent this
+conduction, but has not been tested. The dry-ice bed is assigned the volume of
 dense solid; the real bed is porous and stands higher, so that the wall area in contact with it is
 under-estimated. Downstream, the model gives the equilibrium solid fraction of the released stream
 after expansion to atmospheric pressure, 26 to 60\,\% for a liquid release, changing by 0.3 to 0.8\,\%
@@ -1101,23 +1105,18 @@ and blockage are not modelled, and all solid formed in the vessel is retained th
 Ar, H$_2$, CH$_4$, H$_2$O and other components at levels that depend on the source \citep{Porter2015};
 the Northern Lights specification for ship transport requires at least 99.81\,mol\,\% CO$_2$, with
 non-condensable components limited to 410\,ppm-mol in sum and water to 30\,ppm-mol
-\citep{NorthernLights2025}. Non-condensable components open a two-phase envelope, raise the
-bubble-point pressure and are enriched in the vapour \citep{Munkejord2016}, so that a vapour-space
-release removes them preferentially. As solid CO$_2$ forms nearly free of them, the triple point becomes
-a three-phase line and the plateau slopes: the solid appears below the triple-point temperature of pure
-CO$_2$, by about 0.4\,K per mol\,\% of impurity dissolved in the liquid for an ideal solution
-($\Delta T \approx R T_\text{tp}^2 x / \Delta h_\text{fus}$, $\Delta h_\text{fus} = 8.9$\,kJ\,mol$^{-1}$),
-at a pressure raised by the partial pressure of the non-condensable components. For CO$_2$ to this
-specification, the pressure rise is bounded at 0.1\,bar (CARDICE) and 0.2\,bar (ECCSEL\slash SINTEF),
-comparable with the measurement uncertainty, with all non-condensable components in the vapour, and the
-freezing-point depression at 0.02\,K with all of them in the liquid; for 1\,mol\,\% the bounds are 2 to
-4\,bar and 0.4\,K. The actual shifts are smaller, since a vapour-space release vents 7 to 56 vapour
+\citep{NorthernLights2025}. Non-condensable components are enriched in the vapour
+\citep{Munkejord2016}, so that a vapour-space release removes them preferentially. As solid CO$_2$
+forms nearly free of them, the triple point becomes a three-phase line and the plateau slopes: the
+solid appears about 0.4\,K below the triple-point temperature per mol\,\% of impurity in the liquid
+(ideal solution, $\Delta h_\text{fus} = 8.9$\,kJ\,mol$^{-1}$), at a pressure raised by the partial
+pressure of the non-condensable components. For CO$_2$ to this specification these shifts are bounded
+at 0.1\,bar (CARDICE) and 0.2\,bar (ECCSEL\slash SINTEF) and 0.02\,K, for 1\,mol\,\% at 2 to 4\,bar and
+0.4\,K, and the actual shifts are smaller, since a vapour-space release vents 7 to 58 vapour
 inventories before the triple point. The qualitative conclusions carry over to impure CO$_2$: a
 vapour-space release from a vessel holding liquid forms dry ice in the vessel, a liquid drain from the
-lowest point avoids it, and a residual heel freezes. The plateau and the retained solid of less pure
-streams, and water ice and hydrates, require a multicomponent model; an extension to mixtures is being
-developed; the methane and methane--CO$_2$ gas releases of the CARDICE campaign \citep{Vaillant2021}
-would test its vapour-phase part.
+lowest point avoids it, and a residual heel freezes. Less pure streams, water ice and hydrates require
+a multicomponent model, which is being developed.
 
 \paragraph{Range of application} The model has been validated for vessels of 0.06 and 2.03\,m$^3$,
 initial pressures of 10 to 123\,bar, initial temperatures of $-40$ to $+25\,^\circ$C, orifices and
@@ -1140,16 +1139,16 @@ campaign; retained mass and event times are model relative to measurement, at eq
 \toprule
 Output & CARDICE & ECCSEL\slash SINTEF & Remarks \\
 \midrule
-Vessel pressure (RMS) & gas 0.17\,bar; liquid 0.91\,bar & gas 1.4\,bar; liquid 3.0\,bar & Liquid: fitted $N$ (CARDICE); HEM under-predicts the small nozzles (ECCSEL\slash SINTEF) \\
-Inventory (RMS, of the initial inventory) & gas 2.8\,\%; liquid 0.8\,\% & gas 4.0\,\%; liquid 3.6\,\% & Early carry-over not modelled in fast vapour-space releases \\
-Retained mass, vapour-space releases & $+7$ to $+31$\,\% & $-19$ to $+19$\,\%$^a$ & Within 1.0\,\% for a factor of two on the vapour-side heat transfer (tests 5 and 7); 2-D wall 0.4 to 0.9\,kg more (resolution); a boiling contact with the dry ice 0.4 to 0.7\,kg less \\
+Vessel pressure (RMS) & gas 0.17\,bar; liquid 0.92\,bar & gas 1.4\,bar; liquid 3.2\,bar & Liquid: fitted $N$ (CARDICE); HEM under-predicts the small nozzles (ECCSEL\slash SINTEF) \\
+Inventory (RMS, of the initial inventory) & gas 2.8\,\%; liquid 0.8\,\% & gas 4.0\,\%; liquid 3.7\,\% & Early carry-over not modelled in fast vapour-space releases \\
+Retained mass, vapour-space releases & $+7$ to $+31$\,\% & $-21$ to $+17$\,\%$^a$ & Within 1.0\,\% for a factor of two on the vapour-side heat transfer (tests 5 and 7); 2-D wall 0.4 to 0.9\,kg more (resolution); a boiling contact with the dry ice 0.5 to 0.7\,kg less \\
 Arrival at the triple point & $-1$ to $+6$\,\% & $0$ to $+21$\,\% & $C_{d,\text{gas}}$ below the data and wall heat capacity (CARDICE); carry-over (ECCSEL\slash SINTEF); over-states the time available for isolation \\
-Liquid release rate (drain time) & within 3\,\% (fitted $N$) & $-2$ to $+26$\,\% (pure HEM) & Without test data, HEM with $C_{d,\text{liq}} = 0.62$ gives a lower bound of the rate, not with $C_d = 1$ \\
-Plateau duration & $\pm 2$\,\% & $-9$ to $+10$\,\% & Delayed nucleation not modelled (transient) \\
-Liquid and solid temperature (RMS) & gas 1.0\,K; liquid 0.9\,K & gas 3.7\,K; liquid 3.7\,K & Robust in CARDICE; larger deviations in the fast tests \\
-Vapour temperature (RMS) & gas 5.3\,K; liquid 3.3\,K & gas 6.5\,K; liquid 18.6\,K & Biased towards the lower vapour space; below the frost point in the vapour-only tail of fast riser tests; little effect on the outputs above (tests 5 and 7) \\
-Gas-contact wall (RMS) & gas 3.2\,K; liquid 2.7\,K & gas 10.4\,K; liquid 2.3\,K & One node above the level (Section~\ref{sec:balance}); 2-D wall at the thermocouples: Section~\ref{sec:wall2d} \\
-Condensate-contact wall (RMS) & gas 3.2\,K; liquid 1.2\,K & gas 4.9\,K; liquid 3.7\,K & Minimum 0.3 to 5.8\,K below the measured one in eight tests, 0.7 to 4.5\,K above it in seven (two CARDICE descents; five riser tests during the drain); 2-D wall: 0.1 to 3.8\,K RMS, minimum 0.4 to 3.3\,K below (descent contact chosen with these data) \\
+Liquid release rate (drain time) & within 3\,\% (fitted $N$) & $+4$ to $+27$\,\% (pure HEM) & Without test data, HEM with $C_{d,\text{liq}} = 0.62$ gives a lower bound of the rate, not with $C_d = 1$ \\
+Plateau duration & $\pm 2$\,\% & $-11$ to $+9$\,\% & Delayed nucleation not modelled (transient) \\
+Liquid and solid temperature (RMS) & gas 1.0\,K; liquid 0.7\,K & gas 3.7\,K; liquid 3.1\,K & Robust in CARDICE; larger deviations in the fast tests \\
+Vapour temperature (RMS) & gas 5.4\,K; liquid 3.8\,K & gas 6.2\,K; liquid 14.5\,K & Biased towards the lower vapour space; below the frost point in the vapour-only tail of fast riser tests; little effect on the outputs above (tests 5 and 7) \\
+Gas-contact wall (RMS) & gas 3.2\,K; liquid 2.9\,K & gas 10.3\,K; liquid 3.0\,K & One node above the level (Section~\ref{sec:balance}); 2-D wall at the thermocouples: Section~\ref{sec:wall2d} \\
+Condensate-contact wall (RMS) & gas 3.2\,K; liquid 1.1\,K & gas 5.0\,K; liquid 3.7\,K & Minimum 0.3 to 5.8\,K below the measured one in eight tests, 0.5 to 3.9\,K above it in seven (two CARDICE descents; five riser tests during the drain); 2-D wall: 0.4 to 3.7\,K RMS, minimum 0.4 to 3.2\,K below (descent contact chosen with these data) \\
 Solid fraction downstream & \multicolumn{2}{l}{gas: zero below 45\,bar; liquid: 0.3 to 0.8\,\% per K} & Equilibrium value, not validated against measurements; no deposition or blockage \\
 \bottomrule
 \multicolumn{4}{p{16.6cm}}{$^a$ The recorded initial inventories differ by $-2.1$ to $+1.9$\,kg from the
@@ -1182,9 +1181,9 @@ assessment of low-temperature integrity. The liquid release rate rests on the fi
 test data, on the HEM lower bound (Section~\ref{sec:limitations}), and the downstream solid fraction is
 an unvalidated equilibrium value. With the lumped wall the modelled minimum of the condensate-contact
 wall lies 0.3 to 5.8\,K below the measured minimum in eight of the fifteen tests, but above it in the
-other seven: by 2.9 and 3.9\,K in the long descents of CARDICE tests 7 and 9 and by 0.7 to 4.5\,K
+other seven: by 2.9 and 3.9\,K in the long descents of CARDICE tests 7 and 9 and by 0.5 to 3.3\,K
 during the drain of five riser tests (Tables~\ref{tab:cardice-results} and \ref{tab:sintef-results}),
-so that a margin of about 5\,K is needed. The two-dimensional wall gives minima 0.4 to 3.3\,K below the
+so that a margin of about 4\,K is needed. The two-dimensional wall gives minima 0.4 to 3.2\,K below the
 measured ones in the three tests run with it, with the descent contact chosen with these data
 (Section~\ref{sec:wall2d}).
 
@@ -1197,47 +1196,38 @@ the conditions of intermediate storage and transport, including the formation of
 vessel and in the released stream, and validated against fifteen tests from two campaigns. The main
 findings are the following.
 \begin{enumerate}
-  \item Evaluating the reference equation of state for the vapour with the gas phase imposed,
-        together with a precomputed solid table, gives the properties below the triple point down
-        to atmospheric pressure to within about 0.4\,\% of independent solid data and of the ab
-        initio second virial coefficient of the vapour; the latter checks the vapour in the dilute
-        limit only.
-  \item The two-zone description reproduces the separation of the vapour and condensate
-        temperatures that a single-temperature model cannot: on the freezing plateau the vapour stays
-        tens of kelvin above the condensate, as measured.
+  \item The vapour below the triple point, from the reference equation of state with the gas phase
+        imposed, and the precomputed solid table agree with independent data to within about
+        0.4\,\% down to atmospheric pressure.
+  \item The two-zone description, with each zone balanced as an open system with a moving boundary,
+        reproduces the separation of the vapour and condensate temperatures that a
+        single-temperature model cannot: on the freezing plateau the vapour stays tens of kelvin above
+        the condensate, as measured.
   \item In the slow CARDICE tests the pressure and the condensate temperature are reproduced closely,
         the triple point is reached up to 6\,\% late and the retained inventory is over-predicted by
         7 to 31\,\%. In the fast ECCSEL\slash SINTEF tests, without a fitted discharge parameter, the
-        modelled residue is within $-19$ to $+19$\,\% of the measured one, with an uncertainty of about
-        2\,kg; the main deviations arise from the early carry-over of liquid in vapour-space releases
-        and the under-predicted liquid flux through the smallest nozzles.
-  \item The wall heat delivered to the dry ice governs the retained solid. In the two tests examined,
-        pressure, inventory and retained solid are insensitive to the heat transfer between the wall
-        and the vapour, whose stratification the single vapour zone does not resolve.
-  \item The model conserves energy, with a residual below 0.1\,\% in every test. With one node above
-        the level, the lumped wall cannot then keep the measured vertical temperature distribution; it
-        reproduces the wall in the slow tests and the fast liquid-space releases, whereas in the fast
-        vapour-space releases the two-dimensional wall is required, reproducing the wall profile to
-        within about 3\,K RMS at the times examined, against up to 19\,K; before the descent this does
-        not depend on the contact with the dry ice, which was chosen with these data. With the same
-        contact, the two wall models differ by 0.4 to 0.9\,kg in retained solid, as much as a change
-        of the contact.
-  \item The modelled minimum of the condensate-contact wall lies within 6\,K of the measured minimum
-        in every test, but above it in seven of the fifteen, by up to 4.5\,K: during the drain of
-        five fast riser tests, where the lumped node averages a wall that is coldest at the bottom,
-        and in the long descents of two CARDICE tests. A margin of about 5\,K is therefore needed.
+        modelled residue is within $-21$ to $+17$\,\% of the measured one, with an uncertainty of about
+        2\,kg; the main deviations arise from the early carry-over of liquid and the under-predicted
+        liquid flux through the smallest nozzles.
+  \item The wall heat delivered to the dry ice governs the retained solid, which is insensitive to the
+        heat transfer between the wall and the stratified vapour.
+  \item The model conserves energy, with a residual below 0.1\,\% in every test. The lumped wall
+        reproduces the wall in the slow tests and the fast liquid-space releases; in the fast
+        vapour-space releases the two-dimensional wall is required, within about 3\,K RMS against up to
+        19\,K.
+  \item The modelled minimum of the condensate-contact wall lies within 6\,K of the measured one in
+        every test, but above it in seven of the fifteen, by up to 3.9\,K, so that a margin of about
+        4\,K is needed.
   \item The experiments and the model support draining the liquid from a low point rather than
         blowing the vessel down from the vapour space, which retains a dry-ice bed. For an
         unintended vapour-space release the model gives the time to the triple point, and with it the
         time available for isolation, but over-states it by up to 21\,\%.
 \end{enumerate}
 
-The model is limited to pure CO$_2$; for CO$_2$ at the purity of current ship-transport
-specifications the shift of the three-phase plateau is small, whereas less pure streams require a
-multicomponent extension. The liquid non-equilibrium factor must be fitted for each liquid release;
-without test data, pure HEM with a sharp-orifice discharge coefficient gives a lower bound of the
-liquid release rate. The model, the input files and the scripts that
-reproduce every result in this paper are freely available.
+The model is limited to pure CO$_2$; less pure streams than those of current ship-transport
+specifications require a multicomponent extension. The liquid non-equilibrium factor must be fitted
+for each liquid release. The model, the input files and the scripts that reproduce every result in
+this paper are freely available.
 
 % =====================================================================
 \section*{CRediT authorship contribution statement}

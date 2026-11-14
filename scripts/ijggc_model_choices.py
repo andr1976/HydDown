@@ -1,8 +1,9 @@
-"""IJGGC revision: sensitivity of the vapour-space releases to three model choices, each changed alone
+"""IJGGC revision: sensitivity of the vapour-space releases to the model choices, each changed alone
 from the paper configuration:
 
-  * transfer energy of the evaporated and condensed mass: f = 0.5, i.e. (h+u)/2, instead of the
-    enthalpy (f = 1, calculation.flow_work_fraction);
+  * zone energy balances without the boundary work between the zones (calculation.zone_boundary_work
+    = false), and the energy treatment of the submitted version: (h+u)/2 transferred with the
+    evaporated and condensed mass and no boundary work;
   * CARDICE wall: the 54 mm mean shell instead of the 72.7 mm wall of the documented vessel mass;
   * wall--dry-ice contact of the lumped wall in the descent: the Cooper boiling coefficient
     (release.solid_descent_contact = boiling) instead of the 20 W/m2K sublimation film.
@@ -28,7 +29,9 @@ import ijggc_results as res  # noqa: E402
 CACHE = os.path.join(res.CACHE, "choices")
 TESTS = ("T5", "T7", "T9", "Exp71", "Exp72", "Exp75")
 VARIANTS = {  # name: (label, overrides as (section, key, value))
-    "f05": ("$f = 0.5$, $(h+u)/2$", [("calculation", "flow_work_fraction", 0.5)]),
+    "nowork": ("no boundary work", [("calculation", "zone_boundary_work", False)]),
+    "submitted": ("$(h+u)/2$, no boundary work", [("calculation", "flow_work_fraction", 0.5),
+                                                   ("calculation", "zone_boundary_work", False)]),
     "wall54": ("54\\,mm wall", [("vessel", "thickness", 0.054)]),
     "cooper": ("Cooper contact in the descent", [("release", "solid_descent_contact", "boiling")]),
 }
