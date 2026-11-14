@@ -68,7 +68,8 @@ def run(P0, T0C, noz, riser, ET, wall2d, dt=0.1):
                        "lid_thickness": 0.080, "lid_diameter": 0.580})
     d = {"vessel": vessel, "initial": {"temperature": T0, "pressure": P0 * 1e5, "fluid": "CO2"},
          "calculation": {"type": "energybalance", "time_step": dt, "end_time": ET,
-                         "non_equilibrium": True, "h_gas_liquid": "calc_two_sided"},
+                         "non_equilibrium": True, "h_gas_liquid": "calc_two_sided",
+                        "conserve_wall_energy": "ice"},
          "valve": {"flow": "discharge", "type": "none", "back_pressure": 101325.},
          "release": {"type": "liquid" if riser else "gas", "diameter": noz / 1000., "discharge_coef": 1.0,
                      "liquid_nonequilibrium": 0.0, "back_pressure": 101325., "atm_pressure": 101325.,
@@ -139,7 +140,9 @@ def figure(name, P0, T0C, noz, riser, ET, letters):
         ax.text(0.03, 0.05, r"(%s) $z = %.2f$~m" % (letter, h), transform=ax.transAxes,
                 fontsize=9, va="bottom", ha="left")
         ax.set_xlim(0, ET)
-    axes[-1].set_xlabel(r"Time [s]")
+    for ax in axes:   # x label on every panel (R1.S9)
+        ax.tick_params(labelbottom=True)
+        ax.set_xlabel(r"Time [s]")
 
     # two-key legend on the top panel
     col = [Line2D([], [], color=RED, lw=1.4), Line2D([], [], color=AMBER, lw=1.4),
@@ -151,7 +154,7 @@ def figure(name, P0, T0C, noz, riser, ET, letters):
     handles = [col[0], sty[0], col[1], sty[1], col[2], sty[2]]
     labels = ["Fluid centre", "Measured", "Inner wall", "2-D wall", "Outer wall", "Lumped 2-node"]
     fig.tight_layout(rect=[0, 0.085, 1, 1])
-    fig.subplots_adjust(hspace=0.08)
+    fig.subplots_adjust(hspace=0.28)
     fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=3,
                frameon=True, handlelength=1.8, columnspacing=1.3, fontsize=8)
     for e in ("pdf", "png"):

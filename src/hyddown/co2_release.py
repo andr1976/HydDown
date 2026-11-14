@@ -197,7 +197,9 @@ class CO2ReleaseModel:
         u_col = wb * self._g2_u[:, b] + (1 - wb) * self._g2_u[:, b + 1]  # u vs T at this P
         return float(np.interp(u, u_col, self._g2_T))
 
-    def two_zone_descent_step(self, m_g, U_g, m_solid, P_prev, Q_wg, UA_gs, dt, Cd, area, V):
+    def two_zone_descent_step(self, m_g, U_g, m_solid, P_prev, Q_wg, UA_gs, dt, Cd, area, V,
+                              C_wall=0.0, T_wall_prev=None, Q_wall_ext=0.0, exact=False,
+                              dE_solid=0.0, UA_wall=None):
         """One timestep of the two-zone sublimation descent (liquid exhausted).
 
         A warm gas zone leaks and depressurises; the solid rides the sublimation line,
@@ -205,7 +207,27 @@ class CO2ReleaseModel:
         interphase heat ``UA_gs*(T_g - T_s)``. That interphase term both cools the gas and
         sublimes extra dry ice - the single lever that trades gas superheat against
         retained solid. With ``UA_gs = 0`` the solid is adiabatic and mostly retained.
+
+        Energy-consistent option (``exact=True``): the latent heat is the local
+        h_vap(T_s, P) - h_s(T_s) and the bed self-cooling uses the tabulated solid enthalpy
+        instead of the triple-point constants, without clipping: if T_sub(P) rises over a step
+        the bed warms by vapour deposition rather than for free. A condensate-contact wall of
+        heat capacity ``C_wall`` [J/K], at ``T_wall_prev`` and receiving ``Q_wall_ext`` [W] from
+        outside, exchanges with the bed it is buried against through the conductance ``UA_wall``
+        [W/K] (implicit in the wall temperature; ``None`` holds it on the sublimation line): the
+        heat it releases (or takes up) sublimes (or deposits) dry ice. When the bed is exhausted,
+        the part it could not absorb stays in the wall (returned as ``T_wall_new``).
+        ``dE_solid`` [J] is a one-off solid energy offset relative to the sublimation-line
+        state (carried over from the plateau), released through the same lever.
+
+        The bed (and bed-coupled wall) heat capacity ties the sublimation to the pressure, a
+        stiff feedback that an explicit update over-shoots at large steps; the energy-consistent
+        step is therefore implicit in the end-of-step pressure (a bracketed 1-D root).
         """
+        if exact:
+            return self._descent_step_implicit(m_g, U_g, m_solid, P_prev, Q_wg, UA_gs, dt, Cd,
+                                               area, V, C_wall, T_wall_prev, Q_wall_ext, dE_solid,
+                                               UA_wall)
         V_g = V - m_solid * self.v_s
         rho_g = m_g / V_g
         T_g = self._gas_T_from_u_P(U_g / m_g, P_prev)
@@ -214,25 +236,114 @@ class CO2ReleaseModel:
         T_s_prev = self._T_sub_of_P(P_prev)
         # gas -> solid interphase heat (cools the gas, sublimes solid)
         Q_gs = max(UA_gs * (T_g - T_s), 0.0)
+        h_vap_sub = self._gas2d(self._g2_h, T_s, P)  # vapour enthalpy leaving the solid
+        selfcool = getattr(self, "solid_selfcool_frac", 1.0)
         # dm_cool = whole-bed self-cooling along the sublimation line. In reality only the exposed
         # bed SURFACE follows T_sub(P) quickly; the insulated bulk lags, so scaling by an effective
         # self-cool fraction (solid_selfcool_frac, default 1.0 = whole bed) is a crude bed-thermal-
         # resistance knob for experiments.
-        dm_cool = (getattr(self, "solid_selfcool_frac", 1.0)
-                   * m_solid * self.cp_solid * max(T_s_prev - T_s, 0.0) / self.L_sub)
+        dm_cool = selfcool * m_solid * self.cp_solid * max(T_s_prev - T_s, 0.0) / self.L_sub
         dm_int = Q_gs * dt / self.L_sub
         dm_sub = min(dm_cool + dm_int, m_solid)
-        h_vap_sub = self._gas2d(self._g2_h, T_s, P)  # vapour enthalpy leaving the solid
+        Q_gs_used = Q_gs
+        T_wall_new = T_wall_prev
         mdot = self.gas_leak_rate(T_g, P, Cd, area)["mdot"]  # live (few descent steps)
         h_g = self._gas2d(self._g2_h, T_g, P)
         m_g = m_g - mdot * dt + dm_sub
-        U_g = U_g + dt * (Q_wg - Q_gs) - mdot * dt * h_g + dm_sub * h_vap_sub
+        U_g = U_g + dt * (Q_wg - Q_gs_used) - mdot * dt * h_g + dm_sub * h_vap_sub
         m_solid = m_solid - dm_sub
         return {"m_g": max(m_g, 1e-9), "U_g": U_g, "m_solid": max(m_solid, 0.0),
-                "T_g": T_g, "T_s": T_s, "P": P, "mdot": mdot}
+                "T_g": T_g, "T_s": T_s, "P": P, "mdot": mdot, "h_out": h_g,
+                "T_wall_new": T_wall_new}
+
+    def _descent_step_implicit(self, m_g, U_g, m_solid, P_prev, Q_wg, UA_gs, dt, Cd, area, V,
+                               C_wall, T_wall_prev, Q_wall_ext, dE_solid, UA_wall=None):
+        """Energy-consistent descent step, implicit in the end-of-step pressure P.
+
+        For a trial P the bed sits at T_s = T_sub(P); the sublimed (or, if negative, deposited)
+        mass releases exactly the bed enthalpy change between T_sub(P_prev) and T_s, the heat the
+        wall gives the bed (backward Euler in the wall temperature, so the share phi =
+        UA dt / (C + UA dt) of the wall's excess over T_s and of its ambient gain), the gas->bed
+        heat and the carried offset ``dE_solid``. The gas
+        zone gains that mass with the vapour enthalpy at the bed, loses the leak (explicit, from
+        the start-of-step gas state) and receives the wall heat; P is the root of
+        P_gas(m_g', U_g', V_g') - P. The residual falls monotonically with P.
+        """
+        selfcool = getattr(self, "solid_selfcool_frac", 1.0)
+        T_g0 = self._gas_T_from_u_P(U_g / m_g, P_prev)
+        mdot = self.gas_leak_rate(T_g0, P_prev, Cd, area)["mdot"]
+        h_g = self._gas2d(self._g2_h, T_g0, P_prev)  # leak enthalpy (start-of-step state)
+        Q_gs = max(UA_gs * (T_g0 - self._T_sub_of_P(P_prev)), 0.0)
+        h_s_prev = self._h_solid_of_P(P_prev)
+        coupled = C_wall > 0.0 and T_wall_prev is not None and m_solid > 0.0
+        phi = 1.0 if UA_wall is None else UA_wall * dt / (C_wall + UA_wall * dt) if coupled else 0.0
+
+        def state(P):
+            T_s = self._T_sub_of_P(P)
+            h_s = self._h_solid_of_P(P)
+            h_v = self._gas2d(self._g2_h, T_s, P)
+            L = h_v - h_s
+            dm_c = (selfcool * m_solid * (h_s_prev - h_s) + dE_solid) / L
+            dm_i = Q_gs * dt / L
+            E_wall = phi * (C_wall * (T_wall_prev - T_s) + Q_wall_ext * dt) if coupled else 0.0
+            dm_w = E_wall / L
+            # the bed cannot sublime more than it holds: the wall keeps the excess first,
+            # then the gas keeps its unused interphase heat
+            excess = dm_c + dm_i + dm_w - m_solid
+            if excess > 0.0:
+                cut = min(excess, max(dm_w, 0.0)); dm_w -= cut; excess -= cut
+                cut = min(excess, dm_i); dm_i -= cut; excess -= cut
+                dm_c -= excess
+            dm = dm_c + dm_i + dm_w
+            mg2 = m_g - mdot * dt + dm
+            Ug2 = U_g + dt * Q_wg - dm_i * L - mdot * dt * h_g + dm * h_v
+            Vg2 = V - (m_solid - dm) * self.v_s
+            if mg2 <= 0.0:
+                # trial P so high that deposition would take all the gas: the gas pressure is ~0
+                return {"res": -P}
+            T_g2 = self._gas_T_from_u_P(Ug2 / mg2, P)
+            P_gas = self._gas_P_from_rho_T(mg2 / Vg2, T_g2)
+            return {"res": P_gas - P, "m_g": mg2, "U_g": Ug2, "dm": dm, "T_g": T_g2, "T_s": T_s,
+                    "E_wall": E_wall, "dm_w": dm_w, "L": L}
+
+        P_lo, P_hi = self.p_back * 0.9, self.P_TRIPLE_EOS
+        # bracket locally around the previous pressure first (the step changes P by a few %),
+        # widening to the full sub-triple range only if needed
+        a, b = max(P_lo, 0.8 * P_prev), min(P_hi, 1.02 * P_prev)
+        ra, rb = state(a)["res"], state(b)["res"]
+        if ra * rb > 0.0:
+            a, b = P_lo, P_hi
+            ra, rb = state(a)["res"], state(b)["res"]
+        if ra * rb > 0.0:
+            # no sign change (pinned at a bound, e.g. the back pressure): take the nearer bound
+            P = a if abs(ra) < abs(rb) else b
+        else:
+            P = optimize.brentq(lambda p: state(p)["res"], a, b, xtol=1.0, rtol=1e-10)
+        s = state(P)
+        if "m_g" not in s:  # degenerate bound: fall back to the previous pressure
+            P = P_prev
+            s = state(P)
+        if coupled:
+            # the wall keeps its ambient gain minus what it actually passed to the bed
+            T_wall_new = T_wall_prev + (Q_wall_ext * dt - s["dm_w"] * s["L"]) / C_wall
+        elif C_wall > 0.0 and T_wall_prev is not None:
+            T_wall_new = T_wall_prev + Q_wall_ext * dt / C_wall
+        else:
+            T_wall_new = T_wall_prev
+        return {"m_g": max(s["m_g"], 1e-9), "U_g": s["U_g"], "m_solid": max(m_solid - s["dm"], 0.0),
+                "T_g": s["T_g"], "T_s": s["T_s"], "P": P, "mdot": mdot, "h_out": h_g,
+                "T_wall_new": T_wall_new}
 
     def _u_sub_vap_of_P(self, P):
         return float(np.interp(P, self._sl_P, self._sl_us))
+
+    def _h_solid_of_P(self, P):
+        """Solid specific enthalpy on the sublimation line at pressure P [J/kg]."""
+        return self._u_sub_vap_of_P(P) + P * self.v_s
+
+    def sublimation_latent_heat(self, P):
+        """Local latent heat of sublimation h_vap(T_sub, P) - h_s(T_sub) [J/kg]."""
+        return self._gas2d(self._g2_h, self._T_sub_of_P(P), P) - self._h_solid_of_P(P)
 
     # -- gas-table interpolants (triple-point pressure) --
     def gas_T_from_u(self, u):

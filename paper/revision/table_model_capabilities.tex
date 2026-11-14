@@ -1,0 +1,19 @@
+% WP4 / R5.7c, R1.3: tools applied to the CARDICE and ECCSEL\slash SINTEF experiments (main paper,
+% Introduction). Sources: Vaillant et al. (2021) for VessFire; Drescher et al. (2022) for UniSim
+% Design; Teberikler et al. (2022) for LedaFlow; Hoydalsvik et al. (2026) for the SINTEF\slash NTNU model.
+% needs the array package (loaded by tabularx in main.tex)
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.8cm}*{5}{>{\raggedright\arraybackslash}p{2.1cm}}}
+\toprule
+ & VessFire & UniSim Design (EO-Blowdown utility) & LedaFlow & SINTEF\slash NTNU model & HydDown (this work) \\
+\midrule
+Availability and cost & Commercial licence & Commercial licence & Commercial licence & Method published; implementation not released & Open source (MIT licence), free of charge; code, input files and scripts archived \\
+Vessel fluid & 0-D; one temperature per phase, phases not in equilibrium & 0-D zones, each in internal equilibrium, not with each other; Peng--Robinson & 1-D transient multiphase; sphere as stacked pipe sections; Span--Wagner & 0-D; one equilibrium state (a single bulk temperature) & 0-D two-zone, partial phase equilibrium (separate vapour and liquid/solid temperatures); Span--Wagner \\
+Solid CO$_2$ in the vessel & Yes & Not in the utility used$^a$ & No (solid treated as liquid; run stopped at the triple point) & Yes (porous solid, retained) & Yes (triple-point plateau and sublimation descent, retained) \\
+Discharge & Not reported & HEM (direct integration) & Measured mass flow imposed & HEM; for top release, liquid entrainment over a fitted stratification time ($t_s = 17$\,s) & HEM; liquid release optionally blended towards frozen flow ($N$, per test) \\
+Wall & 3-D finite element & Wall thermal inertia included & Resolved along the height & 2-D axisymmetric finite element, adiabatic outer surface & Lumped two-node; optional 2-D axisymmetric \\
+Validation & CARDICE (gas--wall correlation adjusted to it) & CARDICE & CARDICE tests 5 and 6 & ECCSEL\slash SINTEF, 9 tests & CARDICE, 6 tests; ECCSEL\slash SINTEF, 9 tests \\
+\bottomrule
+\multicolumn{6}{p{13.2cm}}{$^a$ In our experience, solid CO$_2$ can be represented in a full
+dynamic UniSim Design simulation with a standard vessel through a non-default option, at full phase
+equilibrium; not all of its depressurisation tools support it.} \\
+\end{tabular}

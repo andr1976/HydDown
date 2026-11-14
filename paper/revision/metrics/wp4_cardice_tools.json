@@ -1,0 +1,111 @@
+{
+ "vessfire_T5": {
+  "digitised": {
+   "gas_plateau_C": [
+    -46.9,
+    -49.2
+   ],
+   "gas_after_C": [
+    -68.1,
+    -71.6
+   ],
+   "exp_middle_plateau_C": [
+    -34.3,
+    -38.5
+   ],
+   "plateau_px": {
+    "measured": [
+     252,
+     455
+    ],
+    "vessfire": [
+     252,
+     471
+    ]
+   },
+   "wall_gap_after_plateau_K": 10.0
+  },
+  "plateau_meas_s": [
+   13899.0,
+   33595.0
+  ],
+  "plateau": {
+   "meas_middle_C": -35.90272640041631,
+   "meas_upper3_median_C": -26.685947273696506,
+   "hyddown_gas_C": -34.67894427248896,
+   "meas_wall_lowest_C": -54.74973203086765,
+   "hyddown_wall_cond_C": -55.771661252924275
+  },
+  "after": {
+   "meas_middle_C": -39.25903341755824,
+   "meas_upper3_median_C": -32.87922903439656,
+   "hyddown_gas_C": -41.120009690074994,
+   "meas_wall_lowest_C": -73.58573222177782,
+   "hyddown_wall_cond_C": -77.33414337457452
+  },
+  "plateau_duration_ratio": {
+   "vessfire": 1.0788177339901477,
+   "hyddown": 0.958570268074736
+  }
+ },
+ "ledaflow": {
+  "reported": {
+   "T5": {
+    "P_bar": "+1 (high)",
+    "T_K": "+3 to +7 (high)",
+    "window": "to the triple point"
+   },
+   "T6": {
+    "P_bar": "up to -1.5 (low)",
+    "T_K": "-3 to -7 (low)",
+    "window": "whole test"
+   }
+  },
+  "T5": {
+   "window_s": [
+    0.0,
+    13899.0
+   ],
+   "P_bias_bar": 0.5214121531800248,
+   "P_rms_bar": 0.559371118340793,
+   "P_maxdev_bar": -0.8415636277034366,
+   "P_maxdev_t_s": 60.0,
+   "T_bias_per_sensor_K": [
+    1.1549720763228957,
+    1.420989669128651,
+    0.9344520345962769,
+    -2.8355296943894515,
+    -8.783780495828301,
+    -12.252031481439813
+   ],
+   "upper_sensors": [
+    3,
+    4,
+    5
+   ]
+  },
+  "T6": {
+   "window_s": [
+    0.0,
+    10685.0
+   ],
+   "P_bias_bar": -0.9464445639122899,
+   "P_rms_bar": 1.630496387755027,
+   "P_maxdev_bar": -3.2239578436306173,
+   "P_maxdev_t_s": 9035.0,
+   "T_bias_per_sensor_K": [
+    0.39922840341559857,
+    0.05666349696096805,
+    -0.8678556658079749,
+    -0.9156233491423296,
+    -2.4344297149047245,
+    -4.413306426784986
+   ],
+   "upper_sensors": [
+    3,
+    4,
+    5
+   ]
+  }
+ }
+}

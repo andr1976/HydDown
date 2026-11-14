@@ -93,6 +93,18 @@ def validate_mandatory_ruleset(input):
                 # evaporating/condensing mass = u + f*(h - u). 0 = internal energy only
                 # (no flow work -> minimal gas superheat), 0.5 = (h+u)/2 (default), 1 = full h.
                 "flow_work_fraction": {"required": False, "type": "number", "min": 0, "max": 1},
+                # Energy-consistent wall/solid bookkeeping. true (default) = both of the following,
+                # plus exact 2-D wall-fluid coupling; "ice" = route the condensate-contact wall heat
+                # into sublimation with an energy-exact descent; "mixing" = wall mass moving between
+                # the gas-contact and condensate-contact nodes carries its energy; false = the
+                # behaviour of the IJGGC submission.
+                "conserve_wall_energy": {
+                    "required": False,
+                    "anyof": [
+                        {"type": "boolean"},
+                        {"type": "string", "allowed": ["ice", "mixing"]},
+                    ],
+                },
             },
         },
         "vessel": {

@@ -70,3 +70,12 @@ comparison_*.png
 *_SUMMARY.md
 *_REPORT.*
 apply_*.py
+
+# Peer-review material (confidential): reviews, response letters and review analysis stay local
+paper/Review comments/
+paper/*reviews*.zip
+paper/revision/response/
+paper/revision/response_matrix.md
+paper/revision/adversarial_review.md
+# archived run caches
+validation/ijggc/runs_*/

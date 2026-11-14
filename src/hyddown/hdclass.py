@@ -235,6 +235,29 @@ class HydDown:
         # superheat); f=1 -> full enthalpy. See the phase-transfer energy balance.
         self.flow_work_fraction = self.input["calculation"].get("flow_work_fraction", 0.5)
 
+        # Energy-consistent wall/solid bookkeeping (closes the energy ledger).
+        #   true (default): "ice" and "mixing" together, and with the 2-D conjugate wall the fluid
+        #             zones receive exactly the heat the wall gives up (from the previous wall
+        #             step), including the heat given to the dry-ice bed.
+        #   "ice":    below the CO2 triple point, the condensate-contact wall node gives the heat it
+        #             releases (cooling along T_sub(P), plus its ambient gain) to sublimation of the
+        #             dry ice; the sublimation descent is implicit in pressure with the local latent
+        #             heat and the tabulated solid enthalpy; the triple-point handoff and the
+        #             plateau-to-descent transition conserve mass and energy.
+        #   "mixing": when the gas-contact / condensate-contact split of the wall moves, the wall
+        #             mass changing node carries its energy (mass-weighted mixing) instead of
+        #             silently adopting the receiving node's temperature.
+        #   false:    none (the behaviour of the version submitted to IJGGC, 2026-09).
+        # "mixing" (and so the default) also acts above the triple point, for any two-phase run
+        # with the two-node wall.
+        _cwe = self.input["calculation"].get("conserve_wall_energy", True)
+        self.cwe_ice = _cwe is True or _cwe == "ice"
+        self.cwe_mix = _cwe is True or _cwe == "mixing"
+        self.cwe_2d = _cwe is True
+        self._f_wet_prev = None  # condensate-contact wall fraction used in the previous step
+        self._q2d = None         # (Q_gas, Q_liq) [W] from the last 2-D wall step
+        self._tz_solid_dE = 0.0  # solid energy offset carried from the plateau into the descent
+
         # Non-equilibrium model only works with single component and energybalance
         if self.non_equilibrium:
             if "&" in self.input["initial"]["fluid"]:
@@ -617,6 +640,16 @@ class HydDown:
         self.T_inner_wall_wetted = np.zeros(data_len)
         self.T_outer_wall = np.zeros(data_len)
         self.T_outer_wall_wetted = np.zeros(data_len)
+        # Energy ledger (CO2 NEM / below-triple paths): stored fluid and wall energy and the
+        # cumulative boundary flows, so that the global balance
+        #   E_leak_cum = (E_fluid + E_wall) - (E_fluid + E_wall)[0] + H_out_cum - Q_ext_cum
+        # measures any energy the model creates (+) or destroys (-) along the way.
+        self.E_fluid = np.full(data_len, np.nan)    # J, fluid internal energy (all phases)
+        self.E_wall = np.full(data_len, np.nan)     # J, wall sensible energy (relative to 0 K)
+        self.H_out_cum = np.zeros(data_len)         # J, cumulative enthalpy discharged
+        self.Q_ext_cum = np.zeros(data_len)         # J, cumulative heat from the surroundings
+        self.M_out_cum = np.zeros(data_len)         # kg, cumulative mass discharged
+        self.E_leak_cum = np.full(data_len, np.nan)  # J, cumulative energy residual
         self.T_bonded_wall = np.zeros(data_len)
         # Cylinder-only (thermocouple-comparable) wall temperatures reported by the 2-D wall:
         # band statistics (min/max/median over the six-height-equivalent shell faces) and the
@@ -952,6 +985,7 @@ class HydDown:
                     self.T_vessel_wetted, self.T_inner_wall_wetted, self.T_outer_wall_wetted):
             arr[i] = Tw2
         self.liquid_level[i] = self.liquid_level[i - 1]
+        self._ledger(i, U2, self._wall_energy(0.0, Tw2, Tw2), H_out=mdot * h_out * dt, M_out=mdot * dt)
 
         if 0.0 <= Q2 <= 1.0:
             Tsat = PropsSI("T", "P", P2, "Q", 0, c)
@@ -1086,6 +1120,49 @@ class HydDown:
         hi = lvl + d
         return max((self.inner_vol.V_from_h(hi) - self.inner_vol.V_from_h(lo)) / (hi - lo), 0.0)
 
+    def _wall_heat_capacity(self):
+        """Total heat capacity of the lumped vessel wall [J/K]."""
+        return (getattr(self, "vessel_density", 0.0) * getattr(self, "vol_solid", 0.0)
+                * getattr(self, "vessel_cp", 500.0))
+
+    def _wall_energy(self, f_wet, T_gas_node, T_wet_node):
+        """Wall sensible energy [J, relative to 0 K]: the two lumped nodes split by the
+        condensate-contact fraction ``f_wet``, or the 2-D conjugate field when active."""
+        if getattr(self, "wall_2d", False) and getattr(self, "_wall2d", None) is not None:
+            return self._wall2d.energy()
+        return self._wall_heat_capacity() * ((1.0 - f_wet) * T_gas_node + f_wet * T_wet_node)
+
+    def _repartition_wall(self, f_new, T_gas_node, T_wet_node):
+        """Start-of-step node temperatures after the gas-contact / condensate-contact split of
+        the lumped wall moves from the previous step's fraction to ``f_new``.
+
+        With ``conserve_wall_energy`` ("mixing") the wall mass that changes node carries its
+        temperature (mass-weighted mixing), so the wall energy is unchanged by the re-split.
+        Otherwise the temperatures are returned as they are (the published behaviour, in which
+        the moved mass silently adopts the receiving node's temperature).
+        """
+        f_old = self._f_wet_prev
+        self._f_wet_prev = f_new
+        if not self.cwe_mix or f_old is None or abs(f_new - f_old) < 1e-12:
+            return T_gas_node, T_wet_node
+        if f_new < f_old:  # interface moved down: a wall strip leaves the condensate node
+            T_gas_node = ((1.0 - f_old) * T_gas_node + (f_old - f_new) * T_wet_node) / (1.0 - f_new)
+        else:              # interface moved up: a wall strip joins the condensate node
+            T_wet_node = (f_old * T_wet_node + (f_new - f_old) * T_gas_node) / f_new
+        return T_gas_node, T_wet_node
+
+    def _ledger(self, i, E_fluid, E_wall, H_out=0.0, Q_ext=0.0, M_out=0.0):
+        """Record step ``i`` of the energy ledger: stored energies after the step and the
+        enthalpy discharged, heat received from the surroundings and mass discharged during it."""
+        self.E_fluid[i] = E_fluid
+        self.E_wall[i] = E_wall
+        self.H_out_cum[i] = self.H_out_cum[i - 1] + H_out
+        self.Q_ext_cum[i] = self.Q_ext_cum[i - 1] + Q_ext
+        self.M_out_cum[i] = self.M_out_cum[i - 1] + M_out
+        if np.isfinite(self.E_fluid[0]) and np.isfinite(self.E_wall[0]):
+            self.E_leak_cum[i] = (E_fluid + E_wall - self.E_fluid[0] - self.E_wall[0]
+                                  + self.H_out_cum[i] - self.Q_ext_cum[i])
+
     def _wetted_wall_htc(self, Tw, T_cold):
         """Below-triple wetted-wall HTC [W/m2 K]: the fixed ``solid_h_inner``, or a boiling
         correlation selected by ``solid_h_inner``:
@@ -1183,8 +1260,6 @@ class HydDown:
         # Gas-contact wall area from the actual condensate (liquid + dry ice) volume + geometry.
         V_cond = self.m_liquid[i - 1] * rm.v_l + self.m_solid[i - 1] * rm.v_s
         A_g = self._gas_contact_area(V_cond)
-        Q_wg = self._h_gas_wall(T_g_prev, Twall_prev, self.P[i - 1], V_cond) * A_g * (Twall_prev - T_g_prev)  # wall -> gas
-        Q_gl = self.solid_h_gas_liquid * A_g * (T_g_prev - rm.T_TRIPLE_EOS)  # gas -> L/S
         # While liquid is present the condensate-region wall is boiling-cooled by the liquid
         # (Cooper/Rohsenow via _wetted_wall_htc), NOT gas-heated: the heat flows wall -> boiling
         # liquid and INTO the L/S zone (boiling some liquid off), and the wall tracks the cold
@@ -1194,7 +1269,13 @@ class HydDown:
         if self.tz_T_wall_wet is None:
             self.tz_T_wall_wet = self.T_vessel_wetted[i - 1]
         Twet_prev = self.tz_T_wall_wet
+        f_wet = A_wet / self.surf_area_inner if self.surf_area_inner > 0 else 0.0
+        Twall_prev, Twet_prev = self._repartition_wall(f_wet, Twall_prev, Twet_prev)
+        Q_wg = self._h_gas_wall(T_g_prev, Twall_prev, self.P[i - 1], V_cond) * A_g * (Twall_prev - T_g_prev)  # wall -> gas
+        Q_gl = self.solid_h_gas_liquid * A_g * (T_g_prev - rm.T_TRIPLE_EOS)  # gas -> L/S
         Q_wl = self._wetted_wall_htc(Twet_prev, rm.T_TRIPLE_EOS) * A_wet * (Twet_prev - rm.T_TRIPLE_EOS)
+        if getattr(self, "wall_2d", False) and self.cwe_2d and self._q2d is not None:
+            Q_wg, Q_wl = self._q2d  # conservative coupling to the 2-D wall
 
         r = rm.two_zone_plateau_step(
             self.tz_m_gas, self.tz_U_gas, self.tz_M_ls, self.tz_U_ls,
@@ -1229,6 +1310,7 @@ class HydDown:
         # fraction). Its sensible heat is what boils the liquid off during the plateau.
         frac_wet = A_wet / self.surf_area_inner if self.surf_area_inner > 0 else 0.0
         m_ww = getattr(self, "vessel_density", 0.0) * self.vol_solid * frac_wet
+        Q_out_wet = 0.0
         if m_ww > 0:
             Q_out_wet = h_out * self.surf_area_outer * frac_wet * (Tamb - Twet_prev)
             Twet_new = Twet_prev + dt * (Q_out_wet - Q_wl) / (m_ww * cp_wall)
@@ -1268,12 +1350,24 @@ class HydDown:
                 self._wetted_wall_htc(self.T_vessel_wetted[i - 1], rm.T_TRIPLE_EOS),
                 V_cond_new, (self.m_liquid[i] + self.m_solid[i]) > 1e-6)
 
+        self._ledger(i, self.tz_U_gas + self.tz_U_ls,
+                     self._wall_energy(f_wet, self.T_vessel[i], self.T_vessel_wetted[i]),
+                     H_out=dt * r["mdot"] * rm.gas_h_at(r["T_g"]),
+                     Q_ext=dt * (Q_out + Q_out_wet), M_out=dt * r["mdot"])
+
         # transition to the two-zone sublimation descent once the liquid is exhausted
         if m_l <= 1e-3:
             self.tz_plateau = False
             self.tz_descent = True
             self.release_phase = "gas"
-            self.tz_m_solid = m_s  # dry ice carried into the descent (warm gas kept)
+            if self.cwe_ice:
+                # end-of-step condensate (the lever above is start-of-step, so it would count this
+                # step's boil-off in both the gas and the solid); its energy offset relative to the
+                # sublimation-line solid is released in the first descent step
+                self.tz_m_solid = self.tz_M_ls
+                self._tz_solid_dE = self.tz_U_ls - self.tz_M_ls * rm._u_sub_vap_of_P(rm.P_TRIPLE_EOS)
+            else:
+                self.tz_m_solid = m_s  # dry ice carried into the descent (warm gas kept)
 
     def _two_zone_descent_step(self, i):
         """Two-zone sublimation descent: warm gas leaks/depressurises; the near-adiabatic
@@ -1289,19 +1383,45 @@ class HydDown:
         # Gas-contact wall area from the actual dry-ice volume + geometry (full wall when no solid).
         V_cond = self.tz_m_solid * rm.v_s
         A_g = self._gas_contact_area(V_cond)
+        # The dry-ice-region wall is held by the cold ice bed it is buried against: it follows
+        # the sublimation temperature T_sub(P) down the sublimation line rather than being
+        # reheated by the gas - a substantial ice bed keeps the wall cold (the CARDICE gas tests).
+        # With conserve_wall_energy ("ice", default) the wall exchanges with the bed through the
+        # condensate-wall coefficient and the heat it gives up (with its ambient gain) sublimes
+        # dry ice; with false it is pinned to T_sub(P) and that heat is discarded (the submitted
+        # version). The gas exchanges only with the gas-contact wall (Q_wg).
+        A_wet = max(self.surf_area_inner - A_g, 0.0)
+        if self.tz_T_wall_wet is None:
+            self.tz_T_wall_wet = self.T_vessel_wetted[i - 1]
+        Twet_prev = self.tz_T_wall_wet
+        f_wet = A_wet / self.surf_area_inner if self.surf_area_inner > 0 else 0.0
+        Twall_prev, Twet_prev = self._repartition_wall(f_wet, Twall_prev, Twet_prev)
         Q_wg = self._h_gas_wall(T_g_prev, Twall_prev, self.P[i - 1], V_cond) * A_g * (Twall_prev - T_g_prev)
         # gas->dry-ice interphase conductance [W/K]: HTC over the actual ice-bed TOP surface
         # (mass-derived cross-section), NOT the large gas-wall area, so the well-mixed gas is not
         # dragged down to T_sub.
         UA_gs = self.solid_h_gas_solid * self._gas_solid_interface_area(V_cond)
-        # The dry-ice-region wall is pinned to the cold ice bed it is buried against: it tracks
-        # the sublimation temperature T_sub(P) down the sublimation line rather than being
-        # reheated by the gas - a substantial ice bed keeps the wall cold (the CARDICE gas tests).
-        # No wall->solid heat is applied, so the retained dry ice is unaffected; the gas exchanges
-        # only with the gas-contact wall (Q_wg).
-        A_wet = max(self.surf_area_inner - A_g, 0.0)
-        if self.tz_T_wall_wet is None:
-            self.tz_T_wall_wet = self.T_vessel_wetted[i - 1]
+
+        cp_wall = getattr(self, "vessel_cp", 500.0)
+        h_out = getattr(self, "h_out", 0.0)
+        Tamb = getattr(self, "Tamb", T_g_prev)
+        # condensate-contact wall node (heat capacity, ambient gain) for the energy-consistent option
+        wall2d = getattr(self, "wall_2d", False)
+        ice_coupled = self.cwe_ice and not wall2d
+        C_ww = self._wall_heat_capacity() * f_wet
+        Q_out_wet = h_out * self.surf_area_outer * f_wet * (Tamb - Twet_prev) if ice_coupled else 0.0
+        # wall -> dry-ice conductance: the condensate-wall coefficient of the plateau (Cooper or
+        # Rohsenow, capped at 3000 W/m2K, or the fixed solid_h_inner) over the bed-contact area;
+        # with the backward-Euler coupling the wall tracks T_sub(P) closely when this is large
+        UA_ws = (self._wetted_wall_htc(Twet_prev, rm._T_sub_of_P(self.P[i - 1])) * A_wet
+                 if ice_coupled else 0.0)
+        # one-off solid energy offset from the plateau, plus (2-D wall, conservative coupling) the
+        # heat the wall gave the dry-ice bed in its last step
+        dE_solid = self._tz_solid_dE if self.cwe_ice else 0.0
+        self._tz_solid_dE = 0.0
+        if wall2d and self.cwe_2d and self._q2d is not None:
+            Q_wg = self._q2d[0]
+            dE_solid += self._q2d[1] * dt
 
         if self.P[i - 1] <= self.release_back_pressure * 1.002:
             # Leak has essentially stopped, but the warm gas-contact wall keeps reheating the
@@ -1312,9 +1432,34 @@ class HydDown:
             mdot = rm.gas_leak_rate(T_g_prev, Pb, self.CD_release_gas, area)["mdot"]
             m_g_new = max(self.tz_m_gas - mdot * dt, 1e-9)
             U_g_tot = self.tz_U_gas + dt * (Q_wg - mdot * h_g)
+            m_s_new = self.tz_m_solid
+            T_s = rm._T_sub_of_P(Pb)
+            Tw_new = Twet_prev
+            if self.cwe_ice and m_s_new > 0.0:
+                # the bed-coupled wall passes its ambient gain (and its excess over T_sub) to the
+                # dry ice, which sublimes into the gas zone; likewise any carried solid energy
+                L = rm.sublimation_latent_heat(Pb)
+                phi = UA_ws * dt / (C_ww + UA_ws * dt) if (ice_coupled and C_ww > 0.0) else 0.0
+                E_w = phi * (C_ww * (Twet_prev - T_s) + Q_out_wet * dt)
+                dm = min((E_w + dE_solid) / L, m_s_new)
+                dm_w = min(E_w / L, dm) if E_w > 0.0 else E_w / L
+                m_s_new -= dm
+                m_g_new += dm
+                U_g_tot += dm * rm._gas2d(rm._g2_h, T_s, Pb)
+                if ice_coupled and C_ww > 0.0:
+                    Tw_new = Twet_prev + (Q_out_wet * dt - dm_w * L) / C_ww
+            elif ice_coupled and C_ww > 0.0:
+                Tw_new = Twet_prev + Q_out_wet * dt / C_ww
             T_g_new = rm._gas_T_from_u_P(U_g_tot / m_g_new, Pb)
-            r = {"m_g": m_g_new, "U_g": U_g_tot, "m_solid": self.tz_m_solid,
-                 "T_g": T_g_new, "T_s": rm._T_sub_of_P(Pb), "P": Pb, "mdot": mdot}
+            r = {"m_g": m_g_new, "U_g": U_g_tot, "m_solid": m_s_new,
+                 "T_g": T_g_new, "T_s": T_s, "P": Pb, "mdot": mdot, "h_out": h_g,
+                 "T_wall_new": Tw_new}
+        elif self.cwe_ice:
+            r = rm.two_zone_descent_step(self.tz_m_gas, self.tz_U_gas, self.tz_m_solid,
+                                         self.P[i - 1], Q_wg, UA_gs, dt, self.CD_release_gas, area, V,
+                                         C_wall=C_ww if ice_coupled else 0.0, T_wall_prev=Twet_prev,
+                                         Q_wall_ext=Q_out_wet, exact=True, dE_solid=dE_solid,
+                                         UA_wall=UA_ws)
         else:
             r = rm.two_zone_descent_step(self.tz_m_gas, self.tz_U_gas, self.tz_m_solid,
                                          self.P[i - 1], Q_wg, UA_gs, dt, self.CD_release_gas, area, V)
@@ -1322,9 +1467,6 @@ class HydDown:
 
         # Gas-contact wall node: only its OWN share (frac_gas) of the wall mass and outer area
         # (the wetted node owns the rest) - no double-counting of the wall thermal mass.
-        cp_wall = getattr(self, "vessel_cp", 500.0)
-        h_out = getattr(self, "h_out", 0.0)
-        Tamb = getattr(self, "Tamb", T_g_prev)
         frac_gas = A_g / self.surf_area_inner if self.surf_area_inner > 0 else 1.0
         m_gw = getattr(self, "vessel_density", 0.0) * self.vol_solid * frac_gas
         Q_out = h_out * self.surf_area_outer * frac_gas * (Tamb - Twall_prev)
@@ -1344,7 +1486,14 @@ class HydDown:
         # Condensate-region (dry-ice) wall: tracks the sublimation temperature T_sub(P) while dry
         # ice is present (ice-pinned - the cold bed holds it on the sublimation line); once the
         # solid is depleted its phase is gone, so it clamps to the surviving gas-contact wall.
-        if r["m_solid"] > 1e-2:
+        if ice_coupled and f_wet < 1e-4:
+            # (almost) no condensate-contact wall left: report the gas-contact wall
+            Twet_new = self.T_vessel[i]
+        elif ice_coupled:
+            # energy-consistent: the wall follows the bed through UA_ws and keeps any energy the
+            # bed could not take (no clamp to the gas-contact node)
+            Twet_new = r["T_wall_new"]
+        elif r["m_solid"] > 1e-2:
             Twet_new = rm._T_sub_of_P(r["P"])
         else:
             Twet_new = self.T_vessel[i]
@@ -1382,6 +1531,11 @@ class HydDown:
                 i, r["T_g"], rm._T_sub_of_P(r["P"]),
                 self._h_gas_wall(r["T_g"], self.T_vessel[i - 1], r["P"], V_cond_new),
                 self.solid_h_wall_solid, V_cond_new, r["m_solid"] > 1e-2)
+
+        self._ledger(i, self.tz_U_gas + self.tz_m_solid * rm._u_sub_vap_of_P(r["P"]),
+                     self._wall_energy(f_wet, self.T_vessel[i], self.T_vessel_wetted[i]),
+                     H_out=dt * r["mdot"] * r["h_out"],
+                     Q_ext=dt * (Q_out + Q_out_wet), M_out=dt * r["mdot"])
 
     def _step_detailed_wall(self, i, wetted_area, mode):
         """Advance the detailed 1-D wall (unwetted + wetted faces) by one macro timestep.
@@ -1535,6 +1689,7 @@ class HydDown:
             self._wall2d = WallConduction2D(
                 geom, self.vessel_density, self.vessel_cp, self.T0, k_func=k
             )
+            self.E_wall[0] = self._wall2d.energy()  # ledger: the field starts uniform at T0
         hi = self.h_inside[i]
         hiw = self.h_inside_wetted[i]
         if self.non_equilibrium and hasattr(self, "T_gas"):
@@ -1552,6 +1707,7 @@ class HydDown:
             liquid_present = wetted_area > 0
         # hiw already carries the heel dry-out taper (applied where h_inside_wetted[i] is set).
         s = self._wall2d.step(self.tstep, liquid_level, liquid_present, hi, T_gas, hiw, T_liq)
+        self._q2d = (s["Q_gas"], s["Q_liq"])
         self._store_cyl_report(i, s)
         prev_dry, prev_wet = self.T_inner_wall[i - 1], self.T_inner_wall_wetted[i - 1]
         Ti_dry = s["T_inner_dry"] if np.isfinite(s["T_inner_dry"]) else prev_dry
@@ -1587,10 +1743,12 @@ class HydDown:
                 r_lid=gg["lid_diameter"] / 2.0)
             k = self.input["vessel"].get("thermal_conductivity", k_ss316)
             self._wall2d = WallConduction2D(geom, self.vessel_density, self.vessel_cp, self.T0, k_func=k)
-        cond_level = self.inner_vol.h_from_V(V_cond) if (cond_present and V_cond > 0) else 0.0
+            self.E_wall[0] = self._wall2d.energy()  # ledger: the field starts uniform at T0
+        cond_level =self.inner_vol.h_from_V(V_cond) if (cond_present and V_cond > 0) else 0.0
         if not (isinstance(cond_level, (int, float)) and math.isfinite(cond_level)) or cond_level < 0:
             cond_level = 0.0
         s = self._wall2d.step(self.tstep, cond_level, cond_present, h_gas, T_gas, h_cold, T_cold)
+        self._q2d = (s["Q_gas"], s["Q_liq"])
         self._store_cyl_report(i, s)
         prev_dry, prev_wet = self.T_vessel[i - 1], self.T_vessel_wetted[i - 1]
         Ti_dry = s["T_inner_dry"] if np.isfinite(s["T_inner_dry"]) else prev_dry
@@ -2268,6 +2426,14 @@ class HydDown:
             self.rho_gas[0] = self.fluid_gas.rhomass()
             self.mdot_phase_transfer[0] = 0.0
 
+            # energy ledger: initial stored energies
+            self.E_fluid[0] = self.U_gas[0] * self.m_gas[0] + self.U_liquid[0] * self.m_liquid[0]
+            _fw = 0.0
+            if self.m_liquid[0] > 0 and not self.single_phase_dense and self.inner_vol.A > 0:
+                _aw = self.inner_vol.SA_from_h(self.liquid_level[0])
+                _fw = _aw / self.inner_vol.A if np.isfinite(_aw) else 0.0
+            self.E_wall[0] = self._wall_energy(_fw, self.T_vessel[0], self.T_vessel_wetted[0])
+
         if self.fluid.Q() >= 0 and self.fluid.Q() <= 1:
             cpcv = self.fluid.saturated_vapor_keyed_output(CP.iCpmolar) / (
                 self.fluid.saturated_vapor_keyed_output(CP.iCpmolar) - 8.314
@@ -2443,6 +2609,28 @@ class HydDown:
                     self.tz_U_gas = self.tz_m_gas * rm.gas_u_at(T_gas_h)
                     self.tz_M_ls = self.m_liquid[i - 1]
                     self.tz_U_ls = self.tz_M_ls * rm.u_l
+                    if self.cwe_ice:
+                        # energy-consistent handoff: carry the NEM zone energies (same CoolProp
+                        # basis) instead of re-basing the gas onto the triple-point table and the
+                        # liquid onto the triple-point saturated liquid. A liquid still slightly
+                        # above the triple point then boils down to it before it starts to freeze.
+                        if self.m_liquid[i - 1] > 1e-6:
+                            self.tz_U_ls = self.tz_M_ls * self.U_liquid[i - 1]
+                        if self.m_gas[i - 1] > 1e-6:
+                            u_gN = self.U_gas[i - 1]
+                            # dry vapour just above the triple point (exact saturation puts the
+                            # throat isentrope on the edge of the CoolProp vapour range)
+                            u_dry = rm.gas_u_at(rm.T_TRIPLE_EOS + 0.1)
+                            if u_gN >= u_dry:
+                                self.tz_U_gas = self.tz_m_gas * u_gN
+                            else:
+                                # gas zone at or inside the dome: condense the excess into the
+                                # condensate zone as triple-point liquid (mass and energy kept)
+                                dm = self.tz_m_gas * (u_dry - u_gN) / (u_dry - rm.u_l)
+                                self.tz_m_gas -= dm
+                                self.tz_U_gas = self.tz_m_gas * u_dry
+                                self.tz_M_ls += dm
+                                self.tz_U_ls += dm * rm.u_l
                     # Carry the cold liquid-contact wall temperature from the above-triple
                     # detailed wall model into the below-triple wetted-wall node, so it keeps
                     # cooling with the liquid/solid instead of resetting to the gas-side wall.
@@ -2805,7 +2993,13 @@ class HydDown:
                     if np.isnan(self.Q_outer_wetted[i]):
                         self.Q_outer_wetted[i] = 0
 
-                    self.T_vessel[i] = self.T_vessel[i - 1] + (
+                    # Lumped two-node wall. The node masses follow the wetted fraction; with
+                    # conserve_wall_energy ("mixing") the wall mass that changes node as the level
+                    # moves carries its temperature (otherwise the start values are unchanged).
+                    self._f_wet_used = wetted_area / self.inner_vol.A if self.inner_vol.A > 0 else 0.0
+                    Tg_start, Tw_start = self._repartition_wall(
+                        self._f_wet_used, self.T_vessel[i - 1], self.T_vessel_wetted[i - 1])
+                    self.T_vessel[i] = Tg_start + (
                         self.Q_outer[i] - self.Q_inner[i]
                     ) * self.tstep / (
                         self.vessel_cp
@@ -2816,10 +3010,14 @@ class HydDown:
                     )
 
                     # Update wetted wall temperature only if wetted area exists
-                    if wetted_area < 1e-10 or (self.Q_outer_wetted[i] == 0 and self.Q_inner_wetted[i] == 0):
-                        self.T_vessel_wetted[i] = self.T_vessel_wetted[i - 1]
+                    if wetted_area < 1e-10 and self.cwe_mix:
+                        # no condensate-contact wall left (its mass has joined the gas-contact
+                        # node): report the wall the lower sensors now see
+                        self.T_vessel_wetted[i] = self.T_vessel[i]
+                    elif wetted_area < 1e-10 or (self.Q_outer_wetted[i] == 0 and self.Q_inner_wetted[i] == 0):
+                        self.T_vessel_wetted[i] = Tw_start
                     else:
-                        self.T_vessel_wetted[i] = self.T_vessel_wetted[i - 1] + (
+                        self.T_vessel_wetted[i] = Tw_start + (
                             self.Q_outer_wetted[i] - self.Q_inner_wetted[i]
                         ) * self.tstep / (
                             self.vessel_cp
@@ -2844,6 +3042,9 @@ class HydDown:
                     # Time integration: Crank-Nicolson (theta=0.5) for stability
                     # Spatial discretization: Linear finite elements with 11 nodes
                     if getattr(self, "wall_2d", False):
+                        if self.cwe_2d and self._q2d is not None:
+                            # conservative coupling: the zones receive the heat the 2-D wall gave up
+                            self.Q_inner[i], self.Q_inner_wetted[i] = self._q2d
                         self._step_2d_wall(i, wetted_area)
                     elif "thermal_conductivity" in self.input["vessel"].keys():
                         self._step_detailed_wall(i, wetted_area, "nem")
@@ -3481,6 +3682,8 @@ class HydDown:
                                           + self.tstep * self.Q_inner[i]
                                           - self.tstep * Q_gas_liquid
                                           + E_evap - E_cond)  # Phase transfer energy
+                        self._H_out_step = self.tstep * self.mass_rate[i-1] * (
+                            f_gas * h_gas_out + f_liq * h_liq_out)  # energy ledger
 
                     # Liquid phase energy balance:
                     # dU_liquid = Q_wall_liquid + Q_gas_liquid - h_liq_out*dm_liquid - E_phase_transfer
@@ -3642,6 +3845,16 @@ class HydDown:
                         # Update combined state for compatibility
                         self.T_fluid[i] = self.T_gas[i] if self.m_gas[i] > 1e-6 else self.T_liquid[i]
                         self.rho[i] = self.mass_fluid[i] / self.vol
+
+                        if input["valve"]["flow"] == "discharge":
+                            self._ledger(
+                                i,
+                                self.U_gas[i] * self.m_gas[i] + self.U_liquid[i] * self.m_liquid[i],
+                                self._wall_energy(getattr(self, "_f_wet_used", 0.0),
+                                                  self.T_vessel[i], self.T_vessel_wetted[i]),
+                                H_out=getattr(self, "_H_out_step", 0.0),
+                                Q_ext=self.tstep * (self.Q_outer[i] + self.Q_outer_wetted[i]),
+                                M_out=self.tstep * self.mass_rate[i - 1])
 
                         # Update main fluid object for compatibility (best-effort). Below the
                         # CO2 triple point an equilibrium D,U flash of the (warm, non-equilibrium)
@@ -4131,6 +4344,10 @@ class HydDown:
                 df["Atmospheric vapour mass fraction (-)"] = self.x_vap_atm
                 df["Atmospheric dry-ice mass fraction (-)"] = self.x_solid_atm
                 df["Cumulative dry-ice mass (kg)"] = self.m_dryice_cum
+            # NEM two-node wall: "Wall temperature" above is the gas-contact node; the
+            # wetted node is reported separately (appended last so column indices are stable)
+            if getattr(self, "non_equilibrium", False):
+                df["Wetted wall temperature (oC)"] = self.T_vessel_wetted - 273.15
         return df
 
     def plot(self, filename=None, verbose=True):

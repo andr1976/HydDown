@@ -20,6 +20,7 @@ calculation:
   time_step: 0.1
   end_time: 600.0
   non_equilibrium: true
+  conserve_wall_energy: true
   h_gas_liquid: calc_two_sided
 valve:
   flow: discharge

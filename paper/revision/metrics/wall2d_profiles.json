@@ -1,0 +1,38 @@
+{
+ "Exp53_t10": {
+  "rms_2d_K": 1.4472330501468553,
+  "rms_lumped_K": 2.9567488209987562,
+  "max_outer_minus_inner_2d_K": 6.2124707114682,
+  "max_outer_minus_inner_meas_K": 6.114221331195061
+ },
+ "Exp53_t25": {
+  "rms_2d_K": 2.1910959511605115,
+  "rms_lumped_K": 3.881298985946085,
+  "max_outer_minus_inner_2d_K": 11.264394594397743,
+  "max_outer_minus_inner_meas_K": 10.760206418860111
+ },
+ "Exp53_t60": {
+  "rms_2d_K": 2.6099307148353486,
+  "rms_lumped_K": 1.830083677391162,
+  "max_outer_minus_inner_2d_K": 2.4428200025770366,
+  "max_outer_minus_inner_meas_K": 3.9466951193651223
+ },
+ "Exp72_t80": {
+  "rms_2d_K": 2.424880432656694,
+  "rms_lumped_K": 10.13337242271973,
+  "max_outer_minus_inner_2d_K": 27.622520750886963,
+  "max_outer_minus_inner_meas_K": 26.711692396598917
+ },
+ "Exp72_t200": {
+  "rms_2d_K": 2.5116829562734564,
+  "rms_lumped_K": 18.845711085024824,
+  "max_outer_minus_inner_2d_K": 17.020001849596184,
+  "max_outer_minus_inner_meas_K": 14.159279557179758
+ },
+ "Exp72_t350": {
+  "rms_2d_K": 3.133120547479816,
+  "rms_lumped_K": 21.212866013700303,
+  "max_outer_minus_inner_2d_K": 0.5959536635162124,
+  "max_outer_minus_inner_meas_K": 2.111181238602235
+ }
+}

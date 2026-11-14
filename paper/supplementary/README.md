@@ -63,6 +63,12 @@ python scripts/hyddown_main.py sintef/Exp72.yml
 
 If a near-triple flash step fails at `time_step: 0.1`, reduce it to `0.02`.
 
+All files set `calculation.conserve_wall_energy: ice` (also the HydDown default): below
+the triple point the heat released by the wall in contact with the dry ice sublimes dry
+ice, and the sublimation descent is integrated energy-consistently. Every run reports
+an energy ledger (`E_fluid`, `E_wall`, `H_out_cum`, `Q_ext_cum`, `E_leak_cum`).
+`conserve_wall_energy: false` reproduces the originally submitted results.
+
 ## `wall2d.py`
 
 The standalone 2-D axisymmetric conjugate wall-conduction solver used by the

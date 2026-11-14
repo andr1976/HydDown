@@ -1,0 +1,50 @@
+% Draft main-text pieces for the WP4 comparison (R4.5, R4.2, R5.7c, R1.3), to be merged into
+% main.tex during the text rewrite (WP7). The detailed comparison is in Section S3 of the SI.
+% Numbers from paper/revision/metrics/wp4_*.json.
+
+% ---------------------------------------------------------------------------------------------
+% 1. Introduction: replaces the paragraph "The CARDICE experiments have been simulated with three
+%    separate tools ..." (corrects the UniSim and LedaFlow statements, findings I21 and I22).
+
+The CARDICE experiments have been simulated with three commercial tools. VessFire \citep{Vessfire},
+which carries one temperature per phase and a three-dimensional wall, reproduced the pressure and the
+solid CO$_2$ formation of a vapour-space release, but not the vapour temperature \citep{Vaillant2021}.
+The EO-Blowdown utility of UniSim Design reproduced the vapour-space releases up to the triple point;
+it has no solid phase and no method for the liquid flow through an orifice under delayed equilibrium
+\citep{Drescher2022}. In our experience, solid CO$_2$ can be included in a full dynamic UniSim
+Design simulation with a standard vessel through a non-default option, at full phase equilibrium.
+LedaFlow, a one-dimensional multiphase flow simulator, was run with the measured mass flow imposed
+and reproduced a liquid-space release, but it cannot represent solid CO$_2$, so the vapour-space
+release could be followed only to the triple point \citep{Teberikler2022}. These tools require a
+commercial licence, and their models cannot be inspected, modified or reused. Their capabilities,
+and those of the model of \citet{Hoydalsvik2026} discussed below, are compared with the present
+model in Table~\ref{tab:tools}.
+
+\begin{table*}[!tbh]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Models applied to the CARDICE and ECCSEL/SINTEF experiments.}
+\label{tab:tools}
+\input{revision/table_model_capabilities.tex}
+\end{table*}
+
+% ---------------------------------------------------------------------------------------------
+% 2. Validation section, after the ECCSEL/SINTEF results: short comparison paragraph.
+
+\paragraph{Comparison with other models} The same experiments have been simulated with the tools
+of Table~\ref{tab:tools}, and a comparison on the basis of what each publication reports is given in
+Section~S3 of the Supporting Information. For the nozzle flow, the HEM of HydDown, fed with the
+measured nozzle-inlet state, reproduces the mean absolute mass-flux deviations reported by
+\citet{Hoydalsvik2026} to within 1.5 percentage points (4.7--23.5\,\% against 3.9--23.4\,\%). For
+their riser Test~53 (Exp53), the pressure and inventory deviations of the two models are of the
+same size, and with the 2-D wall the wall-temperature deviations in both of their tests are of
+comparable size (1.5--4.6 against 0.5--5.4\,K RMS).
+In the no-riser Test~71 (Exp71), the vapour temperature is reproduced more closely by HydDown
+(4.7--5.4 against 9.6\,K RMS at 77\,cm), since a single bulk temperature cannot represent the
+superheated vapour, whereas their model reproduces the inventory more closely (0.3 against 3.4\,kg
+RMS) through a stratification time fitted to these tests, during which liquid leaves with the
+vapour. The retained dry ice in Test~71 is 8.5\,kg with HydDown, 8.6\,kg with their model and
+8.4\,kg measured. For CARDICE test~5, the plateau vapour temperature is $-31.8\,^\circ$C with
+HydDown and $-47$ to $-49\,^\circ$C with VessFire, against $-35.9\,^\circ$C at the lowest
+vapour-space thermocouple.

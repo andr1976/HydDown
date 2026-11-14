@@ -1,0 +1,25 @@
+\begin{tabular}{p{0.20\textwidth}p{0.24\textwidth}p{0.16\textwidth}p{0.32\textwidth}}
+\toprule
+Parameter & CARDICE & ECCSEL/SINTEF & Basis \\
+\midrule
+Vessel geometry & sphere, $D = 1.571$\,m ($V = 2.030$\,m$^3$) & cylinder, 0.273\,m $\times$ 1.0\,m & measured (documented volume) \\
+Wall thickness & 72.7\,mm (total mass 4.8\,t incl.\ flanges) & 25.4\,mm shell & CARDICE: adjusted to the documented vessel mass (mean shell 54\,mm); SINTEF: measured \\
+Wall $c_p$, $\rho$ & 450\,J\,kg$^{-1}$K$^{-1}$, 7800\,kg\,m$^{-3}$ & 500, 7950 & literature (P355GH; SS316) \\
+External coefficient & 0.4\,W\,m$^{-2}$K$^{-1}$, $T_\text{amb} = 10\,^\circ$C & 0 (adiabatic) & measured (cooling test; $T_\text{amb}$ assumed); ECCSEL/SINTEF: insulated, outer boundary adiabatic \\
+$P_0$, $T_0$ & per test & per test & measured \\
+Initial vapour superheat & per test & -- & measured (uppermost thermocouples) \\
+Initial liquid level & per test & -- (vessel full of dense liquid) & set to the initial inventory of the load cells \\
+Orifice / nozzle diameter & 3 or 4\,mm & 8.0, 6.5, 4.5\,mm & measured (documented) \\
+$C_{d,\mathrm{gas}}$ & 0.84 & 1.0 & fixed in advance (not fitted); data imply 0.86--0.92; ECCSEL/SINTEF: smooth nozzle, frictionless HEM \\
+$C_{d,\mathrm{liq}}$ & 0.62 & 1.0 & literature \citep{Darby2004}; ECCSEL/SINTEF as above \\
+$N$ (liquid) & 0.174, 0.53, 0.020 (tests 6, 8, 10) & 0 & fitted: measured steady liquid drain rate \\
+$N$ pressure dependence & linear fade to 0 at $P_\text{tp}$ & -- & model assumption \\
+Gas--wall coefficient & Churchill--Chu & Churchill--Chu & correlation \\
+Wall--liquid (above triple) & Rohsenow, $C_{sf} = 0.013$, $n = 1.7$ & same; 2-D wall: Cooper & correlation (literature constants) \\
+Wall--condensate (below triple) & Cooper, capped at 3000\,W\,m$^{-2}$K$^{-1}$ & same; 2-D wall: 20\,W\,m$^{-2}$K$^{-1}$ to the dry ice & correlation; 2-D wall: sublimation-film contact (assumption) \\
+$h_{gl}$ above triple & two-sided natural convection & same & correlation \\
+$h_{gl}$ on the plateau & 0 & 0 & fitted: vapour superheat, CARDICE test 7; conduction into the stably stratified vapour gives $\sim$0.1\,W\,m$^{-2}$K$^{-1}$ \\
+$h_{gs}$ in the descent & 3\,W\,m$^{-2}$K$^{-1}$ & 3 & fitted: compromise between vapour superheat and retained dry ice, CARDICE vapour-space releases \\
+Time step & 20\,s (gas), 5\,s (liquid) & 0.1\,s (0.02\,s fall-back) & numerical (convergence study) \\
+\bottomrule
+\end{tabular}

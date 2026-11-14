@@ -1,0 +1,218 @@
+% Draft Limitations subsection (WP6; R2.5, R5.1, R5.4, R5.6) and an operational paragraph for the
+% Discussion (R5.6), to be merged into main.tex during the text rewrite (WP7). Numbers from
+% scripts/ijggc_limitations.py -> paper/revision/metrics/wp6_limitations.json and from the WP3
+% metrics (metrics_per_test.csv, summary_groups.json).
+%
+% Replaces, in the submitted main.tex:
+%   - Section 2.6, the paragraph "For a vapour-space release the single, well-mixed vapour node
+%     runs colder ..." (keep one sentence pointing here);
+%   - Section 4.1, the paragraph "The principal discrepancy is the bulk gas temperature ..."
+%     (keep one sentence with the RMS values, pointing here);
+%   - Section 6, the paragraphs "The main feature that the present description does not resolve
+%     ..." and "The present study is limited to pure CO2 ...";
+%   - Section 6, the sentence on the wall minima ("the largest non-conservative deviation is
+%     about 3 C (test 9)"), which no longer holds: with the revised model every modelled minimum
+%     is at or below the measured one (CARDICE gas tests 3 K colder).
+% Labels still to be created in the rewrite: sec:discharge-sens (WP2 discharge sensitivity),
+% sec:thermo-check (WP1 table), sec:sens-vapour (optional: the vapour-side coefficient runs).
+
+\subsection{Limitations and range of application}
+\label{sec:limitations}
+
+The model is zero-dimensional: each zone has one temperature and the vessel one pressure. The
+limitations that follow from this, and from the other simplifications of Section~\ref{sec:model},
+are collected here, with their effect on the model outputs quantified where the data allow.
+Table~\ref{tab:robustness} summarises which outputs are robust and which carry a systematic bias.
+
+\paragraph{Thermal stratification within the zones}
+In the CARDICE vapour-space releases the three thermocouples in the vapour space differ by
+12--13\,K on average, warm at the top and cold near the interface. The single vapour node lies
+2--3\,K above the lowest of them, 4--6\,K below the middle one and 9--11\,K below the highest, and so
+represents the lower part of the vapour space. In the faster ECCSEL\slash SINTEF releases the mean
+deviation of the vapour node is $+1$ to $+3$\,K. This bias has little effect on the other outputs,
+for three reasons. First, the vapour holds little energy: a 5\,K error in the temperature of the
+20--21\,kg of vapour present on the plateau corresponds to 0.04--0.07\,\% of the latent heat of the
+retained dry ice. Second, the vapour receives only 17--24\,\% of the heat transferred from the wall;
+halving or doubling the vapour-side heat-transfer coefficient in tests~5 and 7 changes the vapour
+temperature bias by 1--3\,K, but the retained dry ice by at most 1.5\,\%, the time to the triple point
+by at most 2.2\,\% and the pressure RMS deviation by at most 0.04\,bar. Third, a saturated or
+superheated vapour throttled to atmospheric pressure from below about 45\,bar remains superheated,
+so a vapour release forms no dry ice downstream, whatever the vapour temperature bias
+(Section~\ref{sec:atmdryice}); in the ECCSEL\slash SINTEF tests the released stream carries solid only
+during the flash from the dense phase in the first seconds. Within the condensate zone the
+stratification is weaker, and the liquid and solid temperatures are reproduced to 0.7--1.1\,K RMS in
+CARDICE and 3.5--3.8\,K in ECCSEL\slash SINTEF. Resolving the vertical temperature distribution in the
+vapour space requires a multi-zone or CFD description. For the low-temperature assessment of the
+vessel, however, the governing temperature is that of the condensate-contact wall, not of the
+vapour.
+
+\paragraph{Vessel wall}
+The lumped two-node wall has no through-wall temperature gradient. It is adequate when the
+blowdown is slow compared with the conduction time of the wall, $\delta^2/\alpha$, which is about
+410\,s for the CARDICE wall and 160\,s for the ECCSEL\slash SINTEF wall: the time to 2\,bar is 10 to 96
+times longer in CARDICE, but only 0.4 to 3.6 times in ECCSEL\slash SINTEF. In the latter the modelled
+minimum of the condensate-contact wall is 7--24\,K colder than measured, and the outer wall at
+5\,cm in Exp71 deviates by 21\,K RMS; the two-dimensional wall (Section~\ref{sec:wall2d}, Appendix~\ref{app:wall2d}) brings
+the minimum to within 0.5--1.5\,K and the outer wall to 1.5\,K (Supporting Information,
+Section~S3). In every test the modelled minimum wall temperature is below the measured one or
+within 0.1\,K of it, so the lumped wall is conservative for material selection, and the
+two-dimensional wall should be
+used where the wall temperatures of fast releases are of primary interest. The dry-ice bed is
+assigned the volume of dense solid; the real bed is porous and stands higher, so the wall area in
+contact with it below the triple point is under-estimated.
+
+\paragraph{Liquid carry-over in vapour-space releases}
+The model vents vapour only from the moment the vessel enters the two-phase region. In a fast
+release the boiling liquid swells, and part of it is carried over with the vapour. A measure of
+this is the superficial vapour velocity at the liquid surface relative to the churn-turbulent
+bubble-rise velocity, $j_g/U_\infty$, with
+$U_\infty = 1.53\,[\sigma g (\rho_l - \rho_g)/\rho_l^2]^{1/4}$ \citep{Fisher1992}. For the CARDICE
+vapour-space releases $j_g/U_\infty$ is 0.003--0.005 and no carry-over is apparent (inventory RMS
+0.8--3.2\,\%). For the ECCSEL\slash SINTEF releases its median is 0.2--0.7, and it approaches unity in the
+first seconds: in Exp71 the measured inventory falls by 15.9\,kg between 1 and 17\,s, against
+10.9\,kg modelled, and the modelled triple point is reached 20\,s late. The model of
+\citet{Hoydalsvik2026} accounts for this with a stratification time fitted to these tests. The
+retained dry ice is not affected (8.5\,kg modelled, 8.4\,kg measured), but the early release rate
+is under-predicted, which is non-conservative for a dispersion source term over that period. For
+$j_g/U_\infty$ of order 0.1 and above, the early release rate from the vapour space should be
+regarded as a lower bound.
+
+\paragraph{Rapid depressurisation and discharge}
+The fastest releases validated here, the ECCSEL\slash SINTEF tests with the 8\,mm nozzle, reach 2\,bar in
+about 1\,min. A
+uniform vessel pressure is assumed, which holds as long as the release is slow compared with the
+acoustic transit time of the vessel, of the order of 10\,ms. The full-bore rupture of a vessel or a
+pipeline, with decompression waves, requires a one-dimensional flow model
+\citep[e.g.][]{Brown2013, Munkejord2015}. The flash from the dense phase in the first second of the
+ECCSEL\slash SINTEF tests is not resolved by the recorded data, so its modelled course is not validated.
+The vapour discharge follows the HEM with a fixed discharge coefficient. For the liquid, the
+non-equilibrium parameter $N$ is specific to each test: one common value changes the CARDICE drain
+times by $+12$, $+20$ and $-31$\,\% (Section~\ref{sec:discharge-sens}). Pure HEM ($N = 0$)
+under-predicted the measured liquid flux in every liquid release considered here, by up to 23\,\%
+for the 4.5\,mm ECCSEL\slash SINTEF nozzles \citep{Hoydalsvik2026} and by about a factor of two for
+CARDICE test~8; without test data it therefore gives a lower bound of the liquid release rate and
+an upper bound of the drain time.
+
+\paragraph{Metastable states}
+The model assumes that dry ice forms as soon as the liquid reaches the triple point. The measured
+pressure, however, falls below the triple-point pressure at the onset of the plateau, by
+0.7--0.9\,bar for 8--32\,s in the ECCSEL\slash SINTEF tests and by 0.3\,bar for about 6\,min in CARDICE
+test~5 (within the sensor uncertainty in tests~7 and 9), before it recovers. This indicates a
+supercooled liquid in which the nucleation of the solid is delayed. The undershoot lasts at most
+13\,\% of the plateau, and the plateau length and the retained dry ice are reproduced
+(Table~\ref{tab:robustness}), so its effect is transient. Below the triple point the vapour at or
+above the frost point is the stable phase, and in the vapour-space releases the modelled vapour
+stays there. In the vapour-only expansion that ends the ECCSEL\slash SINTEF riser tests with the
+8.0 and 6.5\,mm nozzles, however, the modelled vapour cools by up to 3--12\,K below the frost point
+for 12--17\,s (Fig.~\ref{fig:phasediagrams}a), because the model has no deposition of solid from the
+vapour. The coldest measured fluid temperature also falls 3--4\,K below the frost point at the
+measured pressure, more than the combined uncertainty of the readings, so a transient
+supersaturation does occur in the vessel, but it is smaller than modelled. Deposition back to the
+frost point would form only 2--6\,g of solid, so the mass balance is unaffected, but the vapour
+temperature in this short phase is under-predicted. In the expanding jet, the solid fraction of
+Eq.~\eqref{eq:atmlever} is an equilibrium value. The
+thermodynamic properties used below the triple point agree with independent data to within about
+0.4\,\% down to atmospheric pressure (194.7\,K; Section~\ref{sec:thermo-check}); lower pressures have
+not been checked.
+
+\paragraph{Dry ice downstream of the vessel}
+The model gives the equilibrium solid fraction of the released stream after expansion to
+atmospheric pressure, as a source term for dispersion modelling. It does not model solid formation
+in the nozzle, valves and downstream pipework, its deposition, or blockage; all solid formed in the
+vessel is assumed to remain there, as in \citet{Hoydalsvik2026}, who observed no clogging of the
+nozzle. For a liquid release the solid fraction is 26--60\,\% and changes by 0.3--0.8\,\% per kelvin
+of liquid temperature, so the accuracy of the modelled liquid temperature (about 1\,K in CARDICE,
+3.5--3.8\,K in ECCSEL\slash SINTEF) corresponds to about 0.4 and 2--3\,\% (absolute) in the solid fraction.
+
+\paragraph{Impurities}
+The model is for pure CO$_2$. CO$_2$ from capture plants contains N$_2$, O$_2$, Ar, H$_2$, CH$_4$,
+H$_2$O and other components at levels that depend on the source \citep{Porter2015}, and transport
+specifications limit them; for liquid ship transport, the cargo specification of Northern Lights
+requires at least 99.81\,mol\,\% CO$_2$, at most 410\,ppm-mol of the light non-condensable components
+N$_2$, O$_2$, Ar, H$_2$, CH$_4$ and CO together, and at most 30\,ppm-mol of water
+\citep{NorthernLights2025}. Non-condensable
+components open a two-phase envelope, raise the bubble-point pressure and are enriched in the
+vapour \citep{Munkejord2016}, so that a vapour-space release removes them preferentially. As solid
+CO$_2$ forms nearly free of these components, the triple point becomes a three-phase
+solid--liquid--vapour line. The solid appears below the triple-point temperature of pure CO$_2$, by
+about 0.4\,K per mol\,\% of impurity dissolved in the liquid for an ideal solution
+($\Delta T \approx R T_\text{tp}^2 x / \Delta h_\text{fus}$, with
+$\Delta h_\text{fus} = 8.9$\,kJ\,mol$^{-1}$), at a pressure raised by the partial pressure of the
+non-condensable components remaining in the vapour; both drift as the composition changes, so that
+the plateau slopes rather than being flat. How large these shifts are depends on how much of the
+non-condensable components remains when the liquid reaches the three-phase line, and so on the
+release history. An upper bound follows from assuming that all of them are held in the vapour at the
+triple point. For CO$_2$ to the specification above, the plateau pressure would then rise by at most
+0.1\,bar in the CARDICE tests and 0.2\,bar in the ECCSEL\slash SINTEF tests, comparable with the
+uncertainty of the pressure measurement; were they instead all dissolved in the liquid, the freezing
+point would fall by less than 0.02\,K. A
+vapour-space release, which vents 7 to 56 times the vapour inventory before the triple point is
+reached, removes most of them, so that the actual shifts are smaller still. For 1\,mol\,\% of
+non-condensable components the same bound is 2--4\,bar and 0.4\,K. The qualitative
+conclusions carry over to impure CO$_2$: a vapour-space release from a vessel holding liquid forms
+dry ice in the vessel, a liquid drain from the lowest point avoids it, and a residual heel freezes.
+The onset pressure, the plateau pressure and duration, and the retained solid mass of streams with
+larger amounts of non-condensable components, as well as the formation of water ice and hydrates,
+require a multicomponent model. An
+extension of the partial-phase-equilibrium model to mixtures is being developed; the CARDICE
+dataset includes releases of CO$_2$ mixtures \citep{CardiceData2025} that would allow its
+validation.
+
+\paragraph{Range of application}
+The model has been validated for vessels of 0.06 and 2.03\,m$^3$, initial pressures of 10--123\,bar,
+initial temperatures of $-40$ to $+25\,^\circ$C, orifices and nozzles of 3--8\,mm and times to 2\,bar
+from 1\,min to 11\,h. Outside this range, the criteria above indicate whether the zero-dimensional
+description applies: a uniform vessel pressure (no rupture); $j_g/U_\infty \ll 1$ for a vapour-only
+release from the vapour space; and, for the lumped wall, a blowdown much slower than $\delta^2/\alpha$
+(otherwise the two-dimensional wall). For larger vessels, such as the cargo tanks of CO$_2$
+carriers, slower releases favour the first two criteria, whereas the stratification of the vapour
+space is likely to be at least as pronounced as in the 2\,m$^3$ CARDICE sphere, so that the modelled
+vapour temperature should be read as representative of the lower part of the vapour space.
+
+\begin{table*}[!tbh]
+\centering
+\footnotesize
+\caption{Accuracy and robustness of the model outputs (lumped two-node wall unless stated). RMS:
+root-mean-square deviation from the measurements; gas: vapour-space release; liquid: liquid-space
+(riser) release. Retained mass and event times: model relative to measured, at equal times.}
+\label{tab:robustness}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+Output & CARDICE & ECCSEL\slash SINTEF & Remarks \\
+\midrule
+Vessel pressure (RMS) & gas 0.24\,bar; liquid 0.93\,bar & gas 1.5\,bar; liquid 3.1\,bar & Robust; liquid: test-specific $N$ (CARDICE), HEM under-predicts small nozzles (SINTEF) \\
+Inventory (RMS) & 1.5--1.7\,\% & 3.6--4.4\,\% & Robust; early carry-over not modelled in fast vapour-space releases \\
+Retained mass, gas releases (dry ice) & $+4$ to $+22$\,\% & $-30$ to $+4$\,\%$^a$ & Within 1.5\,\% for a factor of two on the vapour-side heat transfer \\
+Arrival at the triple point & 2--9\,\% late & 2--23\,\% late & Literature $C_{d}$ (CARDICE); carry-over (SINTEF) \\
+Plateau duration & $-4$ to $+1$\,\% & $-16$ to $+3$\,\% & Delayed nucleation not modelled (transient) \\
+Liquid and solid temperature (RMS) & 0.7--1.1\,K & 3.5--3.8\,K & Robust \\
+Vapour temperature (RMS) & gas 5.5\,K; liquid 3.0\,K & gas 5.1\,K; liquid 15.3\,K & Biased towards the lower vapour space; below the frost point in the vapour-only tail of fast riser tests; no effect on the outputs above \\
+Gas-contact wall (RMS) & 1.2--2.2\,K & 4.1--7.7\,K & \\
+Condensate-contact wall (RMS) & gas 6.5\,K; liquid 1.1\,K & gas 9.5\,K; liquid 3.8\,K & Minimum below measured or within 0.1\,K in every test; 2-D wall 0.2--1.9\,K (SINTEF) \\
+Solid fraction downstream & \multicolumn{2}{l}{gas: zero below 45\,bar; liquid: 0.3--0.8\,\% per K} & Equilibrium value; no deposition or blockage \\
+\bottomrule
+\multicolumn{4}{p{16.6cm}}{$^a$ Affected by the scatter of $\pm 2$\,kg in the measured weights
+(Section~\ref{sec:results}); Exp71: 8.5\,kg modelled against the 8.4\,kg reported by
+\citet{Hoydalsvik2026}.} \\
+\end{tabular}
+\end{table*}
+
+% ---------------------------------------------------------------------------------------------
+% Discussion (R5.6): replaces the paragraph "Both the experiments and the model reinforce the
+% importance of draining liquid CO2 ..." (Section 6).
+
+Both the experiments and the model reinforce the importance of draining liquid CO$_2$ from a storage
+vessel, rather than a vapour-phase blowdown, in order to avoid the formation of dry ice, in
+agreement with current industry guidance \citep{eiga66_2022, eiga164_2020}. For the liquid drain to
+be effective, it must be taken from a low point so that essentially all of the liquid is removed
+before gas break-through; in every experiment reported here the vessel drained fully and no
+in-vessel solid formed. A residual heel nonetheless freezes: in CARDICE test~8, heels of 60, 80 and
+120\,mm leave 1.5, 4.3 and 12.6\,kg of dry ice (Section~\ref{sec:sens-heel}). Should a vapour-space
+release occur unintentionally from a vessel holding liquid, the time before dry ice forms is the
+time to reach the triple point: 1.4--3.9\,h in the CARDICE tests (2\,m$^3$, 3--4\,mm orifices,
+10--20\,bar) and 1.4--5.1\,min in the ECCSEL\slash SINTEF tests (0.06\,m$^3$, 4.5--8\,mm nozzles,
+120\,bar). The model gives this time for a given vessel, inventory and opening, and with it the time
+available to detect the falling pressure and isolate the release before it reaches 5.2\,bar. Once
+dry ice has formed, its amount and location and the wall temperatures reached are the information
+needed for the recovery of a vessel that has lost pressure, the situation addressed by
+\citet{eiga164_2020}.

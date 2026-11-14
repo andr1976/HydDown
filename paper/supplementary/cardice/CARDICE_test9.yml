@@ -1,11 +1,11 @@
 vessel:
   length: 0.0
-  diameter: 1.58
-  thickness: 0.072
+  diameter: 1.571
+  thickness: 0.0727
   heat_capacity: 450
   density: 7800.0
   orientation: horizontal
-  liquid_level: 0.6591
+  liquid_level: 0.66268
   type: Hemispherical
 initial:
   temperature: 233.15
@@ -15,8 +15,9 @@ initial:
 calculation:
   type: energybalance
   time_step: 20
-  end_time: 34000
+  end_time: 42200
   non_equilibrium: true
+  conserve_wall_energy: true
   h_gas_liquid: calc_two_sided
 valve:
   flow: discharge
