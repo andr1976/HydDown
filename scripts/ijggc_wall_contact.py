@@ -110,19 +110,25 @@ def main():
                    "Twg_rmse": float(r["Twg_rmse"]), "Tgas_rmse": float(r["Tgas_rmse"]),
                    "dryice_model": float(r["dryice_model"]), "m_end_meas": float(r["m_end_meas"]),
                    "plateau_model": float(r["t_tpend_model"] - r["t_tp_model"]),
-                   "plateau_meas": float(r["t_tpend_meas"] - r["t_tp_meas"])}
+                   "plateau_meas": float(r["t_tpend_meas"] - r["t_tp_meas"]),
+                   "Twc_min_model": float(r["Twc_min_model"]), "Twc_min_meas": float(r["Twc_min_meas"])}
     json.dump(rows, open(os.path.join(res.OUT, "wall_contact.json"), "w"), indent=1)
     f = res.f
-    L = [r"\begin{tabular}{llccccc}", r"\toprule",
-         r"Test & Wall; wall--dry-ice contact & \multicolumn{3}{c}{Profile RMS (K)} & "
-         r"Cond.\ wall RMS (K) & Dry ice (kg) \\", r"\midrule"]
+    sh = lambda s: r"\shortstack{" + s + "}"  # noqa: E731  (stacked column header)
+    L = [r"\begin{tabular}{lcccccccc}", r"\toprule",
+         r"Wall; wall--dry-ice contact & \multicolumn{3}{c}{Profile RMS (K)} & " + sh(r"Cond.\ wall\\RMS (K)")
+         + " & " + sh(r"$\Delta T_{w,\min}^{w}$\\(K)") + " & " + sh(r"Vapour\\RMS (K)") + " & "
+         + sh(r"Plateau\\(s)") + " & " + sh(r"Dry ice\\(kg)") + r" \\", r"\midrule"]
     for c in ("Exp72", "Exp71"):
+        L.append(rf"\multicolumn{{9}}{{l}}{{\emph{{{c}}}}} \\")
         for n, r in rows.items():
             if r["case"] == c:
                 s = r["snap_rms"]
-                L.append(f"{c} & {r['label']} & {f(s[0], 1)} & {f(s[1], 1)} & {f(s[2], 1)} & "
-                         f"{f(r['Twc_rmse'], 1)} & {f(r['dryice_model'], 1)} \\\\")
-        L.append(f"{c} & measured residue & & & & & {f(rows[c + '_Lcooper']['m_end_meas'], 1)} \\\\")
+                L.append(f"{r['label']} & {f(s[0], 1)} & {f(s[1], 1)} & {f(s[2], 1)} & "
+                         f"{f(r['Twc_rmse'], 1)} & {f(r['Twc_min_model'] - r['Twc_min_meas'], 1)} & "
+                         f"{f(r['Tgas_rmse'], 1)} & {f(r['plateau_model'], 0)} & {f(r['dryice_model'], 1)} \\\\")
+        m = rows[c + "_Lcooper"]
+        L.append(f"measured & & & & & & & {f(m['plateau_meas'], 0)} & {f(m['m_end_meas'], 1)} \\\\")
         if c == "Exp72":
             L.append(r"\midrule")
     L += [r"\bottomrule", r"\end{tabular}"]

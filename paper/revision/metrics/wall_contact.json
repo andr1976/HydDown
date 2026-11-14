@@ -13,7 +13,9 @@
   "dryice_model": 8.033285260075251,
   "m_end_meas": 11.701186393661747,
   "plateau_model": 111.8999999999971,
-  "plateau_meas": 123.5
+  "plateau_meas": 123.5,
+  "Twc_min_model": -76.05398420245061,
+  "Twc_min_meas": -52.38756917914439
  },
  "Exp72_L20": {
   "case": "Exp72",
@@ -29,7 +31,9 @@
   "dryice_model": 9.105031040365148,
   "m_end_meas": 11.701186393661747,
   "plateau_model": 102.29999999999492,
-  "plateau_meas": 123.5
+  "plateau_meas": 123.5,
+  "Twc_min_model": -43.970931160436095,
+  "Twc_min_meas": -52.38756917914439
  },
  "Exp72_D20_2d": {
   "case": "Exp72",
@@ -45,7 +49,9 @@
   "dryice_model": 9.070834037573455,
   "m_end_meas": 11.701186393661747,
   "plateau_model": 138.60000000000304,
-  "plateau_meas": 123.5
+  "plateau_meas": 123.5,
+  "Twc_min_model": -53.93969728344868,
+  "Twc_min_meas": -52.38756917914439
  },
  "Exp72_D3000_2d": {
   "case": "Exp72",
@@ -61,7 +67,9 @@
   "dryice_model": 8.369146010425263,
   "m_end_meas": 11.701186393661747,
   "plateau_model": 138.60000000000304,
-  "plateau_meas": 123.5
+  "plateau_meas": 123.5,
+  "Twc_min_model": -72.86504394133266,
+  "Twc_min_meas": -52.38756917914439
  },
  "Exp71_Lcooper": {
   "case": "Exp71",
@@ -77,7 +85,9 @@
   "dryice_model": 8.465812057757947,
   "m_end_meas": 8.228823942472204,
   "plateau_model": 80.99999999999541,
-  "plateau_meas": 79.0
+  "plateau_meas": 79.0,
+  "Twc_min_model": -71.4192139212895,
+  "Twc_min_meas": -48.339736821559214
  },
  "Exp71_L20": {
   "case": "Exp71",
@@ -93,7 +103,9 @@
   "dryice_model": 9.693752814707231,
   "m_end_meas": 8.228823942472204,
   "plateau_model": 71.59999999999594,
-  "plateau_meas": 79.0
+  "plateau_meas": 79.0,
+  "Twc_min_model": -37.33716293509542,
+  "Twc_min_meas": -48.339736821559214
  },
  "Exp71_D20_2d": {
   "case": "Exp71",
@@ -109,7 +121,9 @@
   "dryice_model": 9.873781990708265,
   "m_end_meas": 8.228823942472204,
   "plateau_model": 98.99999999999439,
-  "plateau_meas": 79.0
+  "plateau_meas": 79.0,
+  "Twc_min_model": -51.271472122352634,
+  "Twc_min_meas": -48.339736821559214
  },
  "Exp71_D3000_2d": {
   "case": "Exp71",
@@ -125,6 +139,8 @@
   "dryice_model": 9.367989725497942,
   "m_end_meas": 8.228823942472204,
   "plateau_model": 98.99999999999439,
-  "plateau_meas": 79.0
+  "plateau_meas": 79.0,
+  "Twc_min_model": -68.48127295816846,
+  "Twc_min_meas": -48.339736821559214
  }
 }

@@ -34,8 +34,9 @@ plt.style.use(["science", "nature"])
 matplotlib.rcParams.update({"text.usetex": True, "font.size": 9, "axes.labelsize": 9,
                             "legend.fontsize": 7.5, "xtick.labelsize": 8, "ytick.labelsize": 8})
 OUT = os.path.join(REPO, "paper", "figures")
+BLUE = "#2a78d6"  # T7: kept distinct from the black phase boundaries
 # case: (label, colour, regime labels)
-TESTS = {"T7": ("CARDICE 7, gas", vm.NAVY, "P"), "T8": ("CARDICE 8, liquid", vm.GREEN, "L"),
+TESTS = {"T7": ("CARDICE 7, gas", BLUE, "P"), "T8": ("CARDICE 8, liquid", vm.GREEN, "L"),
          "Exp72": ("Exp72, gas", vm.RED, None), "Exp53": ("Exp53, liquid", vm.AMBER, None)}
 K0 = 273.15
 

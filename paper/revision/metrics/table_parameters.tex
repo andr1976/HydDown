@@ -15,8 +15,9 @@ $C_{d,\mathrm{liq}}$ & 0.62 & 1.0 & literature \citep{Darby2004}; ECCSEL/SINTEF 
 $N$ (liquid) & 0.185, 0.584, 0.025 (tests 6, 8, 10) & 0 & fitted with the full model: measured steady liquid drain rate \\
 $N$ pressure dependence & linear fade to 0 at $P_\text{tp}$ & -- & model assumption \\
 Gas--wall coefficient & Churchill--Chu & Churchill--Chu & correlation \\
-Wall--liquid (above triple) & Rohsenow, $C_{sf} = 0.013$, $n = 1.7$ & same; 2-D wall: Cooper & correlation (literature constants) \\
-Wall--condensate (below triple) & Cooper, capped at 3000\,W\,m$^{-2}$K$^{-1}$ & same; 2-D wall: 20\,W\,m$^{-2}$K$^{-1}$ to the dry ice & correlation; 2-D wall: sublimation-film contact (assumption) \\
+Wall--liquid above the triple point & Rohsenow, $C_{sf} = 0.013$, $n = 1.7$, or liquid free convection if larger; capped at 3000\,W\,m$^{-2}$K$^{-1}$ & same (both wall models) & correlation (literature constants) \\
+Wall--liquid on the plateau & Cooper at $P_\text{tp}$, capped at 3000\,W\,m$^{-2}$K$^{-1}$ & same (both wall models) & correlation \\
+Wall--dry ice in the descent, $h_{ws}$ & Cooper at $P_\text{tp}$ with the wall superheat over $T_\text{sub}$, capped at 3000 (in effect 70--650)\,W\,m$^{-2}$K$^{-1}$ & same (mostly at the cap); 2-D wall: 20\,W\,m$^{-2}$K$^{-1}$ & assumption: boiling correlation extended to the dry-ice contact; 2-D wall: sublimation-film contact, chosen with the ECCSEL/SINTEF data in view \\
 $h_{gl}$ above triple & two-sided natural convection & same & correlation \\
 $h_{gl}$ on the plateau & 0 & 0 & lower bound, set from the vapour superheat of CARDICE test 7; conduction into the stably stratified vapour gives $\sim$0.1\,W\,m$^{-2}$K$^{-1}$ \\
 $h_{gs}$ in the descent & 0 & 0 & not used (vapour--dry-ice exchange neglected); sensitivity in the Supporting Information \\

@@ -579,9 +579,11 @@ vapour column above the settled condensate below it. While liquid is present the
 wall is cooled by nucleate boiling, with the correlation of \citet{Rohsenow1952} above the triple
 point and, at and below it, where the surface tension and latent heat that Rohsenow requires are not
 defined for the solid, the reduced-pressure correlation of \citet{Cooper1984} evaluated at the
-triple-point pressure. The Cooper coefficient also couples the wall to the dry-ice bed ($h_{ws}$ in
-Eq.~\eqref{eq:descent}) and is capped at 3000\,W\,m$^{-2}$\,K$^{-1}$, above which the wall is
-conduction-limited and its temperature insensitive to the exact value.
+triple-point pressure. The Cooper coefficient, evaluated with the superheat of the wall over the
+sublimation temperature, also couples the wall to the dry-ice bed ($h_{ws}$ in Eq.~\eqref{eq:descent});
+this is an assumption, since no liquid boils against the dry ice. Both boiling coefficients are capped
+at 3000\,W\,m$^{-2}$\,K$^{-1}$, above which the wall is conduction-limited and its temperature
+insensitive to the exact value.
 
 The interphase heat rate $\dot Q_{gl}$ acts across the horizontal interface at the current level.
 Above the triple point its coefficient is evaluated from natural convection on both sides of the
@@ -609,15 +611,14 @@ likewise set to zero, since the vapour lies warm above the dry-ice bed as on the
 
 The optional two-dimensional wall replaces the two nodes by transient axisymmetric conduction over the
 whole steel body (bottom plate, shell, flange and lid), with an adiabatic outer surface and an inner
-surface split at the condensate level; its formulation follows \citet{Hoydalsvik2026} and is given in
-the Supporting Information (Section~S1). While liquid is present, the Cooper correlation is used below
-the level at all pressures, whereas \citet{Hoydalsvik2026} use it below the level and a free-convection
-coefficient when the fluid is supercritical. Below the triple point, where
-\citet{Hoydalsvik2026} neglect the effect of the solid, the wall exchanges with the dry-ice bed through
-an assumed sublimation-film coefficient of 20\,W\,m$^{-2}$\,K$^{-1}$ rather than the boiling
-coefficient. A low value of this order is needed to reproduce the re-warming of the bed-contact wall
-measured in the ECCSEL\slash SINTEF tests (Section~\ref{sec:wall2d}), so that the wall temperatures of
-the descent with the two-dimensional wall are not independent of these data.
+surface split at the condensate level; its conduction model follows \citet{Hoydalsvik2026} and is
+given in the Supporting Information (Section~S1). Its fluid-side coefficients are those of the lumped
+wall (\citet{Hoydalsvik2026} use the Cooper correlation below the level), except in the descent,
+where \citet{Hoydalsvik2026} neglect the effect of the solid and the wall exchanges with the dry-ice
+bed through an assumed sublimation-film coefficient, $h_{ws} = 20$\,W\,m$^{-2}$\,K$^{-1}$. A low value of
+this order is needed to reproduce the re-warming of the bed-contact wall measured in the
+ECCSEL\slash SINTEF tests (Section~\ref{sec:wall2d}), so that the descent results of the
+two-dimensional wall are not independent of these data.
 
 \subsection{Downstream (atmospheric) dry ice}
 \label{sec:atmdryice}
@@ -722,8 +723,8 @@ initial inventory has left. Some outputs are calibration targets rather than ind
 the drain time of the three CARDICE liquid-space releases (through $N$) and the plateau vapour
 superheat of CARDICE test~7, which sets $h_{gl}$ to its lower bound. All other outputs, and all those
 of the ECCSEL\slash SINTEF tests, which use the same heat-transfer parameters and no fitted discharge
-parameter, are predictions, except that the wall--dry-ice contact of the two-dimensional wall was
-chosen with the ECCSEL\slash SINTEF data in view (Section~\ref{sec:heat}).
+parameter, are predictions, except the descent results of the two-dimensional wall, whose contact with
+the dry ice was chosen with the ECCSEL\slash SINTEF data in view (Section~\ref{sec:heat}).
 
 Two tests from each campaign are discussed in the text, a vapour-space and a liquid-space release:
 CARDICE tests 7 and 8, at the intermediate pressure of 15\,bar, and ECCSEL\slash SINTEF Exp72, which
@@ -959,15 +960,17 @@ uniform node, which leaves the wall temperatures of the fast ECCSEL\slash SINTEF
 (Section~\ref{sec:heat}) and the lumped wall with the inner- and outer-wall thermocouples along the
 shell. In the vapour-space release Exp72 the shell below the level cools by about 77\,K, first in
 contact with the boiling liquid and then with the dry ice, with a difference across the 25.4\,mm shell
-of 28\,K near the bottom (27\,K measured, at 80\,s); the shell above the level is cooled mainly by axial
-conduction towards the cold region. At the twelve thermocouples and three times of
+of 28\,K near the bottom (27\,K measured, at 80\,s); the shell above the level cools progressively towards
+the cold region (Supporting Information, Section~S1). At the twelve thermocouples and three times of
 Fig.~\ref{fig:wall2d-profiles} the two-dimensional wall is within 2.4 to 3.1\,K RMS and the lumped wall
 within 10 to 21\,K: below the level it follows the condensate down to the sublimation temperature, 24\,K
 below the measured minimum, and above the level its single node cools as the cold strip below the
-falling level is averaged into it. In the liquid-space release Exp53 the wall cools by at most 12\,K, and
-the two wall models are within 1.4 to 2.6 and 1.8 to 3.9\,K RMS. Over the record up to 197\,s the
-two-dimensional wall deviates by up to 4.6\,K RMS at single thermocouples of Exp71 (Supporting
-Information, Section~S5). The lumped wall thus reproduces the wall where it cools little or slowly, as in
+falling level is averaged into it. At the two earlier times, before the descent, this agreement does
+not depend on the contact with the dry ice (in Exp71 3.1 against 11 to 19\,K); in the descent it rests
+on the contact chosen with these data, with 3000\,W\,m$^{-2}$\,K$^{-1}$ the deviation being about 7\,K
+and the minimum 20\,K below the measured one (Supporting Information, Section~S6). In the liquid-space
+release Exp53 the wall cools by up to 13.5\,K, and the two wall models are within 1.4 to 2.6 and 1.8 to
+3.9\,K RMS. The lumped wall thus reproduces the wall where it cools little or slowly, as in
 Exp53 and in CARDICE, but not in the fast vapour-space releases, where the measured wall develops a
 vertical gradient above the falling level; giving the lumped wall the contact law of the two-dimensional
 wall does not remove this deviation (Supporting Information, Section~S6), which therefore arises from
@@ -995,9 +998,16 @@ contact law in Exp72, where the lumped wall with the sublimation-film coefficien
 9.1\,kg, whereas in Exp71 the resolution contributes comparably: with a boiling-like contact of
 3000\,W\,m$^{-2}$\,K$^{-1}$ the two-dimensional wall still retains 9.4\,kg. The exchange is not exact,
 since in the lumped wall the contact coefficient also acts on the plateau, which it shortens by about
-10\,\%, whereas in the two-dimensional wall it acts only in the descent. The two-dimensional wall also lengthens the plateau, to 12 and
-25\,\% longer than measured in Exp72 and Exp71, against 9\,\% shorter and 3\,\% longer with the lumped
-wall, and does not reproduce the condensate temperature more closely. It is therefore the choice for
+10\,\%, whereas in the two-dimensional wall it acts only in the descent. The two-dimensional wall also
+lengthens the plateau, to 12 and 25\,\% longer than measured in Exp72 and Exp71, against 9\,\% shorter
+and 3\,\% longer with the lumped wall. This arises from the resolution, not from the steel of the bottom
+plate, flange and lid (with ends as thin as the shell the plateau of Exp72 is 136 against 139\,s): the
+resolved wall enters the plateau with more liquid (17.2 against 15.2\,kg) and gives up about twice as
+much heat during it (0.8 against 0.4\,MJ), which slows the freezing. It reproduces the condensate
+temperature of the vapour-space releases less closely (4.9 and 6.6 against 3.0 and 5.3\,K RMS), that of
+Exp53 more closely during the drain (0.5 against 1.1\,K; the 3.6\,K of Table~\ref{tab:metrics} arises
+from about 50\,g of dry ice left by the heel, Supporting Information, Section~S1). It is therefore the
+choice for
 the wall temperatures of fast vapour-space releases, whereas the lumped wall reproduces the condensate
 temperature, the plateau and, in Exp71, the retained solid more closely. The contact between the wall
 and a subliming dry-ice bed, which neither wall model resolves, changes the retained solid of these
@@ -1114,14 +1124,14 @@ Output & CARDICE & ECCSEL\slash SINTEF & Remarks \\
 \midrule
 Vessel pressure (RMS) & gas 0.25\,bar; liquid 0.91\,bar & gas 1.5\,bar; liquid 3.0\,bar & Liquid: fitted $N$ (CARDICE); HEM under-predicts the small nozzles (ECCSEL\slash SINTEF) \\
 Inventory (RMS, of the initial inventory) & gas 1.9\,\%; liquid 0.8\,\% & gas 4.3\,\%; liquid 3.6\,\% & Early carry-over not modelled in fast vapour-space releases \\
-Retained mass, vapour-space releases & $+4$ to $+27$\,\% & $-30$ to $+4$\,\%$^a$ & Within 1.1\,\% for a factor of two on the vapour-side heat transfer (tests 5 and 7); 2-D wall 1.0 to 1.4\,kg more, set by the wall--dry-ice contact \\
+Retained mass, vapour-space releases & $+4$ to $+27$\,\% & $-30$ to $+4$\,\%$^a$ & Within 1.1\,\% for a factor of two on the vapour-side heat transfer (tests 5 and 7); 2-D wall 1.0 to 1.4\,kg more, set by the wall--dry-ice contact and the resolution \\
 Arrival at the triple point & 3 to 10\,\% late & 2 to 23\,\% late & $C_{d,\text{gas}}$ below the data (CARDICE); carry-over (ECCSEL\slash SINTEF); over-states the time available for isolation \\
 Liquid release rate (drain time) & within 3\,\% (fitted $N$) & 0 to 26\,\% long (pure HEM) & Without test data, HEM with $C_{d,\text{liq}} = 0.62$ gives a lower bound of the rate, not with $C_d = 1$ \\
 Plateau duration & $-4$ to $+1$\,\% & $-16$ to $+3$\,\% & Delayed nucleation not modelled (transient) \\
 Liquid and solid temperature (RMS) & gas 1.1\,K; liquid 0.8\,K & gas 3.8\,K; liquid 3.4\,K & Robust in CARDICE; larger deviations in the fast tests \\
 Vapour temperature (RMS) & gas 6.3\,K; liquid 3.5\,K & gas 6.7\,K; liquid 15.5\,K & Biased towards the lower vapour space; below the frost point in the vapour-only tail of fast riser tests; little effect on the outputs above (tests 5 and 7) \\
 Gas-contact wall (RMS) & gas 3.9\,K; liquid 2.8\,K & gas 10.2\,K; liquid 2.6\,K & One node above the level (Section~\ref{sec:balance}); 2-D wall at the thermocouples: Section~\ref{sec:wall2d} \\
-Condensate-contact wall (RMS) & gas 6.6\,K; liquid 1.1\,K & gas 9.5\,K; liquid 3.7\,K & Minimum 0.7 to 24\,K below the measured one, except in the riser tests (up to 4.0\,K above during the drain); 2-D wall: 1.9 and 0.2\,K RMS (Exp72, Exp53), minimum 0.5 to 2.9\,K below \\
+Condensate-contact wall (RMS) & gas 6.6\,K; liquid 1.1\,K & gas 9.5\,K; liquid 3.7\,K & Minimum 0.7 to 24\,K below the measured one, except in the riser tests (up to 4.0\,K above during the drain); 2-D wall: 0.2 to 3.2\,K RMS, minimum 0.5 to 2.9\,K below (Exp71 and Exp72 with the contact chosen with these data) \\
 Solid fraction downstream & \multicolumn{2}{l}{gas: zero below 45\,bar; liquid: 0.3 to 0.8\,\% per K} & Equilibrium value, not validated against measurements; no deposition or blockage \\
 \bottomrule
 \multicolumn{4}{p{16.6cm}}{$^a$ The recorded initial inventories differ by $-2.1$ to $+1.9$\,kg from the
@@ -1157,7 +1167,7 @@ to 3.2\,K below the measured minimum in CARDICE and 12 to 24\,K below it in the 
 vapour-space releases (Tables~\ref{tab:cardice-results} and \ref{tab:sintef-results}), but up to
 4.0\,K above it during the drain of the fast riser tests, so that a margin of this size is needed
 there; the two-dimensional wall gives minima 0.5 to 2.9\,K below the measured ones in the three tests
-run with it.
+run with it, in Exp71 and Exp72 with the contact chosen with these data (Section~\ref{sec:wall2d}).
 
 % =====================================================================
 \section{Conclusions}
@@ -1189,8 +1199,10 @@ findings are the following.
         the level, the lumped wall cannot then keep the measured vertical temperature distribution; it
         reproduces the wall in the slow tests and the fast liquid-space releases, whereas in the fast
         vapour-space releases the two-dimensional wall is required, reproducing the wall profile to
-        within about 3\,K RMS at the times examined, against up to 21\,K. The two wall models differ
-        by 1.0 to 1.4\,kg in retained solid, mainly through their contact law with the dry ice.
+        within about 3\,K RMS at the times examined, against up to 21\,K; before the descent this does
+        not depend on its contact with the dry ice, which was chosen with these data. The two wall
+        models differ by 1.0 to 1.4\,kg in retained solid, through the contact law and, in Exp71
+        comparably, the resolution.
   \item The modelled minimum wall temperature is below the measured minimum in the CARDICE tests and
         the ECCSEL\slash SINTEF vapour-space releases, by 0.7 to 24\,K, but up to 4.0\,K above it
         during the drain of the fast riser tests, where the lumped node averages a wall that is
