@@ -39,6 +39,8 @@ matplotlib.rcParams.update({"text.usetex": True, "font.size": 9, "axes.labelsize
 OUT = os.path.join(REPO, "paper", "figures")
 CASES = {"Exp53": ("Exp53, riser (liquid release)", [10.0, 25.0, 60.0]),
          "Exp72": ("Exp72, no riser (vapour release)", [80.0, 200.0, 350.0])}
+# temperature axis [C] where the automatic range hides the detail: Exp53 cools by only about 13 K
+XLIM = {"Exp53": (10.0, 30.0)}
 SHADES = ["#8FB3D3", "#3A78A8", "#002D40"]          # one hue, light to dark with time
 HEIGHTS = np.array([0.95, 0.77, 0.59, 0.41, 0.23, 0.05])   # TT10y ... TT15y [m]
 
@@ -118,6 +120,8 @@ def main():
         ax.set_title(title, fontsize=9)
         ax.set_xlabel(r"Wall temperature [$^\circ$C]")
         ax.set_ylim(0.0, H)
+        if case in XLIM:
+            ax.set_xlim(*XLIM[case])
     axes[0].set_ylabel("Height above the vessel floor [m]")
     axes[0].set_title("(a)", loc="left", fontsize=9); axes[1].set_title("(b)", loc="left", fontsize=9)
     h = [plt.Line2D([], [], color=c, lw=1.3) for c in SHADES]
