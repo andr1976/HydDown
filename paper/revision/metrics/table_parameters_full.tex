@@ -10,17 +10,15 @@ $P_0$, $T_0$ & per test & per test & measured; CARDICE liquid initialised satura
 Initial vapour superheat & per test & -- & measured (uppermost thermocouples) \\
 Initial liquid level & per test & -- (vessel full of dense liquid) & set to the initial inventory of the load cells \\
 Orifice / nozzle diameter & 3 or 4\,mm & 8.0, 6.5, 4.5\,mm & measured (documented) \\
-$C_{d,\mathrm{gas}}$ & 0.84 & 1.0 & fixed in advance (not fitted); data imply 0.86--0.92; ECCSEL/SINTEF: smooth nozzle, frictionless HEM \\
+$C_{d,\mathrm{gas}}$ & 0.84 & 1.0 & assumed (not fitted); data imply 0.86--0.92; ECCSEL/SINTEF: smooth nozzle, frictionless HEM \\
 $C_{d,\mathrm{liq}}$ & 0.62 & 1.0 & literature \citep{Darby2004}; ECCSEL/SINTEF as above \\
 $N$ (liquid) & 0.185, 0.584, 0.025 (tests 6, 8, 10) & 0 & fitted with the full model: measured steady liquid drain rate \\
 $N$ pressure dependence & linear fade to 0 at $P_\text{tp}$ & -- & model assumption \\
 Gas--wall coefficient & Churchill--Chu & Churchill--Chu & correlation \\
-Wall--liquid above the triple point & Rohsenow, $C_{sf} = 0.013$, $n = 1.7$, or liquid free convection if larger; capped at 3000\,W\,m$^{-2}$K$^{-1}$ & same (both wall models) & correlation (literature constants) \\
-Wall--liquid on the plateau & Cooper at $P_\text{tp}$, capped at 3000\,W\,m$^{-2}$K$^{-1}$ & same (both wall models) & correlation \\
-Wall--dry ice in the descent, $h_{ws}$ & 20\,W\,m$^{-2}$K$^{-1}$ (sublimation film) & same (both wall models) & assumption (no liquid boils against the dry ice), chosen with the ECCSEL/SINTEF data in view and adopted for the lumped wall after comparison with both campaigns; Cooper boiling coefficient as sensitivity (Supporting Information) \\
+Wall--liquid & Rohsenow, $C_{sf} = 0.013$, $n = 1.7$, or liquid free convection if larger, above the triple point and on the plateau; capped at 3000\,W\,m$^{-2}$K$^{-1}$ & same (both wall models) & correlation (literature constants) \\
+Wall--dry ice in the descent, $h_{ws}$ & 20\,W\,m$^{-2}$K$^{-1}$ (sublimation film) & same (both wall models) & assumption (no liquid boils against the dry ice), chosen with the wall temperatures of both campaigns in view, not with the retained dry ice; boiling coefficient as sensitivity (Supporting Information) \\
 Energy carried by the evaporated and condensed mass & enthalpy of the saturated phase, with the boundary work between the zones & same & first law for each zone as an open system with a moving boundary; without the boundary work, and with $(h+u)/2$, as sensitivities (Supporting Information) \\
-$h_{gl}$ above triple & two-sided natural convection & same & correlation \\
-$h_{gl}$ on the plateau & 0 & 0 & lower bound (not fitted): conduction across the stably stratified vapour gives 0.04 \citep{Jamois2023} to 0.1\,W\,m$^{-2}$K$^{-1}$; consistent with the vapour superheat of CARDICE test 7 \\
+Vapour--condensate coefficient $h_{gl}$ & 0 & 0 & lower bound (not fitted): the superheated vapour is stably stratified above the cold condensate; conduction across it on the plateau gives 0.04 \citep{Jamois2023} to 0.15\,W\,m$^{-2}$K$^{-1}$; two-sided natural convection above the triple point as sensitivity (Supporting Information) \\
 $h_{gs}$ in the descent & 0 & 0 & not used (vapour--dry-ice exchange neglected); sensitivity in the Supporting Information \\
 Time step & 20\,s (gas), 5\,s (liquid) & 0.1\,s (0.02\,s fall-back) & numerical (convergence study) \\
 \bottomrule

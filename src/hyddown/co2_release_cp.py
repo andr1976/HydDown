@@ -152,8 +152,15 @@ class CO2ReleaseModelCP(CO2ReleaseModel):
         """
         if P >= self.P_TRIPLE_EOS:
             # one PS-flash, three extractions (vs three separate PropsSI re-flashes)
-            self._flash.update(CP.PSmass_INPUTS, P, s0)
-            return self._flash.hmass(), self._flash.rhomass(), self._flash.T(), 0.0
+            try:
+                self._flash.update(CP.PSmass_INPUTS, P, s0)
+                return self._flash.hmass(), self._flash.rhomass(), self._flash.T(), 0.0
+            except ValueError:
+                # CoolProp's triple pressure lies 24 Pa above the solid table's; between the two it
+                # has no saturation, and a vapour isentrope at the triple point falls below its
+                # minimum temperature. Resolve such a point on the sublimation side below.
+                if P > self.P_TRIPLE_EOS + 100.0:
+                    raise
         T = co2_solid.T_sub(P)
         hg, sg, vg = self._gasp(T, P)
         hs = co2_solid.h_solid(T); ss = co2_solid.s_solid(T); vs = co2_solid.v_solid(T)

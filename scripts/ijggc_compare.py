@@ -35,13 +35,13 @@ import os
 import sys
 import zipfile
 
+import CoolProp.CoolProp as CP  # load CoolProp before pandas/pyarrow, see the dev-wheel crash
 import numpy as np
 import pandas as pd
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "src"))
 sys.path.insert(0, os.path.join(REPO, "scripts"))
-import CoolProp.CoolProp as CP  # noqa: E402
 import ijggc_results as res  # noqa: E402
 
 # Table 7 of Hoydalsvik et al. (2026): single-phase-inlet windows [min]

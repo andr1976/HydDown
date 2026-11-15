@@ -424,6 +424,8 @@ class HydDown:
         # Reading heat transfer related data/information
         if "heat_transfer" in self.input:
             self.heat_method = self.input["heat_transfer"]["type"]
+            # nucleate boiling correlation of the wetted wall above the triple point
+            self.boiling_correlation = self.input["heat_transfer"].get("boiling", "rohsenow")
             if self.heat_method == "specified_h" or self.heat_method == "specified_U":
                 self.Tamb = self.input["heat_transfer"]["temp_ambient"]
             if self.heat_method == "specified_U":
@@ -1279,7 +1281,7 @@ class HydDown:
         self.T_vessel_wetted[i] = Tw
 
     def _two_zone_plateau_step(self, i):
-        """Two-zone triple-point plateau step: warm gas zone + adiabatic liquid/solid lever.
+        """Two-zone triple-point plateau step: warm gas zone + liquid/solid lever (wall-heated).
 
         The gas keeps its own (superheated) temperature - heated by the wall, decoupled
         from the cold liquid/solid by a near-zero interphase HTC - so the vessel reproduces
@@ -1418,9 +1420,9 @@ class HydDown:
                 self.tz_m_solid = m_s  # dry ice carried into the descent (warm gas kept)
 
     def _two_zone_descent_step(self, i):
-        """Two-zone sublimation descent: warm gas leaks/depressurises; the near-adiabatic
-        dry ice sublimes only enough to cool itself down the sublimation line, so most of
-        it is retained."""
+        """Two-zone sublimation descent: warm gas leaks/depressurises; the dry ice sublimes as
+        it cools down the sublimation line and as it receives heat from the condensate-contact
+        wall (and from the gas when solid_h_gas_solid > 0)."""
         rm = self.release_model
         dt = self.tstep
         V = self.vol
@@ -1833,7 +1835,7 @@ class HydDown:
 
         Two regimes:
         * while liquid remains - a two-zone plateau: a warm (superheated) gas zone plus
-          an adiabatic liquid/solid zone that does the freezing lever, coupled so the gas
+          a liquid/solid zone, heated by its wall, that does the freezing lever, coupled so the gas
           fills the vapour volume at the triple-point pressure. This reproduces the
           measured gas superheat and the liquid-freezes-to-dry-ice plateau.
         * once the liquid is exhausted - the single-zone sublimation descent (solid+gas
@@ -2834,6 +2836,7 @@ class HydDown:
                                         self.T_liquid[i - 1],      # Use liquid temperature
                                         self.transport_fluid_wet,
                                         self.fluid_liquid,         # Use liquid phase object at saturation
+                                        correlation=getattr(self, "boiling_correlation", "rohsenow"),
                                     )
                                 else:
                                     # No liquid - use gas-side coefficient
@@ -2850,6 +2853,7 @@ class HydDown:
                                         self.T_fluid[i - 1],
                                         self.transport_fluid_wet,
                                         self.fluid,
+                                        correlation=getattr(self, "boiling_correlation", "rohsenow"),
                                     )
                                 else:
                                     hiw = hi
@@ -2923,6 +2927,7 @@ class HydDown:
                                         self.T_liquid[i - 1],      # Use liquid temperature
                                         self.transport_fluid_wet,
                                         self.fluid_liquid,         # Use liquid phase object at saturation
+                                        correlation=getattr(self, "boiling_correlation", "rohsenow"),
                                     )
                                 else:
                                     # No liquid - use gas-side coefficient
@@ -2936,6 +2941,7 @@ class HydDown:
                                         self.T_fluid[i - 1],
                                         self.transport_fluid_wet,
                                         self.fluid,
+                                        correlation=getattr(self, "boiling_correlation", "rohsenow"),
                                     )
                                 else:
                                     hiw = hi
@@ -3238,6 +3244,7 @@ class HydDown:
                                 self.T_liquid[i - 1],      # Use liquid temperature
                                 self.transport_fluid_wet,
                                 self.fluid_liquid,         # Use liquid phase object at saturation
+                                correlation=getattr(self, "boiling_correlation", "rohsenow"),
                             )
                         else:
                             # No liquid - use gas-side coefficient
@@ -3254,6 +3261,7 @@ class HydDown:
                                 self.T_fluid[i - 1],
                                 self.transport_fluid_wet,
                                 self.fluid,
+                                correlation=getattr(self, "boiling_correlation", "rohsenow"),
                             )
                         else:
                             hiw = hi

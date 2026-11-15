@@ -3,112 +3,112 @@
   "T5": {
    "vapour_tc_spread_K": 12.108421647998151,
    "node_minus_tc_low_mid_top_K": [
-    5.906121191006365,
-    -0.9223356569455005,
-    -6.202300456991785
+    8.576276306089717,
+    1.7478194581378501,
+    -3.5321453419084334
    ],
-   "plateau_vapour_mass_kg": 20.697775164310553,
-   "enthalpy_5K_over_latent_solid_pct": 0.05936033806740126
+   "plateau_vapour_mass_kg": 20.308571519862742,
+   "enthalpy_5K_over_latent_solid_pct": 0.05634569759964143
   },
   "T7": {
    "vapour_tc_spread_K": 13.00023900191022,
    "node_minus_tc_low_mid_top_K": [
-    3.5857286833216606,
-    -3.98223837016449,
-    -9.41451031858856
+    4.651878202116386,
+    -2.916088851369764,
+    -8.348360799793832
    ],
-   "plateau_vapour_mass_kg": 20.682377258838088,
-   "enthalpy_5K_over_latent_solid_pct": 0.051721863348690555
+   "plateau_vapour_mass_kg": 20.555425503736902,
+   "enthalpy_5K_over_latent_solid_pct": 0.05088585802247797
   },
   "T9": {
    "vapour_tc_spread_K": 13.22668927780452,
    "node_minus_tc_low_mid_top_K": [
-    3.7411389572444778,
-    -4.295949901686673,
-    -9.485550320560044
+    4.288771566570367,
+    -3.7483172923607833,
+    -8.937917711234151
    ],
-   "plateau_vapour_mass_kg": 19.75560757958572,
-   "enthalpy_5K_over_latent_solid_pct": 0.03622525817629701
+   "plateau_vapour_mass_kg": 19.694237724451593,
+   "enthalpy_5K_over_latent_solid_pct": 0.0359818711280697
   },
   "Exp71": {
-   "Tgas_bias_K": -0.016530404600797383,
-   "Tgas_rmse_K": 8.287924414296386
+   "Tgas_bias_K": 0.1205383043405712,
+   "Tgas_rmse_K": 8.118687692856701
   },
   "Exp72": {
-   "Tgas_bias_K": 0.8831627932547641,
-   "Tgas_rmse_K": 5.404140142973417
+   "Tgas_bias_K": 1.0764941306642717,
+   "Tgas_rmse_K": 5.461233515607457
   },
   "Exp75": {
-   "Tgas_bias_K": 0.09133938942726078,
-   "Tgas_rmse_K": 4.770653429401562
+   "Tgas_bias_K": 0.17587699906311766,
+   "Tgas_rmse_K": 4.854704264890824
   }
  },
  "vapour_side_coefficient": {
   "T5_x0.5": {
-   "dryice_kg": 282.16749903067364,
-   "P_rmse_bar": 0.1747727338690756,
-   "M_rmse_pct": 4.820179257191324,
-   "Tgas_bias_K": -1.5478204966110303,
-   "Tgas_rmse_K": 7.10554176236586,
-   "Twg_rmse_K": 3.5518874925729444,
-   "t_tp_s": 14400.0,
-   "plateau_s": 19460.0,
-   "vapour_share_of_wall_heat_pct": 14.339759970379895
+   "dryice_kg": 288.71285699544126,
+   "P_rmse_bar": 0.15861832727606778,
+   "M_rmse_pct": 5.455468035821771,
+   "Tgas_bias_K": 0.3864432510377561,
+   "Tgas_rmse_K": 6.148518704046137,
+   "Twg_rmse_K": 4.190609400977732,
+   "t_tp_s": 13720.0,
+   "plateau_s": 19860.0,
+   "vapour_share_of_wall_heat_pct": 8.996070901917907
   },
   "T5_x1.0": {
-   "dryice_kg": 279.3068275002172,
-   "P_rmse_bar": 0.20378485042550062,
-   "M_rmse_pct": 4.525911700315359,
-   "Tgas_bias_K": -0.9151369151319733,
-   "Tgas_rmse_K": 5.8216719929471825,
-   "Twg_rmse_K": 3.4189273980227575,
-   "t_tp_s": 14700.0,
-   "plateau_s": 19240.0,
-   "vapour_share_of_wall_heat_pct": 18.10058793801474
+   "dryice_kg": 288.71734089971994,
+   "P_rmse_bar": 0.15973323682006196,
+   "M_rmse_pct": 5.465052824493031,
+   "Tgas_bias_K": 1.7372070511185034,
+   "Tgas_rmse_K": 5.363805185022656,
+   "Twg_rmse_K": 3.876635047195725,
+   "t_tp_s": 13720.0,
+   "plateau_s": 19960.0,
+   "vapour_share_of_wall_heat_pct": 10.053275983166994
   },
   "T5_x2.0": {
-   "dryice_kg": 276.7876891673025,
-   "P_rmse_bar": 0.2319818740864672,
-   "M_rmse_pct": 4.2683854684071365,
-   "Tgas_bias_K": -0.692328877485236,
-   "Tgas_rmse_K": 4.9484231740659155,
-   "Twg_rmse_K": 3.7136227136140683,
-   "t_tp_s": 14940.0,
-   "plateau_s": 19060.0,
-   "vapour_share_of_wall_heat_pct": 21.153769847590628
+   "dryice_kg": 288.71886993068955,
+   "P_rmse_bar": 0.16107834870370308,
+   "M_rmse_pct": 5.476600245861532,
+   "Tgas_bias_K": 2.5891729523707467,
+   "Tgas_rmse_K": 5.079583085115396,
+   "Twg_rmse_K": 3.6904756223864177,
+   "t_tp_s": 13760.0,
+   "plateau_s": 20000.0,
+   "vapour_share_of_wall_heat_pct": 10.792154869753622
   },
   "T7_x0.5": {
-   "dryice_kg": 321.5306332443538,
-   "P_rmse_bar": 0.2042066320299023,
-   "M_rmse_pct": 2.0422543280661447,
-   "Tgas_bias_K": -5.578657792542024,
-   "Tgas_rmse_K": 7.364654318886049,
-   "Twg_rmse_K": 2.2274091236381013,
-   "t_tp_s": 6560.0,
-   "plateau_s": 12180.0,
-   "vapour_share_of_wall_heat_pct": 8.635095269905783
+   "dryice_kg": 323.59054939182147,
+   "P_rmse_bar": 0.19191184977283415,
+   "M_rmse_pct": 2.2316168786599073,
+   "Tgas_bias_K": -4.842796923991113,
+   "Tgas_rmse_K": 6.582711854882635,
+   "Twg_rmse_K": 1.9318907625334218,
+   "t_tp_s": 6440.0,
+   "plateau_s": 12260.0,
+   "vapour_share_of_wall_heat_pct": 6.6111647537098674
   },
   "T7_x1.0": {
-   "dryice_kg": 320.3174111042915,
-   "P_rmse_bar": 0.21539685106264406,
-   "M_rmse_pct": 1.9080812412266297,
-   "Tgas_bias_K": -3.9409009108581676,
-   "Tgas_rmse_K": 5.356138548015632,
-   "Twg_rmse_K": 2.93138416863932,
-   "t_tp_s": 6640.0,
-   "plateau_s": 12100.0,
-   "vapour_share_of_wall_heat_pct": 11.398058474441399
+   "dryice_kg": 323.5814538606521,
+   "P_rmse_bar": 0.18989587534792665,
+   "M_rmse_pct": 2.2088810168423265,
+   "Tgas_bias_K": -2.883800749117287,
+   "Tgas_rmse_K": 4.3923756796188655,
+   "Twg_rmse_K": 2.2935693641872965,
+   "t_tp_s": 6440.0,
+   "plateau_s": 12220.0,
+   "vapour_share_of_wall_heat_pct": 7.810506005995893
   },
   "T7_x2.0": {
-   "dryice_kg": 319.12721505988867,
-   "P_rmse_bar": 0.2278407691303958,
-   "M_rmse_pct": 1.783046454578746,
-   "Tgas_bias_K": -2.946965636797842,
-   "Tgas_rmse_K": 4.042350379089978,
-   "Twg_rmse_K": 3.6116516885169565,
-   "t_tp_s": 6720.0,
-   "plateau_s": 12020.0,
-   "vapour_share_of_wall_heat_pct": 13.876357703487862
+   "dryice_kg": 323.5743084830241,
+   "P_rmse_bar": 0.189755536244199,
+   "M_rmse_pct": 2.1958280901229,
+   "Tgas_bias_K": -1.591376920309048,
+   "Tgas_rmse_K": 3.0002097866888673,
+   "Twg_rmse_K": 2.602702447956086,
+   "t_tp_s": 6440.0,
+   "plateau_s": 12180.0,
+   "vapour_share_of_wall_heat_pct": 8.697176574523422
   }
  },
  "downstream_solid": {
@@ -158,51 +158,51 @@
    },
    "Exp71": {
     "max_x_solid_after_5s": 0.0,
-    "max_x_solid_vapour_5K_colder": 0.002333572936828121,
+    "max_x_solid_vapour_5K_colder": 0.002354353475827353,
     "max_x_solid_incl_dense_flash": 0.3112302125337165
    },
    "Exp72": {
-    "max_x_solid_after_5s": 0.0049896463523047,
-    "max_x_solid_vapour_5K_colder": 0.0049896463523047,
+    "max_x_solid_after_5s": 0.004990245799408877,
+    "max_x_solid_vapour_5K_colder": 0.004990245799408877,
     "max_x_solid_incl_dense_flash": 0.31112018851566836
    },
    "Exp75": {
-    "max_x_solid_after_5s": 0.011364525659583236,
-    "max_x_solid_vapour_5K_colder": 0.011364525659583236,
+    "max_x_solid_after_5s": 0.011365568725986708,
+    "max_x_solid_vapour_5K_colder": 0.011365568725986708,
     "max_x_solid_incl_dense_flash": 0.3104964032534535
    }
   }
  },
  "level_swell": {
   "T5": {
-   "jg_over_U_median": 0.002702114199973046,
-   "jg_over_U_max": 0.002728171887538427,
-   "U_inf_m_s": 0.15717948452507263
+   "jg_over_U_median": 0.0026740941974096014,
+   "jg_over_U_max": 0.0027182102858820745,
+   "U_inf_m_s": 0.15675928794164462
   },
   "T7": {
-   "jg_over_U_median": 0.004638990341613292,
-   "jg_over_U_max": 0.004716560232725732,
-   "U_inf_m_s": 0.15898008188186558
+   "jg_over_U_median": 0.0046078602753324704,
+   "jg_over_U_max": 0.004689402109250409,
+   "U_inf_m_s": 0.15882095604231716
   },
   "T9": {
-   "jg_over_U_median": 0.004261095123129933,
-   "jg_over_U_max": 0.004411415467099619,
-   "U_inf_m_s": 0.16144781767052985
+   "jg_over_U_median": 0.004258386069965854,
+   "jg_over_U_max": 0.0043836854965594385,
+   "U_inf_m_s": 0.16141318880712327
   },
   "Exp71": {
-   "jg_over_U_median": 0.7046810550457312,
-   "jg_over_U_max": 0.9197060130501759,
-   "U_inf_m_s": 0.15148683502648858
+   "jg_over_U_median": 0.7044998461470949,
+   "jg_over_U_max": 0.9164554449108888,
+   "U_inf_m_s": 0.15150681130399093
   },
   "Exp72": {
-   "jg_over_U_median": 0.46886970555051455,
+   "jg_over_U_median": 0.4679210696063897,
    "jg_over_U_max": 1.0590444335008606,
-   "U_inf_m_s": 0.1501078053190776
+   "U_inf_m_s": 0.15014548699466423
   },
   "Exp75": {
-   "jg_over_U_median": 0.22767181661658892,
+   "jg_over_U_median": 0.22649825909010238,
    "jg_over_U_max": 1.152137976480192,
-   "U_inf_m_s": 0.1477542987022753
+   "U_inf_m_s": 0.1477696248402227
   }
  },
  "plateau_undershoot": {
@@ -247,12 +247,12 @@
   "cardice": {
    "tau_wall_s": 227.448,
    "t_2bar_s": [
-    5035.0,
-    37920.0
+    5015.0,
+    37680.0
    ],
    "ratio": [
-    22.136928001125533,
-    166.71942597868522
+    22.04899581442791,
+    165.6642397383138
    ],
    "delta": 0.054,
    "k": 45.0,
@@ -263,11 +263,11 @@
    "tau_wall_s": 158.30314814814815,
    "t_2bar_s": [
     62.300000000000615,
-    567.5000000000605
+    565.1000000000599
    ],
    "ratio": [
     0.393548711625729,
-    3.5848939622411367
+    3.5697331772025818
    ],
    "delta": 0.0254,
    "k": 16.2,
@@ -289,181 +289,181 @@
    "x": 0.00041,
    "dT_fus_K": 0.018013016347405694,
    "T5": {
-    "dP_worst_bar": 0.08792114892275102,
-    "vented_vapour_inventories": 14.875539266769325
+    "dP_worst_bar": 0.09270404372181941,
+    "vented_vapour_inventories": 14.83920593167383
    },
    "T7": {
-    "dP_worst_bar": 0.08595064854715515,
-    "vented_vapour_inventories": 10.4122647555688
+    "dP_worst_bar": 0.08851508557746847,
+    "vented_vapour_inventories": 10.443130074918418
    },
    "T9": {
-    "dP_worst_bar": 0.10718643778379397,
-    "vented_vapour_inventories": 6.70731796087484
+    "dP_worst_bar": 0.1094006257755906,
+    "vented_vapour_inventories": 6.704175686544753
    },
    "Exp71": {
-    "dP_worst_bar": 0.18043670950416327,
-    "vented_vapour_inventories": 54.386904279700396
+    "dP_worst_bar": 0.1804882055342248,
+    "vented_vapour_inventories": 54.40590497731077
    },
    "Exp72": {
-    "dP_worst_bar": 0.17952621821358725,
-    "vented_vapour_inventories": 55.68201581957611
+    "dP_worst_bar": 0.17966340466260547,
+    "vented_vapour_inventories": 55.7352117261816
    },
    "Exp75": {
-    "dP_worst_bar": 0.1821637098003688,
-    "vented_vapour_inventories": 58.460665324342955
+    "dP_worst_bar": 0.18254785413330213,
+    "vented_vapour_inventories": 58.58094366749822
    }
   },
   "1mol%": {
    "x": 0.01,
    "dT_fus_K": 0.4393418621318463,
    "T5": {
-    "dP_worst_bar": 2.144418266408561,
-    "vented_vapour_inventories": 14.875539266769325
+    "dP_worst_bar": 2.2610742371175463,
+    "vented_vapour_inventories": 14.83920593167383
    },
    "T7": {
-    "dP_worst_bar": 2.0963572816379306,
-    "vented_vapour_inventories": 10.4122647555688
+    "dP_worst_bar": 2.158904526279719,
+    "vented_vapour_inventories": 10.443130074918418
    },
    "T9": {
-    "dP_worst_bar": 2.6143033605803416,
-    "vented_vapour_inventories": 6.70731796087484
+    "dP_worst_bar": 2.668307945746113,
+    "vented_vapour_inventories": 6.704175686544753
    },
    "Exp71": {
-    "dP_worst_bar": 4.400895353760079,
-    "vented_vapour_inventories": 54.386904279700396
+    "dP_worst_bar": 4.402151354493287,
+    "vented_vapour_inventories": 54.40590497731077
    },
    "Exp72": {
-    "dP_worst_bar": 4.3786882491118835,
-    "vented_vapour_inventories": 55.68201581957611
+    "dP_worst_bar": 4.382034260063548,
+    "vented_vapour_inventories": 55.7352117261816
    },
    "Exp75": {
-    "dP_worst_bar": 4.443017312204117,
-    "vented_vapour_inventories": 58.460665324342955
+    "dP_worst_bar": 4.452386686178101,
+    "vented_vapour_inventories": 58.58094366749822
    }
   }
  },
  "vapour_supersaturation": {
   "T5": {
    "release": "gas",
-   "model_max_K": -20.917231405410718,
-   "t_s": 34040.0,
-   "P_bar": 4.858739811506247,
+   "model_max_K": -23.147917445581697,
+   "t_s": 33780.0,
+   "P_bar": 4.866445420280394,
    "model_time_above_0p5K_s": 0.0
   },
   "T6": {
    "release": "liquid",
-   "model_max_K": -28.699664620404064,
-   "t_s": 8925.0,
-   "P_bar": 5.144678783543041,
+   "model_max_K": -29.06118879948147,
+   "t_s": 8930.0,
+   "P_bar": 5.058842645570824,
    "model_time_above_0p5K_s": 0.0,
    "meas_max_K": -0.7596646705090393
   },
   "T7": {
    "release": "gas",
-   "model_max_K": -16.15402274520349,
-   "t_s": 18880.0,
-   "P_bar": 4.667692885624075,
+   "model_max_K": -16.804709218496157,
+   "t_s": 18800.0,
+   "P_bar": 4.659723643990334,
    "model_time_above_0p5K_s": 0.0
   },
   "T8": {
    "release": "liquid",
-   "model_max_K": -18.71891161327784,
-   "t_s": 3655.0,
-   "P_bar": 5.174039213584455,
+   "model_max_K": -18.694798574469814,
+   "t_s": 3640.0,
+   "P_bar": 5.156576071966071,
    "model_time_above_0p5K_s": 0.0,
    "meas_max_K": -16.891561120776785
   },
   "T9": {
    "release": "gas",
-   "model_max_K": -10.384975325113771,
-   "t_s": 21360.0,
-   "P_bar": 4.666182797400145,
+   "model_max_K": -10.624536011874284,
+   "t_s": 21340.0,
+   "P_bar": 4.641965413772635,
    "model_time_above_0p5K_s": 0.0
   },
   "T10": {
    "release": "liquid",
-   "model_max_K": -9.484416238028643,
-   "t_s": 8285.0,
-   "P_bar": 5.175269248939223,
+   "model_max_K": -9.654419228923814,
+   "t_s": 8300.0,
+   "P_bar": 5.171739714485611,
    "model_time_above_0p5K_s": 0.0,
    "meas_max_K": -6.541610156901356
   },
   "Exp71": {
    "release": "gas",
-   "model_max_K": 2.8788784461205523,
-   "t_s": 197.59999999999306,
-   "P_bar": 2.546795944544358,
-   "model_time_above_0p5K_s": 10.699999999999392,
-   "vapour_kg": 0.3625891904010612,
-   "deposit_g": 1.5679929789815918
+   "model_max_K": 2.9090324052260144,
+   "t_s": 196.49999999999312,
+   "P_bar": 2.5475600303525465,
+   "model_time_above_0p5K_s": 10.799999999999386,
+   "vapour_kg": 0.3623181272826536,
+   "deposit_g": 1.5833333928992839
   },
   "Exp72": {
    "release": "gas",
-   "model_max_K": -2.607943358510454,
-   "t_s": 282.7999999999958,
-   "P_bar": 2.8683595418651198,
+   "model_max_K": -2.6292433850372845,
+   "t_s": 281.19999999999544,
+   "P_bar": 2.86257519058439,
    "model_time_above_0p5K_s": 0.0
   },
   "Exp75": {
    "release": "gas",
-   "model_max_K": -12.756351312611798,
-   "t_s": 541.2000000000545,
-   "P_bar": 3.4911723956901533,
+   "model_max_K": -12.822194904188962,
+   "t_s": 538.900000000054,
+   "P_bar": 3.487283510201021,
    "model_time_above_0p5K_s": 0.0
   },
   "Exp52": {
    "release": "liquid",
-   "model_max_K": 14.850231816047284,
+   "model_max_K": 14.851947234907101,
    "t_s": 68.5600000000035,
-   "P_bar": 1.7990854795481221,
+   "P_bar": 1.7990153980593582,
    "model_time_above_0p5K_s": 17.93999999999815,
-   "vapour_kg": 0.31174567771825995,
-   "deposit_g": 6.772386625818483,
+   "vapour_kg": 0.3117372080900095,
+   "deposit_g": 6.772958921109646,
    "meas_max_K": 2.824961664601915
   },
   "Exp53": {
    "release": "liquid",
-   "model_max_K": 11.93283805742891,
+   "model_max_K": 11.931422632656194,
    "t_s": 62.200000000000614,
-   "P_bar": 2.017080389635585,
+   "P_bar": 2.0170616372148165,
    "model_time_above_0p5K_s": 16.099999999999802,
-   "vapour_kg": 0.3420973788941664,
-   "deposit_g": 6.033669392668929,
+   "vapour_kg": 0.3420913580392418,
+   "deposit_g": 6.0328387630433955,
    "meas_max_K": 3.614009936919132
   },
   "Exp56": {
    "release": "liquid",
-   "model_max_K": 3.3035567698733814,
-   "t_s": 98.15999999999761,
-   "P_bar": 2.5935917633585177,
-   "model_time_above_0p5K_s": 12.439999999997525,
-   "vapour_kg": 0.4148418774724524,
-   "deposit_g": 2.0635433334674254,
+   "model_max_K": 1.462592946316704,
+   "t_s": 98.89999999999866,
+   "P_bar": 2.401686790490309,
+   "model_time_above_0p5K_s": 7.099999999999596,
+   "vapour_kg": 0.3809002541124877,
+   "deposit_g": 0.8306340849173094,
    "meas_max_K": 3.338906959047989
   },
   "Exp57": {
    "release": "liquid",
-   "model_max_K": 3.447041064920228,
+   "model_max_K": 3.45740504810459,
    "t_s": 86.41999999999994,
-   "P_bar": 3.2670471161543384,
-   "model_time_above_0p5K_s": 12.81999999999745,
-   "vapour_kg": 0.520353364026113,
-   "deposit_g": 2.775021528331928,
+   "P_bar": 3.2669366823088977,
+   "model_time_above_0p5K_s": 12.859999999997441,
+   "vapour_kg": 0.5203682954761062,
+   "deposit_g": 2.7834745369627023,
    "meas_max_K": 4.400853277226773
   },
   "Exp45": {
    "release": "liquid",
-   "model_max_K": -16.04662675622086,
-   "t_s": 193.99999999999326,
-   "P_bar": 3.4163161925567693,
+   "model_max_K": -2.9639227925427463,
+   "t_s": 180.59999999999403,
+   "P_bar": 5.169006258946902,
    "model_time_above_0p5K_s": 0.0,
    "meas_max_K": 0.7871777533395843
   },
   "Exp46": {
    "release": "liquid",
-   "model_max_K": -6.77303832549012,
-   "t_s": 163.09999999999502,
-   "P_bar": 5.1694639955297745,
+   "model_max_K": -6.640750853465562,
+   "t_s": 163.38000000000977,
+   "P_bar": 5.176425043883325,
    "model_time_above_0p5K_s": 0.0,
    "meas_max_K": 1.4584618851931879
   }

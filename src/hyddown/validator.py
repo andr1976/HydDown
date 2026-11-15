@@ -230,12 +230,14 @@ def validate_mandatory_ruleset(input):
                 "D_throat",
                 "q_outer",
                 "scaling",
+                "boiling",
             ],
             "schema": {
                 "type": {
                     "type": "string",
                     "allowed": ["specified_Q", "specified_h", "specified_U", "s-b", "specified_q"],
                 },
+                "boiling": {"required": False, "type": "string", "allowed": ["rohsenow", "cooper"]},
                 "Q_fix": {"required": False, "type": "number"},
                 "U_fix": {"required": False, "type": "number", "min": 0},
                 "temp_ambient": {"required": False, "type": "number", "min": 0},
@@ -566,6 +568,7 @@ def heat_transfer_validation(input):
                         "temp_ambient",
                         "type",
                         "D_throat",
+                        "boiling",
                     ],
                     "schema": {
                         "type": {"type": "string", "allowed": ["specified_h"]},
@@ -573,6 +576,7 @@ def heat_transfer_validation(input):
                         "h_outer": {"required": True, "type": "number", "min": 0},
                         "h_inner": {"required": True, "type": ["number", "string"]},
                         "D_throat": {"required": False, "type": "number", "min": 0},
+                        "boiling": {"required": False, "type": "string", "allowed": ["rohsenow", "cooper"]},
                     },
                 },
             }

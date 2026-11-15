@@ -4,9 +4,9 @@ in the fast ECCSEL/SINTEF vapour-space releases Exp71 and Exp72.
 Four runs per test, from the paper inputs (paper/supplementary/sintef), the wall--dry-ice contact
 acting in the descent only:
   * lumped two-node wall, 20 W/m2K sublimation-film contact (paper);
-  * lumped two-node wall, Cooper boiling coefficient (solid_descent_contact = boiling);
+  * lumped two-node wall, Rohsenow boiling coefficient (solid_descent_contact = boiling);
   * two-dimensional wall, 20 W/m2K sublimation-film contact (paper);
-  * two-dimensional wall, 3000 W/m2K contact (the cap of the Cooper coefficient).
+  * two-dimensional wall, 3000 W/m2K contact (the cap of the boiling coefficient).
 Reports the RMS deviation from the twelve wall thermocouples at three times (as Fig. 8), the
 time-series RMS of the condensate-contact wall, the retained dry ice and the plateau duration.
 
@@ -33,7 +33,7 @@ HEIGHTS = np.array([0.95, 0.77, 0.59, 0.41, 0.23, 0.05])  # wall thermocouples T
 VARIANTS = {}  # name -> (test, 2-D wall, overrides, label)
 for c in ("Exp72", "Exp71"):
     VARIANTS[f"{c}_L20"] = (c, False, {}, "lumped, 20\\,W\\,m$^{-2}$K$^{-1}$ (paper)")
-    VARIANTS[f"{c}_Lcooper"] = (c, False, {"solid_descent_contact": "boiling"}, "lumped, Cooper")
+    VARIANTS[f"{c}_Lboil"] = (c, False, {"solid_descent_contact": "boiling"}, "lumped, boiling")
     VARIANTS[f"{c}_D20_2d"] = (c, True, {}, "2-D, 20\\,W\\,m$^{-2}$K$^{-1}$ (paper)")
     VARIANTS[f"{c}_D3000_2d"] = (c, True, {"solid_h_wall_solid": 3000.0}, "2-D, 3000\\,W\\,m$^{-2}$K$^{-1}$")
 

@@ -50,7 +50,7 @@ axA.text(r_in * 0.5, Llev / 2, "liquid /\nsolid zone", ha="center", va="center",
 axA.annotate("Churchill-Chu\nfree convection", xy=(r_in, (z_flt + Llev) / 2 + 0.1),
              xytext=(r_lid * 0.62, 0.86), fontsize=7.5, color=RED, ha="left",
              arrowprops=dict(arrowstyle="->", color=RED, lw=1.0))
-axA.annotate("Cooper pool\nboiling", xy=(r_in, Llev / 2), xytext=(r_lid * 0.62, 0.30),
+axA.annotate("Rohsenow\nnucleate boiling", xy=(r_in, Llev / 2), xytext=(r_lid * 0.62, 0.30),
              fontsize=7.5, color=RED, ha="left",
              arrowprops=dict(arrowstyle="->", color=RED, lw=1.0))
 # adiabatic outer BC

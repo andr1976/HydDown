@@ -24,7 +24,7 @@ import math
 from scipy import optimize
 from CoolProp.CoolProp import PropsSI
 import CoolProp.CoolProp as CP
-from ht import Rohsenow
+from ht import Rohsenow, Cooper
 
 
 def Gr(L, Tfluid, Tvessel, P, species):
@@ -402,7 +402,7 @@ def h_inside_liquid(L, Tvessel, Tfluid, fluid):
     return h_inner
 
 
-def h_inside_wetted(L, Tvessel, Tfluid, fluid, master_fluid):
+def h_inside_wetted(L, Tvessel, Tfluid, fluid, master_fluid, correlation="rohsenow"):
     """
     Calculation of internal heat transfer coefficient for boiling liquid
 
@@ -416,6 +416,9 @@ def h_inside_wetted(L, Tvessel, Tfluid, fluid, master_fluid):
         Temperature of the vessel wall (bulk)
     fluid : obj
             Gas object equilibrated at film temperature
+    correlation : str
+        Nucleate boiling correlation: "rohsenow" (default) or "cooper" (reduced-pressure
+        correlation at the saturation pressure of master_fluid, roughness 1 micron)
 
     Returns
     ----------
@@ -429,6 +432,14 @@ def h_inside_wetted(L, Tvessel, Tfluid, fluid, master_fluid):
     # Check if sigma is very small (near critical point) to avoid division by zero
     if sigma < 1e-6:
         h_boil = 0
+    elif correlation == "cooper":
+        h_boil = Cooper(
+            P=master_fluid.p(),
+            Pc=master_fluid.p_critical(),
+            MW=master_fluid.molar_mass() * 1000.0,
+            Te=max((Tvessel - Tfluid), 0),
+            Rp=1e-6,
+        )
     else:
         h_boil = Rohsenow(
             rhol=master_fluid.saturated_liquid_keyed_output(CP.iDmass),

@@ -5,8 +5,10 @@ from the paper configuration:
     = false), and the energy treatment of the submitted version: (h+u)/2 transferred with the
     evaporated and condensed mass and no boundary work;
   * CARDICE wall: the 54 mm mean shell instead of the 72.7 mm wall of the documented vessel mass;
-  * wall--dry-ice contact of the lumped wall in the descent: the Cooper boiling coefficient
-    (release.solid_descent_contact = boiling) instead of the 20 W/m2K sublimation film.
+  * wall--dry-ice contact of the lumped wall in the descent: the Rohsenow boiling coefficient of the
+    plateau (release.solid_descent_contact = boiling) instead of the 20 W/m2K sublimation film;
+  * vapour--condensate coefficient above the triple point: two-sided natural convection
+    (calculation.h_gas_liquid = calc_two_sided) instead of 0.
 
 Output: paper/revision/metrics/model_choices.json and table_model_choices.tex. Runs are cached in
 validation/ijggc/runs/choices/ (git-ignored); the paper runs are read from validation/ijggc/runs/.
@@ -33,7 +35,8 @@ VARIANTS = {  # name: (label, overrides as (section, key, value))
     "submitted": ("$(h+u)/2$, no boundary work", [("calculation", "flow_work_fraction", 0.5),
                                                    ("calculation", "zone_boundary_work", False)]),
     "wall54": ("54\\,mm wall", [("vessel", "thickness", 0.054)]),
-    "cooper": ("Cooper contact in the descent", [("release", "solid_descent_contact", "boiling")]),
+    "boiling": ("boiling contact in the descent", [("release", "solid_descent_contact", "boiling")]),
+    "hglcorr": ("$h_{gl}$ two-sided above $P_\\text{tp}$", [("calculation", "h_gas_liquid", "calc_two_sided")]),
 }
 
 

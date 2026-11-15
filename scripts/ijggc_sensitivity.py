@@ -21,6 +21,7 @@ import sys
 import warnings
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
+import CoolProp  # noqa: F401  (load CoolProp before pandas/pyarrow, see the dev-wheel crash)
 import numpy as np
 import yaml
 

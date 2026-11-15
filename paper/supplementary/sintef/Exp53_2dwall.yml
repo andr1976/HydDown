@@ -28,7 +28,7 @@ calculation:
   non_equilibrium: true
   conserve_wall_energy: true
   flow_work_fraction: 1.0
-  h_gas_liquid: calc_two_sided
+  h_gas_liquid: 0.0
 valve:
   flow: discharge
   type: none
@@ -42,7 +42,7 @@ release:
   atm_pressure: 101325.0
   eos: CoolProp
   solid_in_vessel: true
-  solid_h_inner: cooper
+  solid_h_inner: calc
   solid_descent_contact: film
   solid_h_gas_wall: churchill
   solid_h_gas_liquid: 0.0

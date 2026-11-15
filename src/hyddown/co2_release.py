@@ -204,13 +204,13 @@ class CO2ReleaseModel:
 
         A warm gas zone leaks and depressurises; the solid rides the sublimation line,
         subliming (a) to cool itself as the pressure falls and (b) from the gas->solid
-        interphase heat ``UA_gs*(T_g - T_s)``. That interphase term both cools the gas and
-        sublimes extra dry ice - the single lever that trades gas superheat against
-        retained solid. With ``UA_gs = 0`` the solid is adiabatic and mostly retained.
+        interphase heat ``UA_gs*(T_g - T_s)``, which both cools the gas and sublimes extra dry
+        ice. With ``UA_gs = 0`` (the default) the bed receives heat only from the wall
+        (``exact=True``, see below).
 
         Energy-consistent option (``exact=True``): the latent heat is the local
-        h_vap(T_s, P) - h_s(T_s) and the bed self-cooling uses the tabulated solid enthalpy
-        instead of the triple-point constants, without clipping: if T_sub(P) rises over a step
+        h_vap(T_s, P) - h_s(T_s) and the bed self-cooling uses the tabulated solid internal energy
+        (incompressible solid) instead of the triple-point constants, without clipping: if T_sub(P) rises over a step
         the bed warms by vapour deposition rather than for free. A condensate-contact wall of
         heat capacity ``C_wall`` [J/K], at ``T_wall_prev`` and receiving ``Q_wall_ext`` [W] from
         outside, exchanges with the bed it is buried against through the conductance ``UA_wall``
@@ -799,7 +799,7 @@ class CO2ReleaseModel:
     def two_zone_plateau_step(self, m_g, U_g, M_ls, U_ls, Q_wg, Q_gl, dt, Cd, area, V, Q_wl=0.0):
         """One timestep of the two-zone triple-point plateau.
 
-        A warm (superheated) gas zone and an adiabatic liquid/solid zone, coupled so the
+        A warm (superheated) gas zone and a wall-heated liquid/solid zone, coupled so the
         gas exactly fills ``V - V_ls`` at the triple-point pressure. ``Q_wg`` is the wall
         heat into the gas [W] and ``Q_gl`` the (usually small) gas->liquid/solid interphase
         heat [W]; both are supplied by the caller so no wall model lives here.
@@ -815,9 +815,9 @@ class CO2ReleaseModel:
         condensing onto the condensate), as at the hand-off from slightly above the triple
         point.
 
-        Keeping the *gas* interphase heat ``Q_gl`` out of the liquid/solid zone is what lets
-        the liquid freeze rather than the warm gas melting it back - the physical lever the
-        CARDICE data shows (35 C gas superheat over a triple-point-pinned liquid/solid).
+        The gas interphase heat ``Q_gl`` leaves the gas and enters the liquid/solid zone; with
+        the stably stratified vapour it is small (zero in the paper inputs), so that the liquid
+        freezes while the gas stays superheated, as measured in CARDICE.
 
         Returns the updated (m_g, U_g, M_ls, U_ls) plus the resolved m_l, m_s, T_g [K],
         mdot [kg/s] and the vaporisation rate.

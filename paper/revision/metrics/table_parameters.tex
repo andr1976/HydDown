@@ -4,13 +4,13 @@ Parameter & CARDICE & ECCSEL/SINTEF & Basis \\
 \midrule
 Wall thickness & 72.7\,mm (total mass 4.8\,t incl.\ flanges) & 25.4\,mm shell & CARDICE: adjusted to the documented vessel mass (mean shell 54\,mm, as sensitivity in the Supporting Information); SINTEF: measured \\
 External coefficient & 4.3\,W\,K$^{-1}$ (0.465\,W\,m$^{-2}$K$^{-1}$), $T_\text{amb} = 10\,^\circ$C & 0 (adiabatic) & measured in a cooling test \citep{Jamois2023}, $T_\text{amb}$ assumed; ECCSEL/SINTEF: insulated, outer boundary adiabatic \\
-$C_{d,\mathrm{gas}}$ & 0.84 & 1.0 & fixed in advance (not fitted); data imply 0.86--0.92; ECCSEL/SINTEF: smooth nozzle, frictionless HEM \\
+$C_{d,\mathrm{gas}}$ & 0.84 & 1.0 & assumed (not fitted); data imply 0.86--0.92; ECCSEL/SINTEF: smooth nozzle, frictionless HEM \\
 $C_{d,\mathrm{liq}}$ & 0.62 & 1.0 & literature \citep{Darby2004}; ECCSEL/SINTEF as above \\
 $N$ (liquid) & 0.185, 0.584, 0.025 (tests 6, 8, 10) & 0 & fitted with the full model: measured steady liquid drain rate \\
 $N$ pressure dependence & linear fade to 0 at $P_\text{tp}$ & -- & model assumption \\
-Wall--dry ice in the descent, $h_{ws}$ & 20\,W\,m$^{-2}$K$^{-1}$ (sublimation film) & same (both wall models) & assumption (no liquid boils against the dry ice), chosen with the ECCSEL/SINTEF data in view and adopted for the lumped wall after comparison with both campaigns; Cooper boiling coefficient as sensitivity (Supporting Information) \\
+Wall--dry ice in the descent, $h_{ws}$ & 20\,W\,m$^{-2}$K$^{-1}$ (sublimation film) & same (both wall models) & assumption (no liquid boils against the dry ice), chosen with the wall temperatures of both campaigns in view, not with the retained dry ice; boiling coefficient as sensitivity (Supporting Information) \\
 Energy carried by the evaporated and condensed mass & enthalpy of the saturated phase, with the boundary work between the zones & same & first law for each zone as an open system with a moving boundary; without the boundary work, and with $(h+u)/2$, as sensitivities (Supporting Information) \\
-$h_{gl}$ on the plateau & 0 & 0 & lower bound (not fitted): conduction across the stably stratified vapour gives 0.04 \citep{Jamois2023} to 0.1\,W\,m$^{-2}$K$^{-1}$; consistent with the vapour superheat of CARDICE test 7 \\
+Vapour--condensate coefficient $h_{gl}$ & 0 & 0 & lower bound (not fitted): the superheated vapour is stably stratified above the cold condensate; conduction across it on the plateau gives 0.04 \citep{Jamois2023} to 0.15\,W\,m$^{-2}$K$^{-1}$; two-sided natural convection above the triple point as sensitivity (Supporting Information) \\
 $h_{gs}$ in the descent & 0 & 0 & not used (vapour--dry-ice exchange neglected); sensitivity in the Supporting Information \\
 \bottomrule
 \end{tabular}
