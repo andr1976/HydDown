@@ -1,8 +1,9 @@
 """Solid CO2 (dry-ice) property tables for HydDown's CoolProp-only CO2 release model.
 
-Generated OFFLINE by scripts/gen_co2_solid.py from thermopack GERG-2008 + the Hammer solid-CO2
-model, then re-referenced into CoolProp's enthalpy/entropy basis via the physical latent heat of
-sublimation at each temperature. The RUNTIME needs only CoolProp + numpy - NOT thermopack.
+Generated OFFLINE by scripts/gen_co2_solid.py from thermopack GERG-2008 + its solid-CO2 model (the
+Gibbs-energy EOS of Jaeger & Span, J. Chem. Eng. Data 57 (2012) 590-597), then re-referenced into
+CoolProp's enthalpy/entropy basis via the physical latent heat of sublimation at each temperature.
+The RUNTIME needs only CoolProp + numpy - NOT thermopack.
 
 All quantities are mass-specific, tabulated along the sublimation line P_sub(T) (the solid is
 nearly incompressible, so the weak pressure dependence off the line is neglected). Values are in

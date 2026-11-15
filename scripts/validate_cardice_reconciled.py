@@ -41,15 +41,23 @@ def rd(pfx, kind):
     return pd.read_excel(find(pfx, kind), header=None, engine="calamine").iloc[1:].apply(pd.to_numeric, errors="coerce")
 
 
-def merge_across_gaps(t, vals, destep=False, thr=5.0):
-    """Merge across acquisition gaps (e.g. T10's 385 s outage at ~2.2 h, stored as NaN rows).
+# Tests whose acquisition gap is closed. Only T10: over its 385 s gap at 2.24 h the inventory falls by
+# 0.1 kg against 5.4 kg at the preceding rate, so the release did not proceed during the gap. Over the
+# gaps of T5 (731 s at 5.11 h), T7 (449 s at 2.04 h) and T9 (110 s at 1.83 h) the inventory falls by
+# what the preceding flow gives in the gap (6.0/7.3, 9.0/8.6, 2.0/2.0 kg): real time passed, and the
+# time axis is kept.
+COLLAPSE_GAPS = {10}
 
-    Drops NaN-time samples (carrying ``vals`` along so they stay aligned), then closes time gaps:
-    where a step exceeds ``thr`` x the median step, all subsequent samples are shifted earlier so
-    the gap collapses to one normal step. With ``destep=True`` the value step across each gap is
-    also removed so the series is continuous - the process evolved during the outage (the fluid
-    warmed ~1-2 C over T10's gap), which otherwise reads as a spurious jump. Use destep for the
-    fluctuating temperature channels; time-only for monotonic P / mass.
+
+def merge_across_gaps(t, vals, destep=False, thr=5.0, collapse=True):
+    """Handle acquisition gaps (e.g. T10's 385 s outage at ~2.2 h, stored as NaN rows).
+
+    Drops NaN-time samples (carrying ``vals`` along so they stay aligned). A gap is a step exceeding
+    ``thr`` x the median step. With ``collapse=True`` all subsequent samples are shifted earlier so
+    the gap collapses to one normal step, and with ``destep=True`` the value step across each gap is
+    also removed (use for the temperature channels; time-only for P / mass). With ``collapse=False``
+    the time axis is kept and a NaN sample is inserted in each gap, so that interpolation and plots
+    do not bridge it. Callers pass ``collapse=n in COLLAPSE_GAPS``.
 
     ``vals`` is 1-D or 2-D (rows = series) sharing ``t``'s length. Returns (t2, vals2)."""
     t = np.asarray(t, dtype=float)
@@ -61,6 +69,11 @@ def merge_across_gaps(t, vals, destep=False, thr=5.0):
         dt = np.diff(t)
         med = np.nanmedian(dt[dt > 0])
         isgap = np.isfinite(dt) & (dt > thr * med)
+        if not collapse:
+            j = np.where(isgap)[0]
+            t = np.insert(t, j + 1, 0.5 * (t[j] + t[j + 1]))
+            v2 = np.insert(v2, j + 1, np.nan, axis=1)
+            return t, (v2 if v.ndim > 1 else v2[0])
         t = t - np.concatenate([[0.0], np.cumsum(np.where(isgap, dt - med, 0.0))])
         if destep:
             for j in np.where(isgap)[0]:

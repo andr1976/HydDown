@@ -58,7 +58,7 @@ def plot_test(t, pfx):
     P = vcr.rd(pfx, "pressures"); M = vcr.rd(pfx, "mass-flowrate")
     IT = vcr.rd(pfx, "internal-temperatures"); WT = vcr.rd(pfx, "inside-wall-temperatures")
     okp = np.isfinite(P.iloc[:, 0].values) & np.isfinite(P.iloc[:, 1].values)
-    tP, ps = vcr.merge_across_gaps(P.iloc[:, 0].values[okp], P.iloc[:, 1].values[okp])
+    tP, ps = vcr.merge_across_gaps(P.iloc[:, 0].values[okp], P.iloc[:, 1].values[okp], collapse=t in vcr.COLLAPSE_GAPS)
 
     d = yaml.safe_load(open(OUT + "CARDICE_test%d.yml" % t))
     hd = cached_run("T%d" % t)  # the run scored by ijggc_results.py, if present
@@ -69,7 +69,7 @@ def plot_test(t, pfx):
 
     # Time-align the measured traces to the model at the discharge onset: the measured and the
     # modelled inventory have fallen by 2 kg at the same time (as in ijggc_results.py).
-    tM, mm = vcr.merge_across_gaps(M.iloc[:, 0].values, M.iloc[:, 1].values)
+    tM, mm = vcr.merge_across_gaps(M.iloc[:, 0].values, M.iloc[:, 1].values, collapse=t in vcr.COLLAPSE_GAPS)
     Mm = np.asarray(hd.mass_fluid)
 
     def _onset(tt, yy):
@@ -97,7 +97,8 @@ def plot_test(t, pfx):
     a.set_ylabel(r"CO$_2$ mass [kg]"); a.set_xlabel("Time [h]"); a.set_title("Inventory"); a.legend(); a.grid(alpha=.3)
     # Fluid temperature
     a = ax[1, 0]
-    tIT, Tc = vcr.merge_across_gaps(IT.iloc[:, 0].values, IT.iloc[:, 1:7].values.T, destep=True)
+    tIT, Tc = vcr.merge_across_gaps(IT.iloc[:, 0].values, IT.iloc[:, 1:7].values.T, destep=True,
+                                    collapse=t in vcr.COLLAPSE_GAPS)
     Tlo = Tc[0:3]; Tup = Tc[3:6]
     a.fill_between(sh(tIT), np.nanmin(Tup, 0), np.nanmax(Tup, 0), color=AMBER, alpha=.25, label="meas. vapour band")
     a.fill_between(sh(tIT), np.nanmin(Tlo, 0), np.nanmax(Tlo, 0), color=SLATE, alpha=.40, label="meas. condensate band")
@@ -106,7 +107,8 @@ def plot_test(t, pfx):
     a.set_ylabel(r"Fluid T [$^\circ$C]"); a.set_xlabel("Time [h]"); a.set_title("Fluid temperature"); a.legend(); a.grid(alpha=.3)
     # Inside-wall temperature
     a = ax[1, 1]
-    tWT, Wc = vcr.merge_across_gaps(WT.iloc[:, 0].values, WT.iloc[:, 1:8].values.T, destep=True)
+    tWT, Wc = vcr.merge_across_gaps(WT.iloc[:, 0].values, WT.iloc[:, 1:8].values.T, destep=True,
+                                    collapse=t in vcr.COLLAPSE_GAPS)
     Wlo = Wc[0:4]; Wup = Wc[4:7]
     a.fill_between(sh(tWT), np.nanmin(Wup, 0), np.nanmax(Wup, 0), color=AMBER, alpha=.20, label="meas. gas-wall band")
     a.fill_between(sh(tWT), np.nanmin(Wlo, 0), np.nanmax(Wlo, 0), color=GREEN, alpha=.28, label="meas. condensate-wall band")

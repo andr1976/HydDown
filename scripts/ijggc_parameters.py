@@ -41,8 +41,9 @@ def _raw(case):
     n = int(case[1:]); pfx = vcr.TESTMAP[n]
     P = vcr.rd(pfx, "pressures"); M = vcr.rd(pfx, "mass-flowrate")
     okp = np.isfinite(P.iloc[:, 0].values) & np.isfinite(P.iloc[:, 1].values)
-    tP, ps = vcr.merge_across_gaps(P.iloc[:, 0].values[okp], P.iloc[:, 1].values[okp])
-    tM, mm = vcr.merge_across_gaps(M.iloc[:, 0].values, M.iloc[:, 1].values)
+    c = n in vcr.COLLAPSE_GAPS
+    tP, ps = vcr.merge_across_gaps(P.iloc[:, 0].values[okp], P.iloc[:, 1].values[okp], collapse=c)
+    tM, mm = vcr.merge_across_gaps(M.iloc[:, 0].values, M.iloc[:, 1].values, collapse=c)
     return tP, ps * 1e5, tM, mm
 
 

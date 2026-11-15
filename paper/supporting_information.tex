@@ -75,7 +75,7 @@ the phase-equilibrium (flash) calculations, with the Span--Wagner equation of st
 \citep{Grouve2024}, adapted, SciPy \citep{Virtanen2020} and thermopack \citep{Wilhelmsen2017}, which
 is used once, offline, to generate the solid table and is not needed to run the model. Everything
 else is implemented in HydDown; $\dagger$ marks the components developed in the present work, the
-others being part of HydDown as published \citep{Andreasen2021, AndreasenStegelmann2026}.}
+others being part of HydDown as published \citep{Andreasen2021, Andreasen2026}.}
 \label{tab:si-origin}
 \footnotesize
 \setlength{\extrarowheight}{3pt}
@@ -92,8 +92,8 @@ Phase equilibrium above the triple point & Flash calculations and saturation sta
   transfer \\
 Vapour below the triple point & Span--Wagner equation of state with the gas phase imposed & & Checks
   against independent data$^\dagger$ (Section~\ref{sec:si-thermo}) \\
-Solid CO$_2$ & & thermopack (offline): GERG-2008 \citep{Kunz2012} with the solid model of
-  \citet{Hammer2013} & Solid table along the sublimation line, re-referenced into the CoolProp
+Solid CO$_2$ & & thermopack (offline): GERG-2008 \citep{Kunz2012} with the solid equation of state
+  of \citet{JaegerSpan2012} & Solid table along the sublimation line, re-referenced into the CoolProp
   basis$^\dagger$ \\
 Triple point and below & Liquid and vapour states at the triple point & SciPy: root finding &
   Triple-point and sublimation levers \citep[homogeneous formulation of][]{Hammer2013}; two-zone
@@ -266,12 +266,10 @@ experimental data and with references that do not derive from the Span--Wagner e
 the calorimetric enthalpy of sublimation and solid heat capacity of \citet{GiauqueEgan1937}, the solid
 density fit of \citet{Mangan2017}, and the ab initio second virial coefficient of
 \citet{Hellmann2014}, against which the vapour from the extrapolated equation of state is checked.
-The sublimation pressure is compared with the correlation of \citet{Span1996}; since the solid model
-of \citet{Hammer2013} that generates the table uses this correlation, this comparison is a check of
-consistency rather than an independent one. \citet{Hammer2013} validated that solid model against the
-Gibbs-energy equation of state for solid CO$_2$ of \citet{JaegerSpan2012}, which represents most of
-the available data to within their uncertainty, by comparing the entropy along the sublimation line up
-to the triple point, and found the difference insignificant (their Fig.~2). All deviations are within about 0.4\,\% down to
+The sublimation pressure is compared with the correlation of \citet{Span1996}. The solid is described
+by the Gibbs-energy equation of state of \citet{JaegerSpan2012}, which represents most of the available
+data to within their uncertainty \citep{Hammer2013}; thermopack sets its two reference constants so
+that the solid meets the GERG-2008 liquid at the triple point. All deviations are within about 0.4\,\% down to
 atmospheric pressure. The effect of the inputs on the results has been propagated by perturbation:
 varying the latent heat of sublimation by $\pm 2$\,\% changes the retained dry ice of CARDICE tests 7
 and 9 and of Exp72 by $\mp 1.8$ to 1.9\,\%, the discharge rate on the plateau by less than 0.4\,\%,
@@ -282,7 +280,8 @@ up to 0.25\,\%.
 \begin{table}[htbp]
 \centering
 \caption{Quantities tabulated along the sublimation line $P_\text{sub}(T)$, generated with
-GERG-2008 \citep{Kunz2012} and the solid model of \citet{Hammer2013}; enthalpy and entropy are
+GERG-2008 \citep{Kunz2012} and the solid equation of state of \citet{JaegerSpan2012} in thermopack;
+enthalpy and entropy are
 referenced into the CoolProp basis through the latent heat of sublimation.}
 \label{tab:si-solidtable}
 \footnotesize
@@ -477,7 +476,7 @@ TT160) in the time windows in which the inlet is single-phase (their Table~7), t
 flux being the slope of a straight line through the five nearest weight samples divided by the
 throat area. The same procedure has been applied with the HEM of HydDown ($C_d = 1$) over the same
 windows (Table~\ref{tab:si-massflux}). The two HEM implementations agree to within
-1.6~percentage points, and both under-predict the liquid flux through the smaller nozzles, which
+1.5~percentage points, and both under-predict the liquid flux through the smaller nozzles, which
 \citet{Hoydalsvik2026} hypothesise to be a geometric effect, with non-equilibrium between the phases
 as one possible explanation. When the nozzle-inlet state is
 taken from the full HydDown simulation instead of the measurement, the deviation for the riser
@@ -522,7 +521,7 @@ two-dimensional (2-D) wall of Section~\ref{sec:si-wall2d} resolves both and is i
 \paragraph{Tests 53 and 71} For the riser test the two models perform alike: the pressure RMS is
 1.1\,bar for the SINTEF/NTNU model and 1.2--1.3\,bar for HydDown, and the inventory RMS 0.7\,kg
 for both. In the final vapour expansion, from about 45\,s, the SINTEF/NTNU model cools the vapour to
-$-77\,^\circ$C and HydDown to $-81$ to $-84\,^\circ$C, whereas the measured temperature falls only to
+$-78\,^\circ$C and HydDown to $-81$ to $-84\,^\circ$C, whereas the measured temperature falls only to
 $-47\,^\circ$C at 77\,cm and to $-72\,^\circ$C at 5\,cm. These sensors carry the largest deviations of
 both models (15--25\,K RMS). With the 2-D wall, the HydDown wall temperatures are within 1.5--2.8\,K
 RMS, against 0.5--1.9\,K for the SINTEF/NTNU model. The lumped wall gives 0.5--6.1\,K: once the level
@@ -573,7 +572,7 @@ the 2-D wall, for the inner wall of Exp71 and Exp72 (2.9--3.5\,K against 4.0--5.
 \begin{table}[htbp]
 \centering
 \caption{RMS deviation from the measurements for Tests~53 and 71 of \citet{Hoydalsvik2026}, from
-5\,s after the onset of the discharge to 100\,s (Test~53) and 196\,s (Test~71). SINTEF: their
+5\,s after the onset of the discharge to 100\,s (Test~53) and 197\,s (Test~71). SINTEF: their
 model curves, extracted from the vector graphics of their Fig.~6 (digitisation error
 0.2--0.3\,bar, 0.2--0.3\,kg, 0.1--0.8\,K). HydDown: lumped two-node wall (main paper) and opt-in
 2-D wall; sensor equivalents from the modelled condensate level. Thermocouples TT1x4 on the
@@ -620,27 +619,27 @@ gridlines are evenly spaced; calibrated against the measured onset and end of th
 plateau, they are about $10^4$\,s apart, with the origin within 5 pixels of the first gridline,
 which is sufficient for the plateau length but not for a comparison of time series. The measured
 vapour temperature plotted in that figure (``experiment middle'') is the lowest thermocouple in the
-vapour space, which reads $-35.9\,^\circ$C on the plateau and $-39.3\,^\circ$C after it.
+vapour space, which reads $-36.1\,^\circ$C on the plateau and $-39.5\,^\circ$C after it.
 
 VessFire carries a temperature for each phase, vapour, liquid and solid, and HydDown one for the
 vapour and one for the condensate. It places the plateau vapour at $-47$
 to $-49\,^\circ$C, 11--13\,K below this thermocouple, and the vapour after the plateau at $-68$ to
-$-72\,^\circ$C, about 30\,K below it; HydDown gives $-30.5$ and $-30.3\,^\circ$C, 5.4 and 9.0\,K above
+$-72\,^\circ$C, about 30\,K below it; HydDown gives $-30.7$ and $-30.3\,^\circ$C, 5.4 and 9.2\,K above
 it (Table~\ref{tab:si-cardice-tools}). The plateau is about 8\,\% longer than measured with VessFire
-and 1\,\% longer with HydDown. The onset of the plateau is captured by both, HydDown reaching it
+and 2\,\% shorter with HydDown. The onset of the plateau is captured by both, HydDown reaching it
 1\,\% early with the gas discharge coefficient of 0.84 (Section~\ref{M-sec:results-cardice} of the
 main paper). After the
 plateau, \citet{Vaillant2021} report a gap of 10\,K between the computed and measured minimum wall
 temperature, without stating its direction;
-the HydDown condensate-contact wall is 6.0\,K warmer than the lowest wall thermocouple. It is noted
+the HydDown condensate-contact wall is 5.8\,K warmer than the lowest wall thermocouple. It is noted
 that the VessFire gas--wall heat-transfer correlation was adjusted to the CARDICE data
 \citep{Vaillant2021}, whereas the HydDown gas--wall correlation is taken unchanged from the
 literature.
 
 \subsection{LedaFlow (CARDICE tests 5 and 6)}
 
-\citet{Teberikler2022} simulated CARDICE tests~5 and 6 with LedaFlow, a one-dimensional transient
-multiphase flow simulator, representing the sphere by stacked pipe sections and imposing the
+\citet{Teberikler2022} simulated CARDICE tests~5 and 6 with LedaFlow, a flow-assurance tool for
+multiphase flow in pipelines and wells, representing the sphere by stacked pipe sections and imposing the
 measured mass flow rate, so that no discharge model is involved. LedaFlow cannot represent solid
 CO$_2$, and the test~5 simulation was stopped at the triple point. The deviations are reported in
 the text as ranges; Table~\ref{tab:si-cardice-tools} sets them against HydDown over the same
@@ -662,7 +661,7 @@ gas depressurises faster than measured, with a largest deviation of $-3.4$\,bar.
 \caption{HydDown against VessFire and LedaFlow for CARDICE tests~5 and 6, on the basis of what
 each publication reports. VessFire \citep{Vaillant2021}: values read from their Fig.~5 (raster);
 vapour temperatures at the lowest vapour-space thermocouple (their ``experiment middle''), averaged
-over the measured plateau (13\,900--33\,600\,s from the onset of the discharge) and over
+over the measured plateau (13\,900--34\,300\,s from the onset of the discharge) and over
 45--55\,ks; plateau duration from the gridline-calibrated time axis; the wall deviation is stated in
 their text. Condensate-side wall: lowest inside-wall thermocouple and the HydDown
 condensate-contact node. LedaFlow \citep{Teberikler2022}: ranges stated in their text, with the
@@ -718,6 +717,28 @@ fitted), with the fitting target.}
 \input{revision/metrics/table_parameters_full.tex}
 \end{table}
 
+\paragraph{Alignment and time windows} Model and measurement are aligned at the onset of the
+discharge, for CARDICE when the inventory has fallen by 2\,kg and for ECCSEL\slash SINTEF at the onset
+of the pressure drop, and compared at equal times to the end of the measured record; ECCSEL\slash
+SINTEF from 5\,s, since the 0.5\,Hz record does not resolve the initial flash. The condensate and the
+condensate-contact wall of the liquid-space releases are compared up to the drain time.
+
+\paragraph{Acquisition gaps} The 1\,Hz CARDICE records of four tests have an acquisition gap: tests 5,
+7 and 9 on the plateau (731, 449 and 110\,s at 5.11, 2.04 and 1.83\,h) and test~10 before the triple
+point (385\,s at 2.24\,h). Across the gaps of tests 5, 7 and 9 the inventory falls by 6.0, 9.0 and
+2.0\,kg, as the flow before the gap gives in that time (7.3, 8.6 and 2.0\,kg), so the release
+continued; their time axis is kept, and the gap is left out of the comparison. Across the gap of
+test~10 the inventory falls by 0.1\,kg against 5.4\,kg at the preceding rate, and the pressure rises by
+0.05\,bar where the preceding trend gives a fall of about 0.9\,bar: the release did not proceed. This
+gap is closed, and the step of the temperatures across it (a warming of the fluid by 1.5 to 2.7\,K, of
+the wall by at most 0.1\,K) is removed, so that the record represents the uninterrupted release that
+the model simulates.
+
+\paragraph{Event times} The arrival at the triple point $t_\text{tp}$ is the first time the pressure
+falls to 5.4\,bar, the end of the plateau the last time it is at or above 5.0\,bar (for the
+measurement after a running median over 21 samples), $t_\text{2 bar}$ the first time it falls to
+2\,bar, and the drain time $t_\text{drain}$ the time at which 90\,\% of the initial inventory has left.
+
 \paragraph{Reference thermocouples} In CARDICE the three uppermost fluid thermocouples represent the
 vapour and the three lowest the condensate; the three uppermost and the four lowest inside-wall
 thermocouples represent the gas-contact and the condensate-contact wall. In ECCSEL\slash SINTEF the
@@ -765,7 +786,7 @@ dry ice by less than 0.2\,\%. For test~8
 pure HEM ($N = 0$) triples the drain time, halving the fitted $N$ lengthens it by 34\,\% and the frozen
 limit ($N = 1$) shortens it by 22\,\% (Table~\ref{tab:si-discharge}). A vapour--solid coefficient
 $h_{gs}$ of 1 to 3\,W\,m$^{-2}$\,K$^{-1}$ improves both the vapour temperature and the retained
-inventory of test~5 (over-predicted by 33 and 29 instead of 35\,\%) but moves the vapour of tests 7
+inventory of test~5 (over-predicted by 32 and 29 instead of 34\,\%) but moves the vapour of tests 7
 and 9 away from the measurements, and 10\,W\,m$^{-2}$\,K$^{-1}$ lowers the over-prediction of test~5 to
 21\,\% at a vapour deviation of 10\,K RMS (Table~\ref{tab:si-interphase}); the coefficient is
 therefore left at zero rather than fitted. Without the boundary work
@@ -779,7 +800,7 @@ points and lowers the retained inventory by 0.7 to 2.2\,\% in CARDICE and 6 to 7
 ECCSEL\slash SINTEF. The 54\,mm CARDICE wall brings the triple point to 5 to 10\,\% early, and with the
 boiling coefficient in the descent the condensate-contact wall deviates more from its thermocouples in
 all six vapour-space releases. With the two-sided convection coefficient above the triple point the
-CARDICE vapour (all six tests) lies 0.3 to 1.0\,K RMS further from the measurements, the vapour-space releases reach
+CARDICE vapour lies 0.4 to 1.0\,K RMS further from the measurements, the vapour-space releases reach
 the triple point 2 to 7 percentage points later and retain 0.4 to 3.2\,\% less, whereas the
 ECCSEL\slash SINTEF tests are not affected (Table~\ref{tab:si-model-choices}). With the draw point of
 test~8 raised by 60, 80 and 120\,mm the model retains 1.7, 4.2 and 12.2\,kg of dry ice (Table~\ref{tab:si-limitations}); for Exp72 uniform
@@ -788,8 +809,8 @@ leave 9.3, 5.4, 3.0 and 1.6\,kg (Fig.~\ref{fig:si-sens-wall}). With the boiling 
 \citet{Cooper1984} for the condensate-contact wall throughout, at the saturation pressure above the
 triple point and at the triple point on the plateau, as in \citet{Hoydalsvik2026}, the arrival at the
 triple point, the plateau and the drain time change by at most 1.5 percentage points, the retained
-inventory by at most 0.2\,kg and the RMS deviations of the pressure and of the fluid and gas-contact
-wall temperatures by at most 0.02\,bar and 0.2\,K; the condensate-contact wall of the ECCSEL\slash
+inventory by at most 0.1\,kg and the RMS deviations of the pressure and of the fluid and gas-contact
+wall temperatures by at most 0.04\,bar and 0.2\,K; the condensate-contact wall of the ECCSEL\slash
 SINTEF vapour-space releases lies up to 1.1\,K RMS further from its thermocouples, with its minimum
 up to 2.2\,K lower. Above the triple point both correlations reach the cap in the ECCSEL\slash SINTEF
 tests, so that the difference arises on the plateau, at wall superheats of a few kelvin, where the

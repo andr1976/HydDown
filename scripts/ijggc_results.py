@@ -63,6 +63,7 @@ for e, rel in (("Exp71", "gas"), ("Exp72", "gas"), ("Exp75", "gas"), ("Exp52", "
                ("Exp53", "liquid"), ("Exp56", "liquid"), ("Exp57", "liquid"), ("Exp45", "liquid"),
                ("Exp46", "liquid")):
     CASES[e] = (os.path.join(SUPP, "sintef", f"{e}.yml"), "sintef", rel, e)
+CASES["Exp71_2d"] = (os.path.join(SUPP, "sintef", "Exp71_2dwall.yml"), "sintef", "gas", "Exp71 (2-D wall)")
 CASES["Exp72_2d"] = (os.path.join(SUPP, "sintef", "Exp72_2dwall.yml"), "sintef", "gas", "Exp72 (2-D wall)")
 CASES["Exp53_2d"] = (os.path.join(SUPP, "sintef", "Exp53_2dwall.yml"), "sintef", "liquid", "Exp53 (2-D wall)")
 
@@ -121,10 +122,11 @@ def measured(case, model):
         P = vcr.rd(pfx, "pressures"); M = vcr.rd(pfx, "mass-flowrate")
         IT = vcr.rd(pfx, "internal-temperatures"); WT = vcr.rd(pfx, "inside-wall-temperatures")
         okp = np.isfinite(P.iloc[:, 0].values) & np.isfinite(P.iloc[:, 1].values)
-        tP, ps = vcr.merge_across_gaps(P.iloc[:, 0].values[okp], P.iloc[:, 1].values[okp])
-        tM, mm = vcr.merge_across_gaps(M.iloc[:, 0].values, M.iloc[:, 1].values)
-        tF, Tc = vcr.merge_across_gaps(IT.iloc[:, 0].values, IT.iloc[:, 1:7].values.T, destep=True)
-        tW, Wc = vcr.merge_across_gaps(WT.iloc[:, 0].values, WT.iloc[:, 1:8].values.T, destep=True)
+        c = n in vcr.COLLAPSE_GAPS
+        tP, ps = vcr.merge_across_gaps(P.iloc[:, 0].values[okp], P.iloc[:, 1].values[okp], collapse=c)
+        tM, mm = vcr.merge_across_gaps(M.iloc[:, 0].values, M.iloc[:, 1].values, collapse=c)
+        tF, Tc = vcr.merge_across_gaps(IT.iloc[:, 0].values, IT.iloc[:, 1:7].values.T, destep=True, collapse=c)
+        tW, Wc = vcr.merge_across_gaps(WT.iloc[:, 0].values, WT.iloc[:, 1:8].values.T, destep=True, collapse=c)
         shift = onset_2kg(tM, mm) - onset_2kg(model["time_array"], model["mass_fluid"])
         return dict(camp=camp, shift=shift, tP=tP - shift, P=ps, tM=tM - shift, M=mm,
                     tF=tF - shift, F=Tc, F_up=[3, 4, 5], F_lo=[0, 1, 2],
@@ -296,8 +298,9 @@ def compute(case, d, m):
 def f(x, n=1):
     if x is None or not np.isfinite(x):
         return "--"
-    # half-up on the decimal value (the format rounds the binary value half-to-even: 0.25 -> 0.2)
-    s = str(Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-n), rounding=ROUND_HALF_UP))
+    # half-up on the decimal value (the format rounds the binary value half-to-even: 0.25 -> 0.2);
+    # round to 9 decimals first so that time-grid noise (104.49999999999 for 104.5) does not round down
+    s = str(Decimal(repr(round(float(x), 9))).quantize(Decimal(1).scaleb(-n), rounding=ROUND_HALF_UP))
     if s.startswith("-") and float(s) == 0.0:
         return s[1:]  # no "-0.0" (load-cell zero)
     return f"${s}$" if s.startswith("-") else s  # typeset negatives with a minus sign
@@ -378,7 +381,7 @@ def write_tables(rows):
         lines.append(f"{lab} & {f(r['P_rmse'],2)} & {f(r['M_rmse'],1)} & {f(r['Tgas_rmse'])} & "
                      f"{f(r['Tcond_rmse'])} & {f(r['Twg_rmse'])} & {f(r['Twc_rmse'])} \\\\")
     lines.append(r"\midrule")
-    for c in ("Exp72_2d", "Exp53_2d"):  # two-dimensional wall
+    for c in ("Exp71_2d", "Exp72_2d", "Exp53_2d"):  # two-dimensional wall
         if c in R:
             r = R[c]
             lines.append(f"{c.replace('_2d', ' (2-D)')} & {f(r['P_rmse'],2)} & {f(r['M_rmse'],1)} & "

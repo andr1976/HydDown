@@ -27,25 +27,25 @@
   },
   "plateau_meas_s": [
    13899.0,
-   33595.0
+   34325.0
   ],
   "plateau": {
-   "meas_middle_C": -35.90272640041631,
-   "meas_upper3_median_C": -26.685947273696506,
-   "hyddown_gas_C": -30.53421304475893,
-   "meas_wall_lowest_C": -54.74973203086765,
-   "hyddown_wall_cond_C": -56.25145447092396
+   "meas_middle_C": -36.09373408762755,
+   "meas_upper3_median_C": -26.914600091638324,
+   "hyddown_gas_C": -30.677981883669787,
+   "meas_wall_lowest_C": -54.74369654322993,
+   "hyddown_wall_cond_C": -56.25414939250584
   },
   "after": {
-   "meas_middle_C": -39.25903341755824,
-   "meas_upper3_median_C": -32.87922903439656,
+   "meas_middle_C": -39.46571427457254,
+   "meas_upper3_median_C": -33.11486716328367,
    "hyddown_gas_C": -30.314364172268483,
-   "meas_wall_lowest_C": -73.58573222177782,
+   "meas_wall_lowest_C": -73.43284257374262,
    "hyddown_wall_cond_C": -67.64336883134936
   },
   "plateau_duration_ratio": {
    "vessfire": 1.0788177339901477,
-   "hyddown": 1.01340373679935
+   "hyddown": 0.9771859394888868
   }
  },
  "ledaflow": {
