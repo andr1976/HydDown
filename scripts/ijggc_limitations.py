@@ -275,10 +275,10 @@ def write_si_table(out):
     L += [r"\midrule", r"Riser releases & Exp52 & Exp53 & Exp56 & Exp57 & Exp45 & Exp46 \\", r"\midrule"]
     ss = out["vapour_supersaturation"]
     riser = ("Exp52", "Exp53", "Exp56", "Exp57", "Exp45", "Exp46")
-    L.append(r"Modelled vapour below frost point, max (K) & " + " & ".join(
+    L.append(r"Modelled vapour below $T_\text{sub}(P)$, max (K) & " + " & ".join(
         f(max(ss[c]["model_max_K"], 0.0), 1) for c in riser) + r" \\")
     L.append(r"\quad time more than 0.5\,K below (s) & " + " & ".join(f(ss[c]["model_time_above_0p5K_s"], 0) for c in riser) + r" \\")
-    L.append(r"Measured coldest fluid below frost point (K) & " + " & ".join(f(ss[c]["meas_max_K"], 1) for c in riser) + r" \\")
+    L.append(r"Measured coldest fluid below $T_\text{sub}(P)$ (K) & " + " & ".join(f(ss[c]["meas_max_K"], 1) for c in riser) + r" \\")
     L.append(r"Solid that deposition would form (g) & " + " & ".join(
         f(ss[c]["deposit_g"], 1) if "deposit_g" in ss[c] else "--" for c in riser) + r" \\")
     heel = json.load(open(os.path.join(res.OUT, "sensitivity.json")))["heel_T8"]

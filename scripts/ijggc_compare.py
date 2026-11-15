@@ -424,7 +424,7 @@ def table_cardice_tools(out):
          rf"Plateau duration, relative to measured & 1 & ${vf['plateau_duration_ratio']['vessfire']:.2f}$ & "
          rf"${vf['plateau_duration_ratio']['hyddown']:.2f}$ \\",
          rf"Condensate-side wall, 45--55\,ks ($^\circ$C) & {n(vf['after']['meas_wall_lowest_C'])} & "
-         rf"gap of 10\,K, direction not stated & {n(vf['after']['hyddown_wall_cond_C'])} \\",
+         rf"gap of 10\,K, computed minimum above (their Fig.~5) & {n(vf['after']['hyddown_wall_cond_C'])} \\",
          r"\midrule",
          r"\multicolumn{4}{l}{\emph{LedaFlow} \citep{Teberikler2022}} \\",
          rf"Test 5 to the triple point: pressure (bar) & & about $+1$ & mean {C(t5['P_bias_bar'])}, "
