@@ -1,21 +1,21 @@
 {
  "Exp53_t10": {
-  "rms_2d_K": 1.446451402707196,
-  "rms_lumped_K": 2.932437027362554,
-  "max_outer_minus_inner_2d_K": 5.328094084573479,
-  "max_outer_minus_inner_meas_K": 6.1142213311929865
+  "rms_2d_K": 1.5007823281912975,
+  "rms_lumped_K": 2.9498952258091933,
+  "max_outer_minus_inner_2d_K": 5.225275245259979,
+  "max_outer_minus_inner_meas_K": 6.114221331195061
  },
  "Exp53_t25": {
-  "rms_2d_K": 2.0741084475140923,
-  "rms_lumped_K": 3.8086641456931716,
-  "max_outer_minus_inner_2d_K": 10.102606565055282,
-  "max_outer_minus_inner_meas_K": 10.760206418862658
+  "rms_2d_K": 2.167894202464859,
+  "rms_lumped_K": 3.829177115154613,
+  "max_outer_minus_inner_2d_K": 10.029743584726305,
+  "max_outer_minus_inner_meas_K": 10.760206418860111
  },
  "Exp53_t60": {
-  "rms_2d_K": 2.465182178576586,
-  "rms_lumped_K": 2.3324897206510036,
-  "max_outer_minus_inner_2d_K": 2.316068554386902,
-  "max_outer_minus_inner_meas_K": 3.9466951193846764
+  "rms_2d_K": 2.5455048661772866,
+  "rms_lumped_K": 2.4006192864237894,
+  "max_outer_minus_inner_2d_K": 2.261759480093019,
+  "max_outer_minus_inner_meas_K": 3.9466951193651223
  },
  "Exp72_t80": {
   "rms_2d_K": 2.583631280927761,

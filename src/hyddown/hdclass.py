@@ -972,9 +972,14 @@ class HydDown:
         area = self.D_release ** 2 / 4 * math.pi
         if 0.0 <= Qcur <= 1.0:
             # Early two-phase, held as ONE equilibrium zone until the vapour node is big enough
-            # for a stable NEM split: a top (gas) outlet draws saturated vapour.
-            r = self.release_model.hem_rate(P, "gas", self.CD_release_gas, area)
-            h_out = PropsSI("Hmass", "P", P, "Q", 1, c)          # saturated vapour leaves
+            # for a stable NEM split: a top (gas) outlet draws saturated vapour, a liquid-space
+            # (bottom or riser) outlet saturated liquid, as after the hand-off.
+            if self.release_type == "liquid":
+                r = self.release_model.hem_rate(P, "liquid", self.CD_release, area)
+                h_out = PropsSI("Hmass", "P", P, "Q", 0, c)      # saturated liquid leaves
+            else:
+                r = self.release_model.hem_rate(P, "gas", self.CD_release_gas, area)
+                h_out = PropsSI("Hmass", "P", P, "Q", 1, c)      # saturated vapour leaves
         else:
             # Dense single phase: phase-agnostic dense discharge (bypasses the saturated
             # stagnation / P >= P_crit guard) - only one phase, so it feeds any outlet.

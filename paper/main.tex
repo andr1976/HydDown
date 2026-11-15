@@ -803,7 +803,7 @@ holds, they become 10.2, 9.8 and 9.1\,kg, and the modelled ones lie 2 to 5\,\% b
 correction assumes a constant offset of the weighing, which cannot be confirmed: applied to the riser
 tests, which dried out without forming dry ice \citep{Hoydalsvik2026}, it would leave 0.9 to 2.8\,kg.
 
-In the liquid-space release Exp53 the riser drains in 33.7\,s against 32.5\,s measured, and no dry ice
+In the liquid-space release Exp53 the riser drains in 33.5\,s against 32.5\,s measured, and no dry ice
 forms in the vessel. The measured residues of the riser tests, up to 0.7\,kg against at most 0.1\,kg
 modelled, are within the 2\,kg uncertainty of the comparison; in the model the liquid heel below the
 riser inlet boils off as the pressure falls, and at most 0.04\,kg freezes. After the liquid has
@@ -811,13 +811,13 @@ drained the modelled vapour expands and cools faster than measured, briefly belo
 (Section~\ref{sec:limitations}); at the fluid thermocouples at 77 and 5\,cm the model deviates by 17
 and 16\,K RMS, and that of \citet{Hoydalsvik2026}, evaluated here from the curves of their Fig.~6, by
 15 and 25\,K (Section~\ref{sec:results-all}).
-Across the six riser tests the drain time is 4 to 27\,\% long, the deviation growing as the
+Across the six riser tests the drain time is 3 to 26\,\% long, the deviation growing as the
 nozzle narrows because pure HEM under-predicts the liquid flux through the smaller nozzles, as also
 found by \citet{Hoydalsvik2026}. In the riser tests the lumped wall reproduces the gas-contact wall as
-closely as in the CARDICE liquid-space releases (2.3 to 4.0 against 2.6 to 3.1\,K RMS) but the
-condensate-contact wall less closely (2.5 to 5.0 against 0.7 to 1.8\,K; Table~\ref{tab:metrics}). Its
-minimum during the drain lies 0.5 to 3.3\,K above the coldest measured wall temperature in five of
-the six tests and 2.5\,K below it in Exp46: the coldest thermocouple, the lowest, is wetted longest,
+closely as in the CARDICE liquid-space releases (1.3 to 3.8 against 2.6 to 3.1\,K RMS) but the
+condensate-contact wall less closely (2.7 to 5.6 against 0.7 to 1.8\,K; Table~\ref{tab:metrics}). Its
+minimum during the drain lies 0.7 to 3.5\,K above the coldest measured wall temperature in five of
+the six tests and 2.4\,K below it in Exp46: the coldest thermocouple, the lowest, is wetted longest,
 whereas the single node averages the condensate-contact wall.
 
 \subsection{Comparison with other models}
@@ -830,9 +830,10 @@ the HEM of HydDown reproduces the mass-flux deviations reported by \citet{Hoydal
 their figures, have been compared with the measurements together with those of HydDown, at the
 individual thermocouples and over the time span of their figures, unlike Table~\ref{tab:metrics}. In
 the six riser tests, both discharging through a HEM nozzle with $C_d = 1$,
-the two give similar pressure and inventory (the RMS deviations of HydDown larger by up to 0.8\,bar
-and 0.3\,kg) and comparable fluid temperatures, and their model is closer for the wall (inner wall
-0.9 to 1.8 against 1.1 to 2.7\,K RMS with the two-dimensional wall).
+the two give similar pressure and inventory (the RMS deviations of HydDown up to 0.6\,bar larger
+for the pressure and within 0.2\,kg for the inventory) and comparable fluid temperatures, and their
+model is closer for the wall (inner wall 0.9 to 1.8 against 1.3 to 2.9\,K RMS with the
+two-dimensional wall).
 In the three vapour-space releases their model is closer for the pressure and inventory (0.5 to
 0.8 against 1.1 to 2.2\,bar and 0.3 against 0.5 to 3.9\,kg RMS), through the fitted stratification
 time, and for the condensate, whereas HydDown reproduces the superheated vapour more closely (4.3 to
@@ -901,8 +902,8 @@ into it, whereas the measured wall above the level stays warm. Before the descen
 not depend on the contact with the dry ice (in Exp71 2.9 to 3.3 against 11 to 19\,K); in the descent it
 rests on the contact chosen with these data, with 3000\,W\,m$^{-2}$\,K$^{-1}$ the deviation being 6\,K
 and the minimum 18 to 19\,K below the measured one (Supporting Information, Table~S14). In the
-liquid-space release Exp53 the wall cools by up to 13.5\,K, and the two wall models are within 1.4 to
-2.5 and 2.3 to 3.8\,K RMS. The lumped wall thus reproduces the wall where it cools little or slowly, as
+liquid-space release Exp53 the wall cools by up to 13.5\,K, and the two wall models are within 1.5 to
+2.5 and 2.4 to 3.8\,K RMS. The lumped wall thus reproduces the wall where it cools little or slowly, as
 in Exp53 and in CARDICE, but not in the fast vapour-space releases, where the measured wall develops a
 vertical gradient above the falling level. Since both wall models use the same fluid-side
 coefficients, this deviation arises from the wall resolution.
@@ -1040,16 +1041,16 @@ $^b$ within the instrument uncertainty (Section~\ref{sec:experimental}).}
 \toprule
 Output & CARDICE & ECCSEL\slash SINTEF & Remarks \\
 \midrule
-Vessel pressure (RMS) & gas 0.16\,bar$^b$; liquid 0.91\,bar & gas 1.4\,bar; liquid 3.2\,bar & Liquid: fitted $N$ (CARDICE); HEM low for small nozzles \\
-Inventory (RMS, of the initial inventory) & gas 3.1\,\%; liquid 0.8\,\% & gas 3.9\,\%$^a$; liquid 3.7\,\%$^a$ & Early carry-over not modelled \\
+Vessel pressure (RMS) & gas 0.16\,bar$^b$; liquid 0.91\,bar & gas 1.4\,bar; liquid 3.1\,bar & Liquid: fitted $N$ (CARDICE); HEM low for small nozzles \\
+Inventory (RMS, of the initial inventory) & gas 3.1\,\%; liquid 0.8\,\% & gas 3.9\,\%$^a$; liquid 3.4\,\%$^a$ & Early carry-over not modelled \\
 Retained mass, vapour-space releases & $+7$ to $+34$\,\% & $-20$ to $+18$\,\%$^a$ & 2-D wall 0.4 to 0.8\,kg more; boiling contact 1 to 6\,\% less \\
 Arrival at the triple point & $-3$ to $+3$\,\% & $0$ to $+21$\,\% & ECCSEL\slash SINTEF: over-states the time available for isolation (carry-over) \\
-Liquid release rate (drain time) & within 3\,\% (fitted $N$) & $+4$ to $+27$\,\% (pure HEM) & Without test data, HEM with $C_{d,\text{liq}} = 0.62$ a lower bound \\
+Liquid release rate (drain time) & within 3\,\% (fitted $N$) & $+3$ to $+26$\,\% (pure HEM) & Without test data, HEM with $C_{d,\text{liq}} = 0.62$ a lower bound \\
 Plateau duration & $-2$ to $+2$\,\% & $-12$ to $+7$\,\% & Delayed nucleation not modelled \\
 Liquid and solid temperature (RMS) & gas 1.2\,K$^b$; liquid 0.8\,K$^b$ & gas 3.7\,K; liquid 3.0\,K & Larger deviations in the fast tests \\
-Vapour temperature (RMS) & gas 4.9\,K; liquid 3.4\,K & gas 6.1\,K; liquid 14.6\,K & Biased towards the lower vapour space \\
-Gas-contact wall (RMS) & gas 3.1\,K; liquid 2.8\,K & gas 10.2\,K; liquid 3.0\,K & One node above the level; 2-D wall within about 3\,K at the thermocouples \\
-Condensate-contact wall (RMS) & gas 3.2\,K; liquid 1.2\,K$^b$ & gas 4.3\,K; liquid 3.7\,K & Minimum 0.7 to 3.5\,K low in seven tests, 0.5 to 3.9\,K high in eight; 2-D wall 1.3\,K low to 1.0\,K high \\
+Vapour temperature (RMS) & gas 4.9\,K; liquid 3.4\,K & gas 6.1\,K; liquid 14.3\,K & Biased towards the lower vapour space \\
+Gas-contact wall (RMS) & gas 3.1\,K; liquid 2.8\,K & gas 10.2\,K; liquid 2.7\,K & One node above the level; 2-D wall within about 3\,K at the thermocouples \\
+Condensate-contact wall (RMS) & gas 3.2\,K; liquid 1.2\,K$^b$ & gas 4.3\,K; liquid 4.0\,K & Minimum 0.7 to 3.5\,K low in seven tests, 0.7 to 3.9\,K high in eight; 2-D wall 1.3\,K low to 1.3\,K high \\
 Solid fraction downstream & \multicolumn{2}{l}{gas: zero below 45\,bar; liquid: 0.3 to 0.8\,\% per K} & Equilibrium value, not validated; no deposition or blockage \\
 \bottomrule
 \multicolumn{4}{p{16.6cm}}{$^a$ Of the size of the weighing uncertainty: the recorded initial inventories
@@ -1085,12 +1086,12 @@ gave a lower bound of the liquid release rate in the three CARDICE tests
 (Section~\ref{sec:limitations}), which is not conservative for consequence assessment, and the
 frozen limit ($N = 1$) with $C_d = 1$ gives an upper bound; the downstream solid fraction is an
 unvalidated equilibrium value. With the lumped wall the modelled minimum of the condensate-contact
-wall lies 0.7 to 3.5\,K below the measured minimum in seven of the fifteen tests and 0.5 to 3.9\,K above
+wall lies 0.7 to 3.5\,K below the measured minimum in seven of the fifteen tests and 0.7 to 3.9\,K above
 it in the other eight: in the long descents of CARDICE tests 7 and 9 (2.9 and 3.9\,K), in Exp75
 (1.0\,K) and during the drain of five riser tests (Table~\ref{tab:results}). In the CARDICE descents the lumped wall also cools
 more slowly than measured, up to 8 to 12\,K warmer 1.5 to 3\,h after the plateau, which matters where
 the wall temperature at a given time is needed. The two-dimensional wall gives minima between 1.3\,K
-below and 1.0\,K above the measured ones in the three tests run with it, with the descent contact
+below and 1.3\,K above the measured ones in the three tests run with it, with the descent contact
 chosen with these data (Section~\ref{sec:wall2d}). For design, a margin of 5 to 10\,K on the
 modelled minimum, as is sound engineering practice, covers these deviations.
 
