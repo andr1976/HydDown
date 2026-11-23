@@ -19,7 +19,7 @@ the Churchill--Chu correlation and the wetted wall the Rohsenow boiling correlat
 
 ### CARDICE (`cardice/`)
 
-Ineris 2 m3 horizontal sphere, low- and medium-pressure blowdown.
+Ineris 2 m3 sphere, low- and medium-pressure blowdown.
 
 | File | Phase |
 |------|-------|
@@ -57,18 +57,63 @@ of the wall representation.
 
 ## Running
 
-Install HydDown (branch `co2-release-hem`) and run any file:
+Install HydDown (branch `co2-release-hem`) and run any file from the repository root:
 
 ```
-python scripts/hyddown_main.py sintef/Exp72.yml
+python scripts/hyddown_main.py paper/supplementary/sintef/Exp72.yml
 ```
 
-If a near-triple flash step fails at `time_step: 0.1`, reduce it to `0.02`.
+Each file runs at the time step it specifies, except `Exp53_2dwall.yml`: at 0.1 s a
+flash step near the triple point fails, and the paper result is the run at 0.02 s
+(set `calculation.time_step: 0.02`). The scripts below make this fall-back
+automatically.
 
 All files set `calculation.conserve_wall_energy: true` (also the HydDown default): below
 the triple point the heat released by the wall in contact with the dry ice sublimes dry
 ice, and the sublimation descent is integrated energy-consistently. Every run reports
 an energy ledger (`E_fluid`, `E_wall`, `H_out_cum`, `Q_ext_cum`, `E_leak_cum`).
+
+## Reproducing the results of the paper
+
+The tables and figures of the paper and its Supporting Information are written by the
+scripts in `scripts/` of the repository, run from the repository root with
+`PYTHONPATH=src`.
+
+**Environment.** Python 3.11 with CoolProp 8.0.0, numpy 1.26.0, scipy 1.15.0, pandas
+2.2.3, fluids 1.1.0, ht 1.0.7, matplotlib 3.8.0, PyYAML 6.0.2, Cerberus 1.3.7 and
+python-calamine 0.8.2 (reads the measured data). The figure scripts also need
+SciencePlots 2.1.1 and a LaTeX installation.
+
+**Measured data.** The two open datasets are not part of the repository:
+
+- ECCSEL/SINTEF (Hoydalsvik et al., 2026), Zenodo, doi:10.5281/zenodo.19589510. Save
+  the complete record, as downloaded, as `background/19589510.zip` (the Excel files are
+  read from inside the archive).
+- CARDICE (Zenodo, doi:10.5281/zenodo.17257910). Copy the 1 Hz Excel files of tests 5
+  to 10 (folders `cardice-05` to `cardice-10`; files `E05-...` to `E10-...`, test 6 as
+  `E6-...`) into `validation/reconciled/_data/`.
+
+The curves of the SINTEF/NTNU model used in the comparison of Section 4.3 were
+extracted from the figures of Hoydalsvik et al. (2026) and are included as
+`validation/ijggc/sintef_fig6_curves.json` and `sintef_appendix_curves.json`.
+
+**Order.** Model runs are cached in `validation/ijggc/runs/`, so each script reruns
+only what is missing; outputs go to `paper/revision/metrics/` and `paper/figures/`.
+
+1. `ijggc_thermo_check.py` (checks of the properties below the triple point) and
+   `ijggc_fit_n.py` (the fit of N; the fitted values, rounded, are already in the input
+   files).
+2. `ijggc_results.py`: runs every input file and writes the metrics and result tables.
+3. `ijggc_parameters.py`, `ijggc_compare.py`, `ijggc_energy_options.py`,
+   `ijggc_sensitivity.py`, `ijggc_limitations.py`, `ijggc_wall_contact.py`,
+   `ijggc_wall2d_checks.py`, `ijggc_model_choices.py` and `ijggc_boiling.py`.
+4. Figures: `plot_cardice_scienceplots.py`, `plot_munkejord_scienceplots.py`,
+   `plot_phase_diagrams.py`, `plot_wall2d_profiles.py`, `plot_wall2d_field.py`,
+   `plot_wall2d_sensors.py`, `plot_wall2d_geometry.py`, `plot_wp4_fig6.py`,
+   `plot_energy_options.py` and `plot_graphical_abstract.py`.
+
+The solid-CO2 table (`src/hyddown/co2_solid.py`) was generated once with
+`gen_co2_solid.py`, which needs thermopack; it is not needed to run the model.
 
 ## `wall2d.py`
 
