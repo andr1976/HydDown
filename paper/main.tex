@@ -86,9 +86,8 @@ brittle fracture. Models validated for this scenario are either proprietary or a
 equilibrium between the phases. This work extends the open-source tool HydDown to this scenario,
 including dry-ice formation in the vessel and the released stream. In a two-zone description the
 vapour and the condensate keep separate temperatures; below the triple point the vapour is evaluated
-with the gas phase imposed and the solid from a table. Vapour-
-and liquid-space releases are covered, with a lumped or an optional two-dimensional wall, and energy
-is conserved. The model is validated against fifteen tests
+with the gas phase imposed and the solid from a look-up table. Vapour-
+and liquid-space releases are covered, with a lumped or an optional two-dimensional wall. The model is validated against fifteen tests
 from two open campaigns, a 2\,m$^3$ sphere at storage pressures and a dense-phase vessel at 120\,bar.
 It reproduces the pressure, inventory and fluid temperatures, including the triple-point plateau and
 the vapour--condensate temperature separation that a full-equilibrium model cannot capture.
@@ -118,7 +117,7 @@ partial phase equilibrium \sep heat transfer
 Carbon capture, utilisation and storage (CCUS) is expected to play a substantial role in the
 decarbonisation of industry and power generation. Where a capture site is not connected to a
 pipeline, the CO$_2$ is liquefied and held in intermediate storage before transport by truck, train
-or ship, typically at 7 to 20\,bar (all pressures in this paper are absolute). Intermediate storage
+or ship, typically at 7 to 20\,bar. Intermediate storage
 is also used at the receiving end, ahead of injection, as in the Northern Lights
 \citep{Helgesen2021} and Greensand \citep{Starodubtseva2024} projects, and a growing number of
 capture plants buffer liquid CO$_2$ on site \citep{Burns2024, Ros2022, HoeegJohansen2025}; the role
@@ -135,19 +134,20 @@ accidental release, the pressure and temperature history, the release rate and t
 released stream are also needed as source terms for dispersion modelling and quantitative risk
 assessment (QRA).
 
-Much of the understanding of accidental CO$_2$ release stems from dense-phase pipelines, which
-decompress within seconds. Pipe depressurisation experiments have been reported together with
+Much of the understanding of accidental CO$_2$ release stems from dense-phase pipelines. Pipe
+depressurisation experiments have been reported together with
 the homogeneous equilibrium model (HEM) and relaxation models of the two-phase flow \citep{Munkejord2015,
 Munkejord2021, Brown2013, Brown2014, Lopes2018}, choked flow of liquid and dense CO$_2$ through
 orifices and nozzles has been measured \citep{Pursell2012, Hammer2022, Witlox2015}, and the solid
 fraction and dispersion of the expanded jet have been studied experimentally and numerically
 \citep{Toesse2013, Wareing2014, Dixon2012, Woolley2014, Mazzoldi2008, Witlox2012}. A storage vessel differs
-from a pipeline in geometry, pressure level and time scale.
+from a pipeline in geometry and pressure level.
 
 Experiments on the blowdown of CO$_2$ vessels at the conditions of CCS are more recent. Leaks of liquid CO$_2$ under shipping
 conditions have been studied on a bench-scale vessel \citep{AlBaroudi2021} and at the scale of a
-loading-arm emergency release coupler \citep{AlBaroudi2022}, and a visualised depressurisation
-matrix has been reported for a small vessel \citep{Chen2026}. At high pressure, the
+loading-arm emergency release coupler \citep{AlBaroudi2022}, and filmed depressurisation tests on a
+250\,mL windowed vessel found that discharging the liquid from the bottom prevents solid formation
+\citep{Chen2026}. At high pressure, the
 ECCSEL\slash SINTEF experiments on a densely instrumented vertical vessel provide pressure,
 temperature, inventory and nozzle-flow data \citep{Hoydalsvik2026}. For the low- and
 medium-pressure conditions of intermediate storage, the most elaborate dataset is that of the
@@ -361,8 +361,7 @@ $e_\text{ev}$ and $e_\text{cd}$ carried by the mass evaporated into the vapour a
 liquid are the enthalpies of the saturated vapour and liquid, which include the flow work of the
 transferred mass. The terms $P\,\mathrm{d}V_g/\mathrm{d}t$ and $P\,\mathrm{d}V_l/\mathrm{d}t$ are
 the boundary work that each zone does on the other as the liquid surface moves; they cancel in the
-sum but set how the energy is shared, so that the vapour expands and cools when liquid is drawn off
-below it. The zone temperatures $T_g$, $T_l$ and the shared pressure follow
+sum but set how the energy is shared between the zones. The zone temperatures $T_g$, $T_l$ and the shared pressure follow
 from the zone states under the constraint that the two zones fill the vessel volume, with the
 boundary work included implicitly: for a trial end-of-step pressure $P$ the enthalpy $U_i + P V_i$
 of each zone follows from its balance and its state from $(P, h)$, and the pressure is the root at
@@ -585,11 +584,9 @@ vapour and dry-ice mixture at the frost point.
 \section{Experimental basis}
 \label{sec:experimental}
 
-The model is validated against two openly available campaigns, which were not performed in the
-present work: the low- and medium-pressure CARDICE experiments of Ineris in a 2\,m$^3$ sphere
-\citep{Vaillant2021, Jamois2023, CardiceData2025} and the high-pressure ECCSEL\slash SINTEF
-experiments in a small, densely instrumented vessel \citep{Hoydalsvik2026, HoydalsvikData2026}. They
-are summarised here to the extent needed for the model set-up; the tests are listed in
+The model is validated against the published CARDICE \citep{Vaillant2021, Jamois2023, CardiceData2025}
+and ECCSEL\slash SINTEF \citep{Hoydalsvik2026, HoydalsvikData2026} experiments. They are summarised
+here to the extent needed for the model set-up; the tests are listed in
 Table~\ref{tab:tests} and the vessel and wall parameters in the Supporting Information (Table~S10).
 
 \paragraph{CARDICE}
