@@ -1,4 +1,4 @@
-"""IJGGC revision (WP8, R1.2): pressure-temperature and pressure-specific volume diagrams of CO2
+"""IJGGC paper: pressure-temperature and pressure-specific volume diagrams of CO2
 with the modelled paths of the four main-text tests (CARDICE 7 and 8, ECCSEL/SINTEF Exp72 and Exp53).
 
 (a) P-T: vaporisation (CoolProp, Span-Wagner), sublimation (solid table) and melting (CoolProp)

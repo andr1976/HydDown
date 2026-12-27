@@ -1,4 +1,4 @@
-"""IJGGC revision (WP2, R2.2/R4.4/R5.5): fit the liquid non-equilibrium factor N of the CARDICE
+"""IJGGC paper: fit the liquid non-equilibrium factor N of the CARDICE
 liquid-space releases with the full model.
 
 ijggc_parameters.py gives a first estimate of N by inverting the blended discharge flux at the

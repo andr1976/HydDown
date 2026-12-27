@@ -50,7 +50,7 @@ WALL = (0.0254, 0.05, 0.08, 0.12)
 for w in WALL:
     VARIANTS[f"Exp72_wall{w * 1000:g}"] = ("Exp72", {"vessel.thickness": w}, True)
 
-# --- discharge and interphase parameters (WP2: R2.2, R4.4, R5.5) ---
+# --- discharge and interphase parameters ---
 CDG = (0.76, 0.84, 0.89, 0.92)          # gas C_d (0.84 adopted; 0.87-0.92 inferred from the data)
 for cd in CDG:
     VARIANTS[f"T7_cdg{cd:g}"] = ("T7", {"release.discharge_coef": cd}, True)
@@ -79,7 +79,7 @@ for c in ("Exp72", "Exp53"):
 for n in (0.1, 0.2):
     VARIANTS[f"Exp45_N{n:g}"] = ("Exp45", {"release.liquid_nonequilibrium": n}, True)
 
-# --- solid property perturbations (WP1: R5.1 propagation) ---
+# --- solid property perturbations (propagation) ---
 SOLID_PERT = {"Lp2": {"_dL_frac": 0.02}, "Lm2": {"_dL_frac": -0.02},
               "cpp5": {"_cp_scale": 1.05}, "cpm5": {"_cp_scale": 0.95}}
 for c in ("T7", "T9", "Exp72"):

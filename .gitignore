@@ -77,5 +77,11 @@ paper/*reviews*.zip
 paper/revision/response/
 paper/revision/response_matrix.md
 paper/revision/adversarial_review.md
+paper/cover_letter*.docx
+paper/manuscript_revision*.zip
+paper/supplementary.zip
+paper/main_diff*
+paper/research_notes/
+paper/revision/draft_*.tex
 # archived run caches
 validation/ijggc/runs_*/

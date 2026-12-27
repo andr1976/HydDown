@@ -1,4 +1,4 @@
-"""IJGGC revision (WP6): numbers for the Limitations subsection (R2.5, R5.1, R5.4, R5.6).
+"""IJGGC paper: numbers for the Limitations subsection.
 
   1. Vapour stratification (CARDICE gas tests): vertical spread of the three vapour-space
      thermocouples, the single vapour node against each of them, and the vapour enthalpy error

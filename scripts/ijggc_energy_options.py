@@ -1,4 +1,4 @@
-"""Energy-conservation options of the wall model for the IJGGC revision (Reviewer 2, comment 1).
+"""Energy-conservation options of the wall model (IJGGC paper).
 
 Compares, for the fifteen paper cases and the three 2-D wall cases, the default
 (conserve_wall_energy: true, which closes the energy ledger) with the variant that does not
