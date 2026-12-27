@@ -10,9 +10,12 @@ actually uses with references that do not come from the Span-Wagner fit:
     corresponding-states second virial coefficient (and tabulated B(T) where available);
   * Clapeyron consistency of the latent heat of sublimation with the tabulated sublimation curve;
   * latent heat of sublimation, solid heat capacity and solid density vs calorimetric /
-    experimental data (REFERENCE dict below, with sources).
+    experimental data (REFERENCE dict below, with sources);
+  * equilibrium solid fraction after isenthalpic expansion of liquid CO2 to 1 atm vs collected
+    dry-ice snow yields.
 
-Outputs paper/revision/metrics/thermo_check.json and table_thermo_check.tex.
+Outputs paper/revision/metrics/thermo_check.json, table_thermo_check.tex and table_snow_yield.tex,
+and paper/figures/snow_yield.pdf (needs scienceplots and a LaTeX toolchain).
 Run from the repo root with CoolProp 8.0.0:  python scripts/ijggc_thermo_check.py
 """
 import json
@@ -57,6 +60,13 @@ REFERENCE = {
                            (205, -292.78, 2.0), (210, -276.34, 1.8), (215, -261.32, 1.7),
                            (220, -247.53, 1.6), (225, -234.85, 1.5), (230, -223.14, 1.5)],
                      source="Hellmann (2014), Chem. Phys. Lett. 613, 133 (supplementary data)"),
+    # collected snow / liquid transferred, by weight: (liquid temperature in F, yield in %)
+    "snow_yield": dict(data=[(-43.1, 52.0), (-34.2, 49.8), (-28.2, 48.0), (-22.1, 46.0), (-13.2, 44.7),
+                             (-10.1, 45.2), (-9.1, 44.4), (-9.1, 42.8), (-4.1, 43.7), (-2.1, 43.7),
+                             (-1.1, 43.7), (2.9, 41.5), (2.9, 41.0), (5.0, 40.6), (5.0, 40.1), (5.0, 39.1)],
+                       p_psig=300.0,
+                       source="Drube et al. (2018), US Patent 9,869,429 B2, Fig. 3, digitised (about +/-0.2 F "
+                              "and +/-0.1 points); snow horn, vessel at 300 psi (taken as gauge)"),
 }
 CAL = 4.184
 
@@ -192,6 +202,57 @@ def comparisons():
     return C
 
 
+def snow_yield():
+    """Equilibrium solid fraction (Eq. atmlever of the paper) vs the collected snow yields."""
+    r = REFERENCE["snow_yield"]
+    p0 = r["p_psig"] * 6894.757 + 101325.0
+    g = gas_state(); Tf = co2_solid.T_sub(101325.0)
+    g.update(CP.PT_INPUTS, 101325.0, Tf)
+    hg, hs = g.hmass(), co2_solid.h_solid(Tf)
+    T_sat = CP.PropsSI("T", "P", p0, "Q", 0, "CO2")
+    rows = []
+    for TF, y in r["data"]:
+        T = (TF - 32.0) / 1.8 + 273.15
+        # points at or above saturation at the vessel pressure are taken as saturated liquid
+        h0 = CP.PropsSI("H", "T", T, *(("P", p0) if T < T_sat - 0.01 else ("Q", 0)), "CO2")
+        x = 100.0 * (1.0 - (h0 - hs) / (hg - hs))
+        rows.append(dict(T_C=T - 273.15, yield_pct=y, x_solid_pct=x, diff=x - y))
+    # saturated liquid from the triple point to the critical point, for the figure
+    Tc = np.linspace(co2_solid.T_TRIPLE + 0.01, CP.PropsSI("Tcrit", "CO2") - 0.01, 200)
+    xc = [100.0 * (1.0 - (CP.PropsSI("H", "T", t, "Q", 0, "CO2") - hs) / (hg - hs)) for t in Tc]
+    T, y, x, d = (np.array([q[k] for q in rows]) for k in ("T_C", "yield_pct", "x_solid_pct", "diff"))
+    return dict(rows=rows, curve=dict(T_C=(Tc - 273.15).tolist(), x_solid_pct=xc), mean_diff=d.mean(), min_diff=d.min(), max_diff=d.max(),
+                slope_yield=np.polyfit(T, y, 1)[0], slope_model=np.polyfit(T, x, 1)[0])
+
+
+def plot_snow(Y):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import scienceplots  # noqa: F401
+    plt.style.use(["science", "nature"])
+    matplotlib.rcParams.update({"text.usetex": True, "font.size": 10, "axes.labelsize": 12,
+                                "legend.fontsize": 9, "xtick.labelsize": 10, "ytick.labelsize": 10})
+    fig, ax = plt.subplots(figsize=(4.2, 3.0))
+    ax.plot(Y["curve"]["T_C"], Y["curve"]["x_solid_pct"], color="#D61F39", lw=1.4, label="HydDown, saturated liquid")
+    ax.plot([q["T_C"] for q in Y["rows"]], [q["yield_pct"] for q in Y["rows"]], "o", color="#4a4a4a", ms=3.5,
+            mfc="none", label="measured snow yield")
+    ax.set_xlim(-60, 35); ax.set_ylim(0, 70)
+    ax.set_xlabel(r"Liquid temperature [$^\circ$C]"); ax.set_ylabel(r"Solid CO$_2$ at 1\,atm [\%]")
+    ax.legend(loc="lower left"); fig.tight_layout()
+    fig.savefig(os.path.join(REPO, "paper", "figures", "snow_yield.pdf")); plt.close(fig)
+
+
+def write_snow_table(Y):
+    rows = Y["rows"]; n = (len(rows) + 1) // 2
+    head = r"$T$ ($^\circ$C) & Yield & Model & Diff."
+    L = [r"\begin{tabular}{rrrr@{\hspace{2em}}rrrr}", r"\toprule", f"{head} & {head} \\\\", r"\midrule"]
+    cell = lambda q: f"${q['T_C']:.1f}$ & {q['yield_pct']:.1f} & {q['x_solid_pct']:.1f} & {q['diff']:.1f}"  # noqa: E731
+    L += [f"{cell(a)} & {cell(b)} \\\\" for a, b in zip(rows[:n], rows[n:])]
+    L += [r"\bottomrule", r"\end{tabular}"]
+    open(os.path.join(OUT, "table_snow_yield.tex"), "w").write("\n".join(L) + "\n")
+
+
 def write_table(C):
     L = [r"\begin{tabular}{lcrrrr}", r"\toprule",
          r"Quantity & $T$ (K) & Model & Reference & Dev.\ (\%) & $U_\text{ref}$ \\", r"\midrule"]
@@ -212,12 +273,16 @@ def main():
     for c in C:
         print(f"{c['quantity']:32s} T={c['T']:7.2f}  model {c['model']:10.4f}  ref {c['ref']:10.4f} {c['unit']:9s} "
               f"dev {c['dev_pct']:+6.2f}%  u_ref {c['u_ref']}")
-    res = dict(rows=rows, comparisons=C, triple=dict(T=co2_solid.T_TRIPLE, P=co2_solid.P_TRIPLE),
+    Y = snow_yield()
+    res = dict(rows=rows, comparisons=C, snow_yield=Y, triple=dict(T=co2_solid.T_TRIPLE, P=co2_solid.P_TRIPLE),
                T_frost_1atm=co2_solid.T_sub(101325.0), reference=REFERENCE,
                continuity=extrapolation_continuity())
     os.makedirs(OUT, exist_ok=True)
     json.dump(res, open(os.path.join(OUT, "thermo_check.json"), "w"), indent=1, default=float)
     write_table(C)
+    write_snow_table(Y)
+    plot_snow(Y)
+    print("snow yield:", {k: round(float(v), 3) for k, v in Y.items() if k not in ("rows", "curve")})
     for r in rows:
         print(f"T={r['T']:6.1f} P={r['P_bar']:6.3f} bar  Z_sw={r['Z_sw']:.4f} Z_vir={r['Z_vir']:.4f} "
               f"drho={r['d_rho_pct']:+.2f}%  hres sw/vir={r['h_res_sw']/1e3:7.2f}/{r['h_res_vir']/1e3:7.2f} kJ/kg  "

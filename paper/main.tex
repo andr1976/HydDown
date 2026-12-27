@@ -91,14 +91,14 @@ and liquid-space releases are covered, with a lumped or an optional two-dimensio
 from two open campaigns, a 2\,m$^3$ sphere at storage pressures and a dense-phase vessel at 120\,bar.
 It reproduces the pressure, inventory and fluid temperatures, including the triple-point plateau and
 the vapour--condensate temperature separation that a full-equilibrium model cannot capture.
-Agreement is closest in the slow tests, although the retained inventory, mainly dry ice, is
-over-predicted; in the
-fast tests the deviations are larger, and the wall temperatures of fast vapour-space releases require
+Agreement is closest in slow tests, although the retained inventory, mainly dry ice, is
+over-predicted; in
+fast tests deviations are larger, and the wall temperatures of fast vapour-space releases require
 the two-dimensional wall, so far available for vertical cylinders.
 The retained solid is governed by the wall heat delivered to the dry ice. A vapour-space blowdown
 retains a dry-ice bed, whereas draining the liquid from a low point avoids in-vessel solid,
-consistent with industry guidance. The open-source model provides transient source terms for
-dispersion and risk assessment.
+consistent with industry guidance. The release rate can inform dispersion and risk
+assessment; the downstream solid fraction assumes equilibrium.
 \end{abstract}
 
 \begin{keyword}
@@ -544,8 +544,7 @@ The vapour, superheated by the wall, lies above the colder condensate, so that t
 stable and the heat crosses the vapour mainly by conduction: \citet{Jamois2023} estimate 0.8\,W over
 the 1.9\,m$^2$ interface of the CARDICE sphere on the plateau for 10\,K, about
 0.04\,W\,m$^{-2}$\,K$^{-1}$. The interphase coefficient $h_{gl}$ is therefore set to zero, its lower
-bound, as is the
-vapour--solid coefficient $h_{gs}$ of the descent; natural convection on both sides of the interface
+bound; natural convection on both sides of the interface
 (15 to 31\,W\,m$^{-2}$\,K$^{-1}$) moves the CARDICE vapour further from the measurements
 (Section~\ref{sec:sensitivity}). The zero value applies to slow releases from vessels of similar shape
 (in the fast ECCSEL\slash SINTEF releases the coefficient is
@@ -554,6 +553,14 @@ with vigorous boiling or agitation at the interface the convection value gives t
 vapour temperature. The effects of the interface area, the height of the vapour column and the porous
 dry-ice crust cannot be separated with these data, so that for other vessels the value should be checked against
 measurements.
+
+The vapour--solid coefficient $h_{gs}$ of the descent is set to zero on the same grounds. The bed is the
+coldest surface in the vessel and lies below the vapour, which in the modelled CARDICE descents is on
+average 32 to 47\,K warmer, so that the stratification remains stable, and the sublimed vapour flows
+away from the bed, against the heat flux. With the conduction estimate above in place of zero the
+retained inventory changes by less than 0.1\,\%. As any heat from the vapour sublimes dry ice, zero
+gives the largest retained inventory with respect to this parameter; the effect of larger values is
+given in Section~\ref{sec:sensitivity}.
 
 The optional two-dimensional wall replaces the two nodes by transient axisymmetric conduction over the
 whole steel body (bottom plate, shell, flange and lid), with an adiabatic outer surface and an inner
@@ -869,10 +876,16 @@ parameters set the timing rather than the retained solid: for test~7 the mean ga
 implied by the measured flux, 0.89, moves the arrival at the triple point from 2.6\,\% late to
 2.8\,\% early (tests 5 and 9: 6.9 and 8.3\,\% early) and changes the dry ice by at most 0.1\,\%,
 and for Exp72 a coefficient of 0.9 delays
-the triple point from 153 to 170\,s, against 136\,s measured, which supports $C_d = 1$. A non-zero
-vapour--solid coefficient $h_{gs}$ trades the vapour superheat against the retained solid (at
-10\,W\,m$^{-2}$\,K$^{-1}$ the over-prediction of test~5 falls from 34 to 21\,\%, but the vapour
-deviation almost doubles), so that no parameter is fitted to the retained inventory.
+the triple point from 153 to 170\,s, against 136\,s measured, which supports $C_d = 1$.
+
+The vapour--solid coefficient $h_{gs}$ affects the retained solid only in the long CARDICE descents.
+Values of 3 and 10\,W\,m$^{-2}$\,K$^{-1}$, about two orders of magnitude above the conduction
+estimate, lower the retained inventory by 1 to 4\,\% and 2 to 10\,\%, most in test~5, whose descent
+is the longest; in the ECCSEL\slash SINTEF tests, with descents of 1 to 2\,min, the change is less
+than 2\,g. The uncertainty is one-sided, towards less dry ice, and does not account for the whole
+over-prediction: at 10\,W\,m$^{-2}$\,K$^{-1}$ it falls from 34, 10 and 7\,\% to 21, 6 and 5\,\%
+(tests 5, 7 and 9), while the vapour deviation rises from about 5\,K to between 10 and 12\,K RMS. The value is
+not fitted to the retained inventory.
 
 Without the boundary work between the zones the retained inventory changes by at most 2.3\,\%, but the
 vapour of the riser tests rises up to 15\,K above the gas-contact wall, which no heat source in the
@@ -1005,7 +1018,9 @@ conduction, but has not been tested. The dry-ice bed is assigned the volume of
 dense solid; the real bed is porous and stands higher, so that the wall area in contact with it is
 under-estimated. Downstream, the model gives the equilibrium solid fraction of the released stream
 after expansion to atmospheric pressure, 26 to 60\,\% for a liquid release, changing by 0.3 to 0.8\,\%
-per kelvin of liquid temperature; solid formation in the nozzle, valves and pipework, its deposition
+per kelvin of liquid temperature. For refrigerated liquid it lies on average 3.8
+percentage points above collected dry-ice snow yields and follows their temperature trend (Supporting
+Information, Section~S7); no measurements in release jets were found. Solid formation in the nozzle, valves and pipework, its deposition
 and blockage are not modelled, and all solid formed in the vessel is retained there, as in
 \citet{Hoydalsvik2026}, who observed no clogging of the nozzle.
 
@@ -1050,7 +1065,7 @@ Output & CARDICE & ECCSEL\slash SINTEF & Remarks \\
 \midrule
 Vessel pressure (RMS) & VS 0.16\,bar$^b$; LS 0.91\,bar & VS 1.4\,bar; LS 3.1\,bar & LS: fitted $N$ (CARDICE); HEM low for small nozzles \\
 Inventory (RMS, of the initial inventory) & VS 3.1\,\%; LS 0.8\,\% & VS 3.9\,\%$^a$; LS 3.4\,\%$^a$ & Early carry-over not modelled \\
-Retained inventory, vapour-space releases & $+7$ to $+34$\,\% & $-20$ to $+18$\,\%$^a$ & 2-D wall 0.4 to 0.8\,kg more; boiling contact 1 to 6\,\% less \\
+Retained inventory, vapour-space releases & $+7$ to $+34$\,\% & $-20$ to $+18$\,\%$^a$ & 2-D wall 0.4 to 0.8\,kg more; boiling contact 1 to 6\,\% less; $h_{gs}$ of 10\,W\,m$^{-2}$\,K$^{-1}$ 2 to 10\,\% less (CARDICE) \\
 Arrival at the triple point & $-3$ to $+3$\,\% & $0$ to $+21$\,\% & ECCSEL\slash SINTEF: over-states the time available for isolation (carry-over) \\
 Liquid release rate (drain time) & within 3\,\% (fitted $N$) & $+3$ to $+26$\,\% (pure HEM) & Without test data, HEM with $C_{d,\text{liq}} = 0.62$ a lower bound \\
 Plateau duration & $-2$ to $+2$\,\% & $-12$ to $+7$\,\% & Delayed nucleation not modelled \\
@@ -1058,7 +1073,7 @@ Condensate temperature (RMS) & VS 1.2\,K$^b$; LS 0.8\,K$^b$ & VS 3.7\,K; LS 3.0\
 Vapour temperature (RMS) & VS 4.9\,K; LS 3.4\,K & VS 6.1\,K; LS 14.3\,K & Biased towards the lower vapour space \\
 Gas-contact wall (RMS) & VS 3.1\,K; LS 2.8\,K & VS 10.2\,K; LS 2.7\,K & One node above the level; 2-D wall within about 3\,K at the thermocouples \\
 Condensate-contact wall (RMS) & VS 3.2\,K; LS 1.2\,K$^b$ & VS 4.3\,K; LS 4.0\,K & Minimum 0.7 to 3.5\,K low in seven tests, 0.7 to 3.9\,K high in eight; 2-D wall 1.3\,K low to 1.3\,K high \\
-Solid fraction downstream & \multicolumn{2}{l}{VS: zero below 45\,bar; LS: 0.3 to 0.8\,\% per K} & Equilibrium value, not validated; no deposition or blockage \\
+Solid fraction downstream & \multicolumn{2}{l}{VS: zero below 45\,bar; LS: 0.3 to 0.8\,\% per K} & Equilibrium value, not validated for release jets; no deposition or blockage \\
 \bottomrule
 \multicolumn{4}{p{16.6cm}}{$^a$ Of the size of the weighing uncertainty: the recorded initial inventories
 differ by $-2.1$ to $+1.9$\,kg from the mass that the vessel holds at the recorded initial state
@@ -1087,13 +1102,15 @@ carry-over of liquid is not modelled. Once dry ice has formed, its amount and lo
 and the wall temperatures reached are the information needed for the recovery of the vessel, the
 situation addressed by \citet{eiga164_2020}.
 
-The model provides the transient release rate and the state of the released stream, including its
-solid fraction, as a source term for dispersion modelling and QRA, and the wall temperatures for the
-assessment of low-temperature integrity. Without test data, the HEM with $C_{d,\text{liq}} = 0.62$
+The model provides the transient release rate and the state of the stream at the outlet as input to
+dispersion modelling and QRA, and the wall temperatures for the assessment of low-temperature
+integrity. It is not a validated source-term model: the downstream solid fraction is an
+equilibrium estimate not validated for release jets, and solid deposition and blockage, which can
+reduce or interrupt the release, are not included. In a QRA the solid fraction should therefore be
+treated as an uncertain input and varied, and blockage considered separately. Without test data, the HEM with $C_{d,\text{liq}} = 0.62$
 gave a lower bound of the liquid release rate in the three CARDICE tests
 (Section~\ref{sec:limitations}), which is not conservative for consequence assessment, and the
-frozen limit ($N = 1$) with $C_d = 1$ gives an upper bound; the downstream solid fraction is an
-unvalidated equilibrium value. With the lumped wall the modelled minimum of the condensate-contact
+frozen limit ($N = 1$) with $C_d = 1$ gives an upper bound. With the lumped wall the modelled minimum of the condensate-contact
 wall lies 0.7 to 3.5\,K below the measured minimum in seven of the fifteen tests and 0.7 to 3.9\,K above
 it in the other eight: in the long descents of CARDICE tests 7 and 9 (2.9 and 3.9\,K), in Exp75
 (1.0\,K) and during the drain of five riser tests (Table~\ref{tab:results}). In the CARDICE descents the lumped wall also cools
@@ -1142,7 +1159,8 @@ findings are the following.
 
 The model is limited to pure CO$_2$; less pure streams than those of current ship-transport
 specifications require a multicomponent extension. The liquid non-equilibrium factor must be fitted
-for each liquid release. The model, the input files and the scripts that reproduce every result in
+for each liquid release. The release rate can serve as input to dispersion modelling and QRA, but the
+downstream solid fraction has not been validated for release jets, and solid deposition and blockage are not included. The model, the input files and the scripts that reproduce every result in
 this paper are freely available.
 
 % =====================================================================

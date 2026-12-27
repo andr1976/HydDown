@@ -54,7 +54,8 @@ inventory with solid lines; the measured temperatures are shown as bands of the 
 thermocouples with their median. Time is counted from the onset of the discharge. Section~\ref{sec:si-comparison} compares HydDown with the
 other models that have been applied to the same experiments, and Section~\ref{sec:si-inputs} lists the
 inputs of each test and gives the reference thermocouples, the sensitivity studies and the residual of
-the energy balance.
+the energy balance. Section~\ref{sec:si-snow} compares the downstream solid fraction with measured
+dry-ice snow yields.
 
 % =====================================================================
 \section{Model components and the two-dimensional wall}
@@ -789,11 +790,13 @@ changes the arrival at the triple point from 13.8\,\% late (0.76) through 2.6\,\
 dry ice by less than 0.2\,\%. For test~8
 pure HEM ($N = 0$) triples the drain time, halving the fitted $N$ lengthens it by 34\,\% and the frozen
 limit ($N = 1$) shortens it by 22\,\% (Table~\ref{tab:si-discharge}). A vapour--solid coefficient
-$h_{gs}$ of 1 to 3\,W\,m$^{-2}$\,K$^{-1}$ improves both the vapour temperature and the retained
+$h_{gs}$ equal to the conduction estimate, 0.04\,W\,m$^{-2}$\,K$^{-1}$, lowers the retained inventory of the
+CARDICE vapour-space releases by less than 0.1\,\%. A value of 1 to 3\,W\,m$^{-2}$\,K$^{-1}$ improves both the vapour temperature and the retained
 inventory of test~5 (over-predicted by 32 and 29 instead of 34\,\%) but moves the vapour of tests 7
 and 9 away from the measurements, and 10\,W\,m$^{-2}$\,K$^{-1}$ lowers the over-prediction of test~5 to
 21\,\% at a vapour deviation of 10\,K RMS (Table~\ref{tab:si-interphase}); the coefficient is
-therefore left at zero rather than fitted. Without the boundary work
+therefore left at zero rather than fitted. In Exp71, Exp72 and Exp75 a value of
+10\,W\,m$^{-2}$\,K$^{-1}$ changes the retained dry ice by less than 2\,g. Without the boundary work
 between the zones the retained inventory changes by at most 0.2\,\% in CARDICE and 2.3\,\% in
 ECCSEL\slash SINTEF; in the riser tests the vapour stays 6 to 10\,K below the gas-contact wall with it
 and rises up to 15\,K above it without it, while with it the pressure deviation of the riser tests is
@@ -977,6 +980,42 @@ gives the dry-ice bed is not passed to the solid.}
 \setlength{\tabcolsep}{3pt}
 \input{revision/metrics/table_energy_residual.tex}
 \end{table}
+
+% =====================================================================
+\clearpage
+\section{Downstream solid fraction}
+\label{sec:si-snow}
+
+Table~\ref{tab:si-snow} and Fig.~\ref{fig:si-snow} compare the solid fraction after isenthalpic expansion to atmospheric pressure
+(Eq.~\ref{M-eq:atmlever} of the main paper) with the dry-ice snow yields of a commercial snow horn fed
+with refrigerated liquid CO$_2$ \citep{Drube2018}. The calculated fraction exceeds the yield in all
+sixteen tests, by 2.5 to 5.8 percentage points (3.8 on average), and falls by 0.37 points per kelvin of
+liquid temperature, against 0.41 for the yields. Snow carried away with the vapour and heat gained from
+the surroundings make the collected yield a lower bound on the solid formed; the difference therefore
+does not measure a departure from equilibrium. The source is a patent, which gives neither the test
+masses nor the uncertainty. The comparison covers liquid at $-42$ to $-15\,^\circ$C, and not vapour
+releases or free jets.
+
+\begin{table}[htbp]
+\centering
+\caption{Collected dry-ice snow yield (mass of dry ice per mass of liquid transferred, \%), digitised
+from Fig.~3 of \citet{Drube2018}, and calculated equilibrium solid fraction (\%) at 1\,atm, against the
+liquid temperature $T$. Diff.: model minus yield, in percentage points, from unrounded values. The vessel
+pressure of 300\,psi is taken as gauge; liquid at or above saturation at this pressure is taken as
+saturated.}
+\label{tab:si-snow}
+\footnotesize
+\input{revision/metrics/table_snow_yield.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/snow_yield}
+\caption{Calculated solid fraction after isenthalpic expansion of saturated liquid CO$_2$ to 1\,atm, from
+the triple point to the critical point, and the collected snow yields of Table~\ref{tab:si-snow}. The
+subcooling of the tests at 300\,psi changes the calculated fraction by less than 0.1 percentage points.}
+\label{fig:si-snow}
+\end{figure}
 
 \bibliographystyle{elsarticle-harv}
 

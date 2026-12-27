@@ -69,7 +69,10 @@ for c in N_FIT:
     loo = float(np.mean([v for k, v in N_FIT.items() if k != c]))
     VARIANTS[f"{c}_Nloo"] = (c, {"release.liquid_nonequilibrium": loo}, True)
 for c in ("T5", "T7", "T9"):
-    for h in (1.0, 3.0, 10.0):  # the paper inputs use h_gs = 0
+    for h in (0.04, 1.0, 3.0, 10.0):  # the paper inputs use h_gs = 0; 0.04 = conduction estimate (Jamois 2023)
+        VARIANTS[f"{c}_hgs{h:g}"] = (c, {"release.solid_h_gas_solid": h}, True)
+for c in ("Exp71", "Exp72", "Exp75"):
+    for h in (3.0, 10.0):
         VARIANTS[f"{c}_hgs{h:g}"] = (c, {"release.solid_h_gas_solid": h}, True)
 for c in ("Exp72", "Exp53"):
     VARIANTS[f"{c}_cd0.9"] = (c, {"release.discharge_coef": 0.9}, True)
@@ -307,8 +310,10 @@ def discharge_summary():
                                "loo": score(c, f"{c}_Nloo")} for c in N_FIT}
     out["N_values"] = {"fitted": N_FIT, "global": N_GLOBAL,
                        "loo": {c: float(np.mean([v for k, v in N_FIT.items() if k != c])) for c in N_FIT}}
-    out["hgs"] = {c: {f"{h:g}": score(c, f"{c}_hgs{h:g}") for h in (1.0, 3.0, 10.0)} for c in ("T5", "T7", "T9")}
-    for c in ("T5", "T7", "T9"):
+    out["hgs"] = {c: {f"{h:g}": score(c, f"{c}_hgs{h:g}") for h in (0.04, 1.0, 3.0, 10.0)} for c in ("T5", "T7", "T9")}
+    out["hgs"].update({c: {f"{h:g}": score(c, f"{c}_hgs{h:g}") for h in (3.0, 10.0)}
+                       for c in ("Exp71", "Exp72", "Exp75")})
+    for c in out["hgs"]:
         out["hgs"][c]["0"] = score(c, None)
     out["sintef_cd"] = {c: {"1.0": score(c, None), "0.9": score(c, f"{c}_cd0.9")} for c in ("Exp72", "Exp53")}
     out["Exp45_N"] = {"0": score("Exp45", None), "0.1": score("Exp45", "Exp45_N0.1"),
@@ -351,7 +356,7 @@ def discharge_summary():
     # second table: vapour-solid coefficient (CARDICE) and the ECCSEL/SINTEF discharge variants
     L = L[:4]
     for c in ("T5", "T7", "T9"):
-        for h in ("0", "1", "3", "10"):
+        for h in ("0", "0.04", "1", "3", "10"):
             L.append(row(f"CARDICE {c[1:]} (gas)", f"$h_{{gs}} = {h}$\\,W\\,m$^{{-2}}$K$^{{-1}}$", out["hgs"][c][h]))
         L.append(row(f"CARDICE {c[1:]} (gas)", "measured", out["hgs"][c]["0"], meas=True))
     L.append(r"\midrule")
