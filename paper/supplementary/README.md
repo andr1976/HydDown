@@ -100,8 +100,9 @@ extracted from the figures of Hoydalsvik et al. (2026) and are included as
 **Order.** Model runs are cached in `validation/ijggc/runs/`, so each script reruns
 only what is missing; outputs go to `paper/revision/metrics/` and `paper/figures/`.
 
-1. `ijggc_thermo_check.py` (checks of the properties below the triple point) and
-   `ijggc_fit_n.py` (the fit of N; the fitted values, rounded, are already in the input
+1. `ijggc_thermo_check.py` (checks of the properties below the triple point, and the
+   comparison of the downstream solid fraction with dry-ice snow yields in Section S7 of
+   the Supporting Information; also needs SciencePlots and LaTeX) and `ijggc_fit_n.py` (the fit of N; the fitted values, rounded, are already in the input
    files).
 2. `ijggc_results.py`: runs every input file and writes the metrics and result tables.
 3. `ijggc_parameters.py`, `ijggc_compare.py`, `ijggc_energy_options.py`,
