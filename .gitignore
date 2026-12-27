@@ -83,5 +83,7 @@ paper/supplementary.zip
 paper/main_diff*
 paper/research_notes/
 paper/revision/draft_*.tex
+# downloaded literature and datasets (copyrighted / large)
+/background/
 # archived run caches
 validation/ijggc/runs_*/
